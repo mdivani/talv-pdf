@@ -1,5 +1,4 @@
 import type {
-  Color,
   Condition,
   NestedEntries,
   Field,
@@ -157,11 +156,3 @@ export const experienceSections = (
   make('Additional experience', 'experience', { when: 'featuredExperience' }),
   make('Experience', 'experience', { unless: 'featuredExperience' }),
 ];
-
-/**
- * Colour of a job's title: the accent in the featured list, so relevant experience stands out, and
- * the text colour everywhere else. On text, the accent is for the name, section titles, the roles of
- * a group and featured jobs' titles only; companies are always in the text colour.
- */
-export const leadColor = (list: string): Color =>
-  list === 'featuredExperience' ? 'secondary' : 'primary';

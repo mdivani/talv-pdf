@@ -5,7 +5,6 @@ import {
   experienceSections,
   JOB_TITLE,
   joined,
-  leadColor,
   page,
   ROLE_TITLE,
   roles,
@@ -56,7 +55,7 @@ const jobs = (list: string) =>
       row(
         ['jobTitle', 'company', 'dateRange'],
         {
-          jobTitle: { fontSize: JOB_TITLE, font: 'semibold', color: leadColor(list) },
+          jobTitle: { fontSize: JOB_TITLE, font: 'semibold' },
           dateRange: muted,
         },
         { justify: 'split', separator: ' · ' },

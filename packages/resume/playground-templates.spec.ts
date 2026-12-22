@@ -246,16 +246,13 @@ describe.each(allTemplates)('%s accent colour', (_, template) => {
     );
   });
 
-  it("uses the accent for no other text but the roles of groups and featured jobs' titles", async () => {
+  it('uses the accent for no other text but the roles of groups', async () => {
     const texts = await render(data);
     const labels = labelTexts(template);
     const roles = experience.flatMap((entry) => entry.roles ?? []);
     const allowed = new Set([
       data.name,
       ...roles.flatMap((role) => [role.jobTitle, role.client ?? '']),
-      ...experience
-        .filter((entry) => entry.featured && !entry.roles?.length)
-        .map((entry) => entry.jobTitle),
     ]);
     const shown = (text: string) => text.trim().replace(/^[·,|]\s*/, '');
     const stray = texts
@@ -279,21 +276,15 @@ describe.each(allTemplates)('%s accent colour', (_, template) => {
     );
   });
 
-  it("draws a featured job's title in the accent, its company and the other jobs in the text colour", async () => {
+  it('draws a featured job like any other job, in the text colour', async () => {
     const texts = await render(fixtures.featured);
     const shown = (text: string) => text.trim().replace(/^[·,|]\s*/, '');
-    (fixtures.featured.experience ?? []).forEach((entry) => {
-      const title = texts.filter((t) => shown(t.text) === entry.jobTitle);
-      const company = texts.filter((t) => shown(t.text) === entry.company);
-      expect([entry.jobTitle, title.some((t) => isAccent(t.color))]).toEqual([
-        entry.jobTitle,
-        Boolean(entry.featured),
-      ]);
-      expect([entry.company, company.some((t) => isAccent(t.color))]).toEqual([
-        entry.company,
-        false,
-      ]);
-    });
+    (fixtures.featured.experience ?? []).forEach((entry) =>
+      [entry.jobTitle, entry.company].forEach((value) => {
+        const drawn = texts.filter((t) => shown(t.text) === value);
+        expect([value, drawn.some((t) => isAccent(t.color))]).toEqual([value, false]);
+      }),
+    );
   });
 });
 
