@@ -2,6 +2,8 @@
 
 Generate PDF resumes from structured data and a declarative layout template. Built on [pdf-lib](https://pdf-lib.js.org/) and [@pdf-lib/fontkit](https://github.com/Hopding/fontkit), written in TypeScript, and shipped with three ready-made templates.
 
+It powers resume export in [Talvio](https://www.talvio.co): see the [templates](https://www.talvio.co/templates) built on it, or try them in the [resume builder](https://www.talvio.co/resume).
+
 ## Installation
 
 ```sh
@@ -535,3 +537,5 @@ A missing list (`source: 'objects'` with no array in the data) now draws nothing
 ## License
 
 MIT
+
+Made by [Mdivani Agency](https://www.mdivani.agency).

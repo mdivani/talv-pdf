@@ -1,6 +1,6 @@
 # talv-pdf
 
-Source for [`@pdf-tlv/resume`](https://www.npmjs.com/package/@pdf-tlv/resume), a TypeScript library that renders PDF resumes from structured data and a declarative layout template. It is built on [pdf-lib](https://pdf-lib.js.org/) and powers resume export in [Talvio](https://talvio.co).
+Source for [`@pdf-tlv/resume`](https://www.npmjs.com/package/@pdf-tlv/resume), a TypeScript library that renders PDF resumes from structured data and a declarative layout template. It is built on [pdf-lib](https://pdf-lib.js.org/) and powers resume export in [Talvio](https://www.talvio.co). See the [templates](https://www.talvio.co/templates) built on it, or try them in the [resume builder](https://www.talvio.co/resume). Made by [Mdivani Agency](https://www.mdivani.agency).
 
 For installation, usage and the template format, see the [package README](packages/resume/README.md).
 
