@@ -5,6 +5,7 @@ import {
   experienceSections,
   JOB_TITLE,
   joined,
+  leadColor,
   page,
   ROLE_TITLE,
   roles,
@@ -24,7 +25,7 @@ const heading = (value: string): LabelItem => ({
   text: value.toUpperCase(),
   fontSize: SECTION_TITLE,
   font: 'bold',
-  color: 'primary',
+  color: 'secondary',
   padding: { y: 'sm' },
   background: { border: { color: 'primary', width: 0.75, sides: ['bottom'] } },
   margins: { top: 'lg', bottom: 'lg' },
@@ -46,7 +47,7 @@ const jobs = (list: string) =>
     [
       row(
         ['company', 'locationType'],
-        { company: { fontSize: JOB_TITLE, font: 'bold' } },
+        { company: { fontSize: JOB_TITLE, font: 'bold', color: leadColor(list) } },
         { justify: 'between' },
       ),
       row(
@@ -62,7 +63,7 @@ const jobs = (list: string) =>
         [
           row(
             ['company', 'dateRange'],
-            { company: { fontSize: JOB_TITLE, font: 'bold' } },
+            { company: { fontSize: JOB_TITLE, font: 'bold', color: 'secondary' } },
             { justify: 'between' },
           ),
           description(),
@@ -98,7 +99,7 @@ export const classic: Template = {
         fields: [
           root(
             [
-              text('name', { fontSize: 'xl', font: 'bold', justify: 'center' }),
+              text('name', { fontSize: 'xl', font: 'bold', justify: 'center', color: 'secondary' }),
               row(
                 ['email', 'phone', 'location', 'primaryProfile'],
                 {},

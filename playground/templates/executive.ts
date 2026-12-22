@@ -5,6 +5,7 @@ import {
   experienceSections,
   JOB_TITLE,
   joined,
+  leadColor,
   page,
   ROLE_TITLE,
   roles,
@@ -54,7 +55,10 @@ const jobs = (list: string) =>
     [
       row(
         ['jobTitle', 'company', 'dateRange'],
-        { jobTitle: { fontSize: JOB_TITLE, font: 'semibold' }, dateRange: muted },
+        {
+          jobTitle: { fontSize: JOB_TITLE, font: 'semibold', color: leadColor(list) },
+          dateRange: muted,
+        },
         { justify: 'split', separator: ' · ' },
       ),
       description(),
@@ -103,8 +107,8 @@ export const executive: Template = {
         background: { border: { color: 'secondary', width: 2.25, sides: ['bottom'] } },
         fields: [
           root([
-            text('name', { fontSize: 'xl', font: 'bold', family: 'serif' }),
-            text('role', { font: 'semibold', color: 'secondary' }, { top: 'sm' }),
+            text('name', { fontSize: 'xl', font: 'bold', family: 'serif', color: 'secondary' }),
+            text('role', { font: 'semibold' }, { top: 'sm' }),
             row(
               ['email', 'phone', 'location', 'primaryProfile'],
               { email: muted, phone: muted, location: muted, primaryProfile: muted },

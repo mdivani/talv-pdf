@@ -5,6 +5,7 @@ import {
   experienceSections,
   JOB_TITLE,
   joined,
+  leadColor,
   page,
   ROLE_TITLE,
   roles,
@@ -48,7 +49,10 @@ const jobs = (list: string) =>
     [
       row(
         ['jobTitle', 'company', 'dateRange'],
-        { jobTitle: { fontSize: JOB_TITLE, font: 'semibold' }, dateRange: muted },
+        {
+          jobTitle: { fontSize: JOB_TITLE, font: 'semibold', color: leadColor(list) },
+          dateRange: muted,
+        },
         { justify: 'split', separator: ' · ' },
       ),
       description(),
@@ -94,12 +98,8 @@ export const graduate: Template = {
         width: 'full',
         fields: [
           root([
-            text('name', { fontSize: 'xl', font: 'bold', justify: 'center' }),
-            text(
-              'role',
-              { font: 'semibold', color: 'secondary', justify: 'center' },
-              { top: 'sm' },
-            ),
+            text('name', { fontSize: 'xl', font: 'bold', justify: 'center', color: 'secondary' }),
+            text('role', { font: 'semibold', justify: 'center' }, { top: 'sm' }),
             row(
               ['email', 'phone', 'location', 'primaryProfile'],
               { email: muted, phone: muted, location: muted, primaryProfile: muted },

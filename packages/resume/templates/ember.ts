@@ -103,7 +103,7 @@ const summaryFields: Field<ItemStyle>[] = [
     label: {
       text: 'Summary',
       fontSize: 13,
-      color: 'primary',
+      color: 'secondary',
       font: 'semibold',
       direction: 'horizontal',
       maxWidth: 140,
@@ -227,7 +227,7 @@ const experienceFields: Field<ItemStyle>[] = [
           texts: {
             jobTitle: {
               fontSize: 'lg',
-              color: 'secondary',
+              color: 'primary',
               maxWidth: 200,
               font: 'semibold',
             },
@@ -273,8 +273,33 @@ const experienceFields: Field<ItemStyle>[] = [
   },
 ];
 
-/** The experience field for the list `name`: `experience`, or `featuredExperience`. */
-const experienceField = (name: string): Field<ItemStyle> => ({ ...experienceFields[0], name });
+/**
+ * The experience field for the list `name`: `experience`, or `featuredExperience`, whose job titles
+ * are in the accent so relevant experience stands out.
+ */
+const experienceField = (name: string): Field<ItemStyle> =>
+  name === 'featuredExperience'
+    ? withLeadAccent(experienceFields[0], name)
+    : { ...experienceFields[0], name };
+
+/** A copy of `field` named `name`, with its job title in the accent. */
+function withLeadAccent(field: Field<ItemStyle>, name: string): Field<ItemStyle> {
+  const items = field.items.map((item) =>
+    item.type === 'row' && item.item.texts.jobTitle
+      ? {
+          ...item,
+          item: {
+            ...item.item,
+            texts: {
+              ...item.item.texts,
+              jobTitle: { ...item.item.texts.jobTitle, color: 'secondary' as const },
+            },
+          },
+        }
+      : item,
+  );
+  return { ...field, name, items };
+}
 
 /**
  * The experience section in its three forms, which stay together when sections are reordered:
@@ -313,7 +338,7 @@ const educationFields: Field<ItemStyle>[] = [
           texts: {
             degree: {
               fontSize: 'md',
-              color: 'secondary',
+              color: 'primary',
               maxWidth: 200,
               font: 'semibold',
               icon: 'cap',
@@ -362,7 +387,7 @@ const recommendationsFields: Field<ItemStyle>[] = [
         name: 'recommendeeName',
         item: {
           fontSize: 'md',
-          color: 'secondary',
+          color: 'primary',
           maxWidth: 200,
           font: 'semibold',
         },
@@ -400,7 +425,7 @@ const projectsFields: Field<ItemStyle>[] = [
         name: 'projectName',
         item: {
           fontSize: 'md',
-          color: 'secondary',
+          color: 'primary',
           maxWidth: 200,
           font: 'semibold',
         },
@@ -547,7 +572,7 @@ export const ember: Template = {
       label: {
         text: 'Experience',
         fontSize: 13,
-        color: 'primary',
+        color: 'secondary',
         font: 'semibold',
         direction: 'horizontal',
         maxWidth: 140,
@@ -561,7 +586,7 @@ export const ember: Template = {
       label: {
         text: 'Education',
         fontSize: 13,
-        color: 'primary',
+        color: 'secondary',
         font: 'semibold',
         direction: 'horizontal',
         maxWidth: 140,
@@ -576,7 +601,7 @@ export const ember: Template = {
       label: {
         text: 'Projects',
         fontSize: 13,
-        color: 'primary',
+        color: 'secondary',
         font: 'semibold',
         direction: 'horizontal',
         maxWidth: 140,
@@ -590,7 +615,7 @@ export const ember: Template = {
       label: {
         text: 'References',
         fontSize: 13,
-        color: 'primary',
+        color: 'secondary',
         font: 'semibold',
         direction: 'horizontal',
         maxWidth: 140,

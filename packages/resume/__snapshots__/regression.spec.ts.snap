@@ -3,224 +3,224 @@
 exports[`ember draws as in 0.5.0 entry at lg 1`] = `
 {
   "calls": 109,
-  "hash": "bad7363d3360879c70153f69d5f7ce84aa55a8b5",
+  "hash": "95dfaf6da2668019a2979855447325281f065d4a",
 }
 `;
 
 exports[`ember draws as in 0.5.0 entry at md 1`] = `
 {
   "calls": 104,
-  "hash": "394e50e9846260714fa31dbd87c8dceae3ad00e0",
+  "hash": "aef8654ed3b959882ccf4362a85011149d1da73b",
 }
 `;
 
 exports[`ember draws as in 0.5.0 entry at sm 1`] = `
 {
   "calls": 102,
-  "hash": "009df87057039554a72d688928055b3929ef9ce7",
+  "hash": "88f410e9c150f25ce6c1c3c15edf3b8620cb3202",
 }
 `;
 
 exports[`ember draws as in 0.5.0 entry at xl 1`] = `
 {
   "calls": 115,
-  "hash": "37cfe65e3600acb0cdb3fa1c96d924abb4699b6a",
+  "hash": "fd406ec8b3a6420ba50951401028d61c5cb14748",
 }
 `;
 
 exports[`ember draws as in 0.5.0 executive at lg 1`] = `
 {
   "calls": 74,
-  "hash": "c30941e27ca016d0d3d404bbde0066c667e9befd",
+  "hash": "b573fc1180b74d02c81dff53b92083be572dbb28",
 }
 `;
 
 exports[`ember draws as in 0.5.0 executive at md 1`] = `
 {
   "calls": 70,
-  "hash": "d5f1fc8edc5825afa6ac2df1294ae928004d1e85",
+  "hash": "84ee52425a09966ab4d3cb6609fc7b01cb3d2ad9",
 }
 `;
 
 exports[`ember draws as in 0.5.0 executive at sm 1`] = `
 {
   "calls": 64,
-  "hash": "27e5e40448a69d22415b9e90f0dcfcd53b97efd4",
+  "hash": "cd54356fb5688052b5b3b2e5148911a2ed4e0cdc",
 }
 `;
 
 exports[`ember draws as in 0.5.0 executive at xl 1`] = `
 {
   "calls": 74,
-  "hash": "da966e8de9b08d3d62afae28262bca6dedbf7d59",
+  "hash": "022b58eaea04edaf6c0ffb645f3a36227695855c",
 }
 `;
 
 exports[`ember draws as in 0.5.0 featured at lg 1`] = `
 {
   "calls": 132,
-  "hash": "9e3dfa4f16a5bdab10631c67e17097a0d619cc4b",
+  "hash": "00f190f9e1f637b000ace186097caa591d53422c",
 }
 `;
 
 exports[`ember draws as in 0.5.0 featured at md 1`] = `
 {
   "calls": 123,
-  "hash": "e85cd794cf3defa0be377d40d7fb263146f50b95",
+  "hash": "9b6060ad67e450d35ad8be902736d1ce8bb4f0d9",
 }
 `;
 
 exports[`ember draws as in 0.5.0 featured at sm 1`] = `
 {
   "calls": 116,
-  "hash": "49594325ea16d6e4e5b4e518fd7df3ff8858e93c",
+  "hash": "07da3ad52d860b00f079f9eefa1ac3af1604bc16",
 }
 `;
 
 exports[`ember draws as in 0.5.0 featured at xl 1`] = `
 {
   "calls": 139,
-  "hash": "84e77d2d5eace37bd758958c7f34b5e53834cbd9",
+  "hash": "0c17b10d6f1f1df838eb9283a851a86a35bc087e",
 }
 `;
 
 exports[`ember draws as in 0.5.0 grouped at lg 1`] = `
 {
   "calls": 111,
-  "hash": "2e4b72f7d67aa787fe07efe0a3ea5675311d086a",
+  "hash": "8dcc937bc1a5582a984d249c040a54faa7fd0b32",
 }
 `;
 
 exports[`ember draws as in 0.5.0 grouped at md 1`] = `
 {
   "calls": 99,
-  "hash": "d6a0c2ab0165af843b294e958d4aa14faffa5a8c",
+  "hash": "c2d789fecf686fef806e7714ff3fb01dd75bb941",
 }
 `;
 
 exports[`ember draws as in 0.5.0 grouped at sm 1`] = `
 {
   "calls": 93,
-  "hash": "a817611f92aed95a3ca15d0350f0260aa3d9e7f2",
+  "hash": "ae7ac5b08a15ef2421b953d1f0635430ca42da82",
 }
 `;
 
 exports[`ember draws as in 0.5.0 grouped at xl 1`] = `
 {
   "calls": 113,
-  "hash": "532a660a37e814520ed99c0c9ae4c81bf8973177",
+  "hash": "4cbbc23b20812c99268a7263e6e88628caa5f1c0",
 }
 `;
 
 exports[`ember draws as in 0.5.0 groupedFeatured at lg 1`] = `
 {
   "calls": 114,
-  "hash": "4561157f1ca4fd3b2011b13f2e2456f6a59fe914",
+  "hash": "8f9fb052ae4a024ac756f9ba7d6adf67fee1df6b",
 }
 `;
 
 exports[`ember draws as in 0.5.0 groupedFeatured at md 1`] = `
 {
   "calls": 104,
-  "hash": "b9545bf3ed9d94712553f777f7773d2214cc053b",
+  "hash": "95293ca97eb9d8dc385f6f4aad5ecc1c677b0e26",
 }
 `;
 
 exports[`ember draws as in 0.5.0 groupedFeatured at sm 1`] = `
 {
   "calls": 98,
-  "hash": "d482704fe32ff57d97655e8d7a2d74a86ba99c25",
+  "hash": "c246c5b580ed5a1153d0b0a85d2339d13e0ecaeb",
 }
 `;
 
 exports[`ember draws as in 0.5.0 groupedFeatured at xl 1`] = `
 {
   "calls": 118,
-  "hash": "dd5bceee59ca994cf964fad861797e82599902d1",
+  "hash": "c5bf273d2a6a90c066fc0179366eac872c2409d7",
 }
 `;
 
 exports[`ember draws as in 0.5.0 international at lg 1`] = `
 {
   "calls": 38,
-  "hash": "0e3beb5c004bffbcbd1ad45fd1f5638d4f5e69ca",
+  "hash": "a0642e39a7758258e934ee28a79e10c5a263ad4d",
 }
 `;
 
 exports[`ember draws as in 0.5.0 international at md 1`] = `
 {
   "calls": 36,
-  "hash": "a38ec6ec1c3c4fc1363a831e787da486f467850f",
+  "hash": "31eda89c88f19bfe81d6fc77f0cf5c7808ea19a9",
 }
 `;
 
 exports[`ember draws as in 0.5.0 international at sm 1`] = `
 {
   "calls": 34,
-  "hash": "7afd87a2c3fbaaa0867ee1a3010312372cc0bf68",
+  "hash": "ca349c52b6eeaf52f5203c803c6f571ac579ddb7",
 }
 `;
 
 exports[`ember draws as in 0.5.0 international at xl 1`] = `
 {
   "calls": 39,
-  "hash": "c4f4337983ec86d67018871ec7bc8e2e5c2acc21",
+  "hash": "59481451a68f3c8bdea34692761b3f1fdb4c0378",
 }
 `;
 
 exports[`ember draws as in 0.5.0 longText at lg 1`] = `
 {
   "calls": 104,
-  "hash": "001f513372bc31f8795658f5d9ed1dfb22ed32cb",
+  "hash": "3e70345021236fe444037ff2b0b6367878c5a758",
 }
 `;
 
 exports[`ember draws as in 0.5.0 longText at md 1`] = `
 {
   "calls": 97,
-  "hash": "174e6f04068cdcd1cf7e8977d3ae16110a23054e",
+  "hash": "d0d3623103873bf348f1db8ecf20f989685f694e",
 }
 `;
 
 exports[`ember draws as in 0.5.0 longText at sm 1`] = `
 {
   "calls": 84,
-  "hash": "ecf5e854853aeb70d900dd0d8bf1e9d0ff2454e0",
+  "hash": "4ce400a4cabddb9056d7843cb8f55447ee6d6ca2",
 }
 `;
 
 exports[`ember draws as in 0.5.0 longText at xl 1`] = `
 {
   "calls": 116,
-  "hash": "9c9aa0458280333170f7fd2e3aef8d7ecc52861c",
+  "hash": "83cee90ecd4aa873e46ec8a77c72a64af1dd75c6",
 }
 `;
 
 exports[`ember draws as in 0.5.0 mid at lg 1`] = `
 {
   "calls": 106,
-  "hash": "2de58ecc35022eb260a4d29a9d0e792234ad97bb",
+  "hash": "127ba15311f467ec967a5f4a3e34978421d10b9c",
 }
 `;
 
 exports[`ember draws as in 0.5.0 mid at md 1`] = `
 {
   "calls": 102,
-  "hash": "6b794d031eff78a2d5050ff89a4571fa79c1f4ff",
+  "hash": "5f1f820d2cfaec46404fb525c136ddd4ca796848",
 }
 `;
 
 exports[`ember draws as in 0.5.0 mid at sm 1`] = `
 {
   "calls": 97,
-  "hash": "5e55983c15156d8f5e89f99f40a450fa71e742ac",
+  "hash": "5d38b58747158471a0b7a42f452b1368b8a77748",
 }
 `;
 
 exports[`ember draws as in 0.5.0 mid at xl 1`] = `
 {
   "calls": 114,
-  "hash": "22623ba83e0f77c9b8d8b612a90ccbf36388acd6",
+  "hash": "f3bf4b4c508886a02f0b081f2f2c833f3025a374",
 }
 `;
 
@@ -255,308 +255,308 @@ exports[`ember draws as in 0.5.0 minimal at xl 1`] = `
 exports[`ember draws as in 0.5.0 multiPage at lg 1`] = `
 {
   "calls": 206,
-  "hash": "c0ced205d20d6c01622ae327351db51bf59eb2a4",
+  "hash": "14bac6fbb15e782e423dea8e260127ebee08f266",
 }
 `;
 
 exports[`ember draws as in 0.5.0 multiPage at md 1`] = `
 {
   "calls": 183,
-  "hash": "9bec5f932018627d7dd81c4e39aeba6751852e4b",
+  "hash": "d15a95d38aaf15c7f2d553d7aa76a97e32bf8698",
 }
 `;
 
 exports[`ember draws as in 0.5.0 multiPage at sm 1`] = `
 {
   "calls": 176,
-  "hash": "666ded4de382936d7caff5c74b28a00e0320a701",
+  "hash": "ae1e5dddf89ec4139ebb332b93054b733ca26d9a",
 }
 `;
 
 exports[`ember draws as in 0.5.0 multiPage at xl 1`] = `
 {
   "calls": 207,
-  "hash": "d341e9e116c0bf9aed5220ba34822f28426ed100",
+  "hash": "be07b4d4b28cef4a3f504f9ad1abf1964a3d3720",
 }
 `;
 
 exports[`ember draws as in 0.5.0 richText at lg 1`] = `
 {
   "calls": 85,
-  "hash": "84085e25de332a52d8455c4bea899c97ab875bd7",
+  "hash": "d93f07e4addb0ad5c2eb4a80f3ad9375b70166c5",
 }
 `;
 
 exports[`ember draws as in 0.5.0 richText at md 1`] = `
 {
   "calls": 83,
-  "hash": "899d311bcf6f9aa063ffc1a111afc5fdd8d390c2",
+  "hash": "ea64d051bfa5498fd73b56d38c7203d9de666e79",
 }
 `;
 
 exports[`ember draws as in 0.5.0 richText at sm 1`] = `
 {
   "calls": 83,
-  "hash": "3e792311085326d6c4a2c0faaa1df77b1a8794dc",
+  "hash": "20cd160e2e63be9bfd6b23730d3f48316baefc3b",
 }
 `;
 
 exports[`ember draws as in 0.5.0 richText at xl 1`] = `
 {
   "calls": 90,
-  "hash": "74a23634e9e93c74983c059e9649a6330e27442f",
+  "hash": "26ad30fe70254ca01d47920df93b33e11597061e",
 }
 `;
 
 exports[`ember draws as in 0.5.0 senior at lg 1`] = `
 {
   "calls": 127,
-  "hash": "54262169ef085f3489c95b5fde07ed16f9e150ef",
+  "hash": "37fed2a2b18f4a2ec7f4bae8b5eba3188ed6f0ff",
 }
 `;
 
 exports[`ember draws as in 0.5.0 senior at md 1`] = `
 {
   "calls": 118,
-  "hash": "9db8d4e552d72568c7513e786d7d678c3caaf52b",
+  "hash": "302f8781b57e49aef66ddca95807947a25dec5f6",
 }
 `;
 
 exports[`ember draws as in 0.5.0 senior at sm 1`] = `
 {
   "calls": 111,
-  "hash": "ba076808048da7e4a9895bd5e80f7a0ea4ec5ee6",
+  "hash": "feb77314e9b49d6ef2a6f651d07d37ba8e51fa19",
 }
 `;
 
 exports[`ember draws as in 0.5.0 senior at xl 1`] = `
 {
   "calls": 134,
-  "hash": "a5883eb800e257461c453d74b1dc1f1d2db85749",
+  "hash": "e94f9c6dc262114b5c41c54313aae07f4ce24201",
 }
 `;
 
 exports[`mint draws as in 0.5.0 entry at lg 1`] = `
 {
   "calls": 94,
-  "hash": "c8b64a78d32538f3cbda56e973b8969a5b15209e",
+  "hash": "75d0dbe51a972842426abece162a4c7dfcb3aed4",
 }
 `;
 
 exports[`mint draws as in 0.5.0 entry at md 1`] = `
 {
   "calls": 90,
-  "hash": "1601ede35212a3244bec88563fb748e20e3f1488",
+  "hash": "b8cd7f0818703c97f75b5885c65ea5f891aa624e",
 }
 `;
 
 exports[`mint draws as in 0.5.0 entry at sm 1`] = `
 {
   "calls": 90,
-  "hash": "01b1dfe6ccecf5a41db1b38aa8611567a77daa65",
+  "hash": "06a8db4ef01c27f906ae6424fa0c67958f793824",
 }
 `;
 
 exports[`mint draws as in 0.5.0 entry at xl 1`] = `
 {
   "calls": 98,
-  "hash": "7db650b15cbc703f9e33bfe918f798dfe91563a0",
+  "hash": "15ed4a27cd220f1ecf727d591d55f35a93b041ce",
 }
 `;
 
 exports[`mint draws as in 0.5.0 executive at lg 1`] = `
 {
   "calls": 58,
-  "hash": "201c32086703376638fa497c7866be66af65db5b",
+  "hash": "c4fc5fb0f16e27bcfaaf1f53cccd48fbf65c5239",
 }
 `;
 
 exports[`mint draws as in 0.5.0 executive at md 1`] = `
 {
   "calls": 57,
-  "hash": "79ebba7db0ace9c103178e494732fe239b39e285",
+  "hash": "a34f340daa5e3245e83a502a8aff0c69c60bff1e",
 }
 `;
 
 exports[`mint draws as in 0.5.0 executive at sm 1`] = `
 {
   "calls": 56,
-  "hash": "3905f21d870d27a41f5f845a5673f51a5e4b8e5e",
+  "hash": "e8aca477241db6860ad9dc20e292c5f1af92ea27",
 }
 `;
 
 exports[`mint draws as in 0.5.0 executive at xl 1`] = `
 {
   "calls": 64,
-  "hash": "853de971f2fcb80645ba33915ca8f99b2d13e974",
+  "hash": "51e73b940c44b80abc3ba5c75a46ab85838ca65f",
 }
 `;
 
 exports[`mint draws as in 0.5.0 featured at lg 1`] = `
 {
   "calls": 109,
-  "hash": "2e8652f592e20608fe70963dd76f621f248fe18c",
+  "hash": "5503c3790958e0737eeea3495a737e16ec4deb20",
 }
 `;
 
 exports[`mint draws as in 0.5.0 featured at md 1`] = `
 {
   "calls": 104,
-  "hash": "cf9ee1d62d675b9c1c7d83c12f5bdccf5fce7a7d",
+  "hash": "4d48af8261b8bfa738b9049ffc923f89c72453ef",
 }
 `;
 
 exports[`mint draws as in 0.5.0 featured at sm 1`] = `
 {
   "calls": 102,
-  "hash": "35791d367255cbae7645a085431caf400c5bab19",
+  "hash": "560695a5be6bee87cc583caeec45034ced5cd0d7",
 }
 `;
 
 exports[`mint draws as in 0.5.0 featured at xl 1`] = `
 {
   "calls": 117,
-  "hash": "f4fba1a843ec579782f21e37e40d9c0bc41f34e3",
+  "hash": "e0252e8feef04dfd31f89f26a7f596e60fe7d523",
 }
 `;
 
 exports[`mint draws as in 0.5.0 grouped at lg 1`] = `
 {
   "calls": 90,
-  "hash": "2ca467f7861cca8ef8cc29e6b20de5a84108113c",
+  "hash": "74688b8d6be845cfb689930dbfb52c847477ae47",
 }
 `;
 
 exports[`mint draws as in 0.5.0 grouped at md 1`] = `
 {
   "calls": 86,
-  "hash": "f234769e7c8b05b2e39d635b6bf07db7150c1c7d",
+  "hash": "8f12428a8e80e251905a62f780403662d66855dc",
 }
 `;
 
 exports[`mint draws as in 0.5.0 grouped at sm 1`] = `
 {
   "calls": 85,
-  "hash": "df10be24dedea896a78cace31956c927ca1f9957",
+  "hash": "b6a2957bb723c3c715b2da6d7de36764692578de",
 }
 `;
 
 exports[`mint draws as in 0.5.0 grouped at xl 1`] = `
 {
   "calls": 96,
-  "hash": "eeab5777fcd22980707b0c00900ecf599fa9fdd9",
+  "hash": "1cc2ba47363e9e72eafc6745a79171d8ddfef853",
 }
 `;
 
 exports[`mint draws as in 0.5.0 groupedFeatured at lg 1`] = `
 {
   "calls": 92,
-  "hash": "5eaa0f51549bd5bf821a0a91b9849d340dc83d70",
+  "hash": "902ffc26af24a563473d10ff1f2c9f981b0a1e35",
 }
 `;
 
 exports[`mint draws as in 0.5.0 groupedFeatured at md 1`] = `
 {
   "calls": 88,
-  "hash": "5ae7f68a4f91a801d747ae64039c886c64ddc506",
+  "hash": "6e11d7afd71c779ee49c0b93528136e51b1c60c2",
 }
 `;
 
 exports[`mint draws as in 0.5.0 groupedFeatured at sm 1`] = `
 {
   "calls": 87,
-  "hash": "5914bf9330036c9d5da188b2219da1b3be0aac7f",
+  "hash": "68fb673cf3cf501278a0ed301418ad9de72186b6",
 }
 `;
 
 exports[`mint draws as in 0.5.0 groupedFeatured at xl 1`] = `
 {
   "calls": 97,
-  "hash": "89002496d6a504bd6cd88b2b038a47ddffad1f1c",
+  "hash": "32fae8adb11b0e159c97687a15815a3da9d26f67",
 }
 `;
 
 exports[`mint draws as in 0.5.0 international at lg 1`] = `
 {
   "calls": 28,
-  "hash": "e750a60dbdb53b9c2c06f21b5c0e83992a1a5153",
+  "hash": "01c212c4274c202588ea1b75c11947cee82a5b11",
 }
 `;
 
 exports[`mint draws as in 0.5.0 international at md 1`] = `
 {
   "calls": 28,
-  "hash": "196cc3485a12b428c7cd5a4f301dbe807fe24c93",
+  "hash": "9a5c907ea255770b9ad222d34966353bf5fb7767",
 }
 `;
 
 exports[`mint draws as in 0.5.0 international at sm 1`] = `
 {
   "calls": 27,
-  "hash": "9dd527f17a150ef548e9fbb1f45046f3c1baffa5",
+  "hash": "048f983e24abcc057af38775c4fe2807626802ea",
 }
 `;
 
 exports[`mint draws as in 0.5.0 international at xl 1`] = `
 {
   "calls": 28,
-  "hash": "2916c3e5b697a72a98a503b4a612b765d06c86e1",
+  "hash": "5cc7176e91b590e5b5ec7bf19ac133fe906083d2",
 }
 `;
 
 exports[`mint draws as in 0.5.0 longText at lg 1`] = `
 {
   "calls": 82,
-  "hash": "36df087c33ad391b7d20f49c5d83e24b3bc9a79b",
+  "hash": "f70eacf1211243ec73ddbeed76f0bb13a222bcc4",
 }
 `;
 
 exports[`mint draws as in 0.5.0 longText at md 1`] = `
 {
   "calls": 74,
-  "hash": "70e41ae9aa736443ec455af6e82e5749760ed5a6",
+  "hash": "6ee6df47b2980433d340f71be0f3edbd70aa457c",
 }
 `;
 
 exports[`mint draws as in 0.5.0 longText at sm 1`] = `
 {
   "calls": 69,
-  "hash": "ca21557ace1013c244ad1a15dc760cd5245c5483",
+  "hash": "1354c186b5d1e343e79a5fd6625a2680c64c0651",
 }
 `;
 
 exports[`mint draws as in 0.5.0 longText at xl 1`] = `
 {
   "calls": 89,
-  "hash": "cc3584431d1164d52f81a7f3dc0fe83dc1467b54",
+  "hash": "3747c142c1f38bb6a23bf67b3ad29b0b3db5a2f0",
 }
 `;
 
 exports[`mint draws as in 0.5.0 mid at lg 1`] = `
 {
   "calls": 90,
-  "hash": "f029ae47f0e698265fc2c8c3fc22580da48bcec8",
+  "hash": "ed641a0da853e7bf960e793fb0c59c515d0527ba",
 }
 `;
 
 exports[`mint draws as in 0.5.0 mid at md 1`] = `
 {
   "calls": 86,
-  "hash": "8caecd98a55513f9c6834bf27832239717cb6f9f",
+  "hash": "3cf916294b91152b892668235a07acb43693c3d3",
 }
 `;
 
 exports[`mint draws as in 0.5.0 mid at sm 1`] = `
 {
   "calls": 87,
-  "hash": "abab221036b87f90e59e2fd6de9045021a5d92cf",
+  "hash": "f9f42cf7527393115a8221a5f4ab5cdf89355d8e",
 }
 `;
 
 exports[`mint draws as in 0.5.0 mid at xl 1`] = `
 {
   "calls": 99,
-  "hash": "e0e0995862fb5bf410b28fa2a2f98dbc5f4859ce",
+  "hash": "1fdb1bdfbeff93cec78362700aac3a2b56679863",
 }
 `;
 
@@ -591,84 +591,84 @@ exports[`mint draws as in 0.5.0 minimal at xl 1`] = `
 exports[`mint draws as in 0.5.0 multiPage at lg 1`] = `
 {
   "calls": 169,
-  "hash": "9734f4814fb1dd051b8dd84f8781189bf9bfe56d",
+  "hash": "66bda74ecfd361373ee1afd68850798b4655f890",
 }
 `;
 
 exports[`mint draws as in 0.5.0 multiPage at md 1`] = `
 {
   "calls": 161,
-  "hash": "7d316873821c0990158ab85ab580ab1b2b4bf55e",
+  "hash": "758433d567d208fbbfbec8268a76760d9a7709ab",
 }
 `;
 
 exports[`mint draws as in 0.5.0 multiPage at sm 1`] = `
 {
   "calls": 159,
-  "hash": "f58250a5386dc286fa9796c9190283b5dd307d82",
+  "hash": "85c370915ce3d226a2a2ad5bfaa26ce808214c67",
 }
 `;
 
 exports[`mint draws as in 0.5.0 multiPage at xl 1`] = `
 {
   "calls": 176,
-  "hash": "216829461c9e8485e30ed2716338c5268fdb1c19",
+  "hash": "34e2619922e4c0ba0f6078b1309cb04614bd569f",
 }
 `;
 
 exports[`mint draws as in 0.5.0 richText at lg 1`] = `
 {
   "calls": 76,
-  "hash": "3f677c7d39cd280641271243ca0a916865b20998",
+  "hash": "4d6aa7e88e4bf5c2cf453bda8fc487bfe00848a1",
 }
 `;
 
 exports[`mint draws as in 0.5.0 richText at md 1`] = `
 {
   "calls": 76,
-  "hash": "477697015aacfa14edcb9d8da284b87165ade03e",
+  "hash": "eac026001f94727bc11479793aee1d5b4a6bffdb",
 }
 `;
 
 exports[`mint draws as in 0.5.0 richText at sm 1`] = `
 {
   "calls": 74,
-  "hash": "4cd39228d4dec6c3b3797dbb4ff65df9a51a56d1",
+  "hash": "bb2869a567b2b7992fe6e57817134c180f93759a",
 }
 `;
 
 exports[`mint draws as in 0.5.0 richText at xl 1`] = `
 {
   "calls": 78,
-  "hash": "45cdcbd93d40f26cb3ef470fc12d33eb438fd433",
+  "hash": "bf3b04b0ab2aa4b2bf6a668fe26e503dfb2feb6c",
 }
 `;
 
 exports[`mint draws as in 0.5.0 senior at lg 1`] = `
 {
   "calls": 106,
-  "hash": "cd2030ad8cf2a605089e2baa8e1187fed682a1ad",
+  "hash": "5aeaf3c535bb01a6e2f3d473c0a7e6bd4b829eba",
 }
 `;
 
 exports[`mint draws as in 0.5.0 senior at md 1`] = `
 {
   "calls": 103,
-  "hash": "2918478861d7088761cdd5cbf090e96c16d874bf",
+  "hash": "a5804cd70549420543a88262c75d7327e1a0f541",
 }
 `;
 
 exports[`mint draws as in 0.5.0 senior at sm 1`] = `
 {
   "calls": 100,
-  "hash": "a6802fe894b55c28e78faa7b697afb8bfbfd05f9",
+  "hash": "a07ffacfa3f40d8165cb833a66b1a7f4d425e331",
 }
 `;
 
 exports[`mint draws as in 0.5.0 senior at xl 1`] = `
 {
   "calls": 115,
-  "hash": "bbe03327a17d157541093bf8a6ad8b7f6ec7fd99",
+  "hash": "d7b1141d62c659f4d7433b06e1d01215f7ce5f87",
 }
 `;
 
@@ -731,28 +731,28 @@ exports[`talvio draws as in 0.5.0 executive at xl 1`] = `
 exports[`talvio draws as in 0.5.0 featured at lg 1`] = `
 {
   "calls": 143,
-  "hash": "57f0cdd345f0f655fc96c05b4faca48764f9ca48",
+  "hash": "ad9866250d9019538c40e161995704faf042b4ae",
 }
 `;
 
 exports[`talvio draws as in 0.5.0 featured at md 1`] = `
 {
   "calls": 137,
-  "hash": "c17a54395b9d8dd0287a964e945d0f6ac77cc56e",
+  "hash": "4b14d8c34d3b36e87423d6602c14d6c96bcc6671",
 }
 `;
 
 exports[`talvio draws as in 0.5.0 featured at sm 1`] = `
 {
   "calls": 129,
-  "hash": "53561f1d6772b5111000bde20bff7ee4978c67f7",
+  "hash": "feafa4b1609bb953cea62750b424809f87103be0",
 }
 `;
 
 exports[`talvio draws as in 0.5.0 featured at xl 1`] = `
 {
   "calls": 154,
-  "hash": "6646f0abb8625c04343f55701e1bf11d0f7913ac",
+  "hash": "7e723c9f10a2e06ce0786fba315f26678fc70df4",
 }
 `;
 

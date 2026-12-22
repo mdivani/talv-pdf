@@ -198,8 +198,33 @@ const experienceFields: Field<ItemStyle>[] = [
   },
 ];
 
-/** The experience field for the list `name`: `experience`, or `featuredExperience`. */
-const experienceField = (name: string): Field<ItemStyle> => ({ ...experienceFields[0], name });
+/**
+ * The experience field for the list `name`: `experience`, or `featuredExperience`, whose job titles
+ * are in the accent so relevant experience stands out.
+ */
+const experienceField = (name: string): Field<ItemStyle> =>
+  name === 'featuredExperience'
+    ? withLeadAccent(experienceFields[0], name)
+    : { ...experienceFields[0], name };
+
+/** A copy of `field` named `name`, with its job title in the accent. */
+function withLeadAccent(field: Field<ItemStyle>, name: string): Field<ItemStyle> {
+  const items = field.items.map((item) =>
+    item.type === 'row' && item.item.texts.jobTitle
+      ? {
+          ...item,
+          item: {
+            ...item.item,
+            texts: {
+              ...item.item.texts,
+              jobTitle: { ...item.item.texts.jobTitle, color: 'secondary' as const },
+            },
+          },
+        }
+      : item,
+  );
+  return { ...field, name, items };
+}
 
 /**
  * The experience section in its three forms, which stay together when sections are reordered:

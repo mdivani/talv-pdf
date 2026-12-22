@@ -5,6 +5,7 @@ import {
   experienceSections,
   JOB_TITLE,
   joined,
+  leadColor,
   page,
   ROLE_TITLE,
   roles,
@@ -52,7 +53,7 @@ const jobs = (list: string) =>
     [
       row(
         ['jobTitle', 'company'],
-        { jobTitle: { fontSize: JOB_TITLE, font: 'semibold' } },
+        { jobTitle: { fontSize: JOB_TITLE, font: 'semibold', color: leadColor(list) } },
         { separator: ' · ' },
       ),
       dates,
@@ -94,7 +95,7 @@ export const minimal: Template = {
         width: 'full',
         fields: [
           root([
-            text('name', { fontSize: 'xl', font: 'semibold' }),
+            text('name', { fontSize: 'xl', font: 'semibold', color: 'secondary' }),
             text('role', { fontSize: 'lg', color: 'neutral' }, { top: 'sm' }),
             row(
               ['email', 'phone', 'location', 'primaryProfile'],

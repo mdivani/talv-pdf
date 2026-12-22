@@ -5,6 +5,7 @@ import {
   experienceSections,
   JOB_TITLE,
   joined,
+  leadColor,
   page,
   ROLE_TITLE,
   roles,
@@ -24,7 +25,7 @@ const heading = (value: string): LabelItem => ({
   text: value.toUpperCase(),
   fontSize: SECTION_TITLE,
   font: 'bold',
-  color: 'primary',
+  color: 'secondary',
   padding: { y: 'sm' },
   background: { border: { color: 'neutral', width: 0.5, sides: ['bottom'] } },
   margins: { top: 'lg', bottom: 'lg' },
@@ -39,7 +40,10 @@ const jobs = (list: string) =>
     [
       row(
         ['jobTitle', 'company', 'dateRange'],
-        { jobTitle: { fontSize: JOB_TITLE, font: 'semibold' }, dateRange: muted },
+        {
+          jobTitle: { fontSize: JOB_TITLE, font: 'semibold', color: leadColor(list) },
+          dateRange: muted,
+        },
         { justify: 'split', separator: ' · ' },
       ),
       description(),
@@ -86,8 +90,8 @@ export const skillsFirst: Template = {
         width: 'full',
         fields: [
           root([
-            text('name', { fontSize: 'xl', font: 'bold' }),
-            text('role', { font: 'semibold', color: 'secondary' }, { top: 'sm' }),
+            text('name', { fontSize: 'xl', font: 'bold', color: 'secondary' }),
+            text('role', { font: 'semibold' }, { top: 'sm' }),
             row(
               ['email', 'phone', 'location', 'primaryProfile'],
               { email: muted, phone: muted, location: muted, primaryProfile: muted },
@@ -104,7 +108,7 @@ export const skillsFirst: Template = {
           entries(
             'skillGroups',
             [
-              text('name', { font: 'semibold', color: 'secondary' }),
+              text('name', { font: 'semibold' }),
               {
                 type: 'list',
                 name: 'skills',

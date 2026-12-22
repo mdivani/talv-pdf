@@ -1,4 +1,7 @@
 import * as playgroundTemplates from '../../playground/templates';
+import * as builtInTemplates from './templates';
+import { PDFPage, RGB } from 'pdf-lib';
+import { ResumePDFService } from './resume-pdf.service';
 import { fixtures } from './fixtures';
 import { record } from './test-utils';
 import type { Group, ItemStyle, ResumeData, Template } from './types';
@@ -177,5 +180,132 @@ describe('executive board and advisory roles', () => {
     const { boardRoles: _, ...withoutBoard } = fixtures.executive;
     const { texts } = await record(executive, withoutBoard);
     expect(at(texts, 'Board and advisory roles')).toBe(-1);
+  });
+});
+
+/**
+ * The section titles a template can draw: the labels of its groups, and the labels of fields drawn
+ * as large as a section title (12 points or more). Smaller field labels, such as "Tools:" beside a
+ * list, belong to their section and are text.
+ */
+function labelTexts(template: Template) {
+  const found = new Set<string>();
+  const large = (size: unknown) =>
+    size === 'lg' || size === 'xl' || (typeof size === 'number' && size >= 12);
+  const walk = (groups: Group<ItemStyle>[]) =>
+    groups.forEach((group) => {
+      if (group.label?.text) found.add(group.label.text.toLowerCase());
+      group.fields?.forEach(
+        (field) =>
+          field.label?.text &&
+          large(field.label.fontSize) &&
+          found.add(field.label.text.toLowerCase()),
+      );
+      walk(group.groups ?? []);
+    });
+  walk(template.groups);
+  return found;
+}
+
+/** A drawn line that belongs to a section title, including one line of a title that wrapped. */
+const isTitleLine = (labels: Set<string>, text: string) =>
+  [...labels].some((label) =>
+    label.split(/\s+/).length > 1
+      ? label.includes(text.toLowerCase()) && text.length > 2
+      : label === text.toLowerCase(),
+  );
+
+const allTemplates = [...Object.entries(builtInTemplates), ...templates] as Array<
+  [string, Template]
+>;
+
+describe.each(allTemplates)('%s accent colour', (_, template) => {
+  const accent = '#9b2c2c';
+  const render = async (data: ResumeData) => {
+    const service = new ResumePDFService();
+    await service.create({ color: accent, fontSize: 'md', isPreview: false });
+    return (await record(template, data, { service })).texts;
+  };
+  const isAccent = (color: string) => color.toLowerCase() === accent;
+  const data = fixtures.groupedFeatured;
+  const experience = data.experience ?? [];
+
+  it('draws the name and the section titles in the accent', async () => {
+    const texts = await render(data);
+    const name = texts.find((t) => t.text.trim() === data.name)!;
+    expect(isAccent(name.color)).toBe(true);
+    const labels = labelTexts(template);
+    const headings = texts.filter((t) => isTitleLine(labels, t.text.trim()));
+    expect(headings.length).toBeGreaterThan(2);
+    // A title on a bar of the accent is drawn in the colour that reads on it.
+    headings.forEach((t) =>
+      expect([t.text, isAccent(t.color) || t.color.toLowerCase() === '#ffffff']).toEqual([
+        t.text,
+        true,
+      ]),
+    );
+  });
+
+  it('uses the accent for no other text but group companies and featured entries', async () => {
+    const texts = await render(data);
+    const labels = labelTexts(template);
+    const allowed = new Set([
+      data.name,
+      ...experience.filter((entry) => entry.roles?.length).map((entry) => entry.company),
+      ...experience
+        .filter((entry) => entry.featured && !entry.roles?.length)
+        .flatMap((entry) => [entry.jobTitle, entry.company]),
+    ]);
+    const stray = texts
+      .filter((t) => isAccent(t.color) && t.text.trim())
+      .map((t) => t.text.trim().replace(/^[·,|]\s*/, ''))
+      .filter((text) => !allowed.has(text) && !isTitleLine(labels, text));
+    expect(stray).toEqual([]);
+    // Every group's company is in the accent.
+    experience
+      .filter((entry) => entry.roles?.length)
+      .forEach((entry) => {
+        const company = texts.find((t) => t.text.trim() === entry.company)!;
+        expect([entry.company, isAccent(company.color)]).toEqual([entry.company, true]);
+      });
+  });
+
+  it("draws a featured job's first line in the accent, and the other jobs' in the text colour", async () => {
+    const featuredJob = {
+      ...fixtures.featured,
+      experience: (fixtures.featured.experience ?? []).map((entry) => entry),
+    };
+    const texts = await render(featuredJob);
+    const jobs = featuredJob.experience ?? [];
+    const lead = (entry: (typeof jobs)[number]) =>
+      texts.filter((t) => [entry.jobTitle, entry.company].includes(t.text.trim()));
+    jobs.forEach((entry) => {
+      const accented = lead(entry).some((t) => isAccent(t.color));
+      expect([entry.jobTitle, accented]).toEqual([entry.jobTitle, Boolean(entry.featured)]);
+    });
+  });
+});
+
+describe.each(allTemplates)('%s icons', (_, template) => {
+  it('draws every icon in the accent', async () => {
+    const colors: string[] = [];
+    const { drawSvgPath } = PDFPage.prototype;
+    const spy = jest.spyOn(PDFPage.prototype, 'drawSvgPath').mockImplementation(function (
+      this: PDFPage,
+      path,
+      options = {},
+    ) {
+      const { red = 0, green = 0, blue = 0 } = (options.color ?? {}) as RGB;
+      colors.push([red, green, blue].map((c) => Math.round(c * 255)).join(','));
+      return drawSvgPath.call(this, path, options);
+    });
+    try {
+      const service = new ResumePDFService();
+      await service.create({ color: '#9b2c2c', fontSize: 'md', isPreview: false });
+      await service.generate({ data: fixtures.senior, template });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(colors.filter((color) => color !== '155,44,44')).toEqual([]);
   });
 });
