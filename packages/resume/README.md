@@ -2,6 +2,8 @@
 
 Generate PDF resumes from structured data and a declarative layout template. Built on [pdf-lib](https://pdf-lib.js.org/) and [@pdf-lib/fontkit](https://github.com/Hopding/fontkit), written in TypeScript, and shipped with three ready-made templates.
 
+It powers resume export in [Talvio](https://www.talvio.co): see the [templates](https://www.talvio.co/templates) built on it, or try them in the [resume builder](https://www.talvio.co/resume).
+
 ## Installation
 
 ```sh
@@ -99,6 +101,8 @@ Their sections can be reordered with [`sectionOrder`](#section-order). Each temp
 | `ember`, `mint` | `summary`, `skills` (with tools and languages), `experience`, `education`, `projects`, `recommendations`.                                             |
 | `talvio`        | Main column: `experience`, `projects`, `recommendations`. Side column: `skills` (skills and languages), `education`. The summary stays in the header. |
 
+The `experience` section has three forms that move together: featured entries under "Relevant experience" and the rest under "Additional experience", or every entry under "Experience" when none is featured. All three templates draw [experience groups](#experience-groups-and-featured-experience): the company with its whole period, then each role with its title, its dates and, for agency work, the client.
+
 ## API
 
 ### `new ResumePDFService()`
@@ -109,16 +113,17 @@ Creates a renderer. Call `create()` once before the first `generate()`.
 
 Sets up the PDF document and loads the fonts. Every option is optional.
 
-| Option       | Type                                    | Default                       | Description                                                                                                     |
-| ------------ | --------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `color`      | hex string                              | `'#00549F'`                   | Brand color, used wherever a template asks for `secondary`. Shorthand for `colors.secondary`.                   |
-| `colors`     | `{ primary?, secondary?, neutral? }`    | see [Colors](#colors)         | Hex strings for any of the three template colors. `colors.secondary` wins over `color` when both are set.       |
-| `fontSize`   | `'sm' \| 'md' \| 'lg' \| 'xl'`          | `'lg'`                        | Scale applied to every font size in the template.                                                               |
-| `leading`    | `'sm' \| 'md' \| 'lg' \| 'xl'`          | `'md'`                        | Scale applied to line height.                                                                                   |
-| `screen`     | `{ width, height, paddingX, paddingY }` | A4: `595 × 842`, padding `20` | Page size and margins, in PDF points.                                                                           |
-| `watermark`  | `{ text?, url?, color? }`               | none                          | Draws a small mark in the bottom-left corner of every page. `url` must point to a PNG. `color` is a hex string. |
-| `customFont` | `{ name, fonts }`                       | Helvetica, built in           | Typeface for every render. Shorthand for `fonts.body`. See [Fonts](#fonts) for the format.                      |
-| `fonts`      | `{ body?, serif?, mono? }`              | Helvetica, Times, Courier     | Font files for each typeface role. See [Fonts](#fonts).                                                         |
+| Option          | Type                                    | Default                                           | Description                                                                                                                                                                                                                                                                                                                             |
+| --------------- | --------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`         | hex string                              | `'#00549F'`                                       | Brand color, used wherever a template asks for `secondary`. Shorthand for `colors.secondary`.                                                                                                                                                                                                                                           |
+| `colors`        | `{ primary?, secondary?, neutral? }`    | see [Colors](#colors)                             | Hex strings for any of the three template colors. `colors.secondary` wins over `color` when both are set.                                                                                                                                                                                                                               |
+| `fontSize`      | `'sm' \| 'md' \| 'lg' \| 'xl'`          | `'lg'`                                            | Scale applied to every font size in the template.                                                                                                                                                                                                                                                                                       |
+| `leading`       | `'sm' \| 'md' \| 'lg' \| 'xl'`          | `'xl'`                                            | Line height as a multiple of the font size: `1`, `1.1`, `1.15` or `1.2`. The default was `'md'` before 0.5.0.                                                                                                                                                                                                                           |
+| `screen`        | `{ width, height, paddingX, paddingY }` | A4: `595 × 842`, `paddingX` `36`, `paddingY` `36` | Page size and margins, in PDF points. `paddingY` is the top margin of every page; page breaks keep 40 points free at the bottom. Both were `20` before 0.5.0.                                                                                                                                                                           |
+| `hangingIndent` | boolean                                 | `true`                                            | Starts the wrapped lines of a bullet under its text instead of under the bullet. Set `false` for the layout before 0.5.0.                                                                                                                                                                                                               |
+| `watermark`     | `{ text?, url?, svg?, color? }`         | none                                              | Draws a small mark in the bottom-left corner of every page. `url` must point to a PNG, drawn 14 × 16 points. `svg` is an SVG document, drawn 14 points tall at its own proportions: its filled paths, with the transforms of their groups (translate and an even scale). `text` follows the mark. `color` is a hex string for the text. |
+| `customFont`    | `{ name, fonts }`                       | Helvetica, built in                               | Typeface for every render. Shorthand for `fonts.body`. See [Fonts](#fonts) for the format.                                                                                                                                                                                                                                              |
+| `fonts`         | `{ body?, serif?, mono? }`              | Helvetica, Times, Courier                         | Font files for each typeface role. See [Fonts](#fonts).                                                                                                                                                                                                                                                                                 |
 
 ### `generate({ data, template, options?, sectionOrder? })`
 
@@ -231,26 +236,50 @@ Templates can also use three colors worked out from those:
 
 `ResumeData` holds the resume content. Only `name` and `role` are required. Sections with no data are skipped.
 
-| Field                          | Type                        | Notes                                                                                                                                             |
-| ------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`, `role`                 | string                      | Required.                                                                                                                                         |
-| `description`                  | string                      | Summary paragraph.                                                                                                                                |
-| `email`, `phone`, `location`   | string                      | Contact details.                                                                                                                                  |
-| `primaryProfile`               | string                      | Main profile link. A LinkedIn URL gets the LinkedIn icon automatically.                                                                           |
-| `links`                        | `{ url, label? }[]`         | Extra links.                                                                                                                                      |
-| `skills`, `tools`, `languages` | string[]                    | Simple lists.                                                                                                                                     |
-| `skillGroups`                  | `{ name, skills }[]`        | Skills in named groups, such as `{ name: 'Architecture', skills: ['Microservices'] }`. Keep `skills` filled as well.                              |
-| `headlineAchievements`         | `{ value, label }[]`        | Up to three results to lead with, such as `{ value: '1.2 million', label: 'patients on the platform' }`.                                          |
-| `experience`                   | `FormattedExperience[]`     | `jobTitle`, `company`, `companyWithEmploymentType`, `dateRange`, optional `employmentType`, `locationType`, `stack` (string[]) and `description`. |
-| `education`                    | `FormattedEducation[]`      | `degree`, `school`, `dateRange`, optional `dateRangeShort` and `description`.                                                                     |
-| `projects`                     | `FormattedProject[]`        | `projectName`, `description`, optional `url`.                                                                                                     |
-| `recommendations`              | `FormattedRecommendation[]` | `recommendeeName`, `url`, `description`.                                                                                                          |
+| Field                          | Type                        | Notes                                                                                                                                                                                                                                                                                        |
+| ------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`, `role`                 | string                      | Required.                                                                                                                                                                                                                                                                                    |
+| `description`                  | string                      | Summary paragraph.                                                                                                                                                                                                                                                                           |
+| `email`, `phone`, `location`   | string                      | Contact details.                                                                                                                                                                                                                                                                             |
+| `primaryProfile`               | string                      | Main profile link. A LinkedIn URL gets the LinkedIn icon automatically.                                                                                                                                                                                                                      |
+| `links`                        | `{ url, label? }[]`         | Extra links.                                                                                                                                                                                                                                                                                 |
+| `skills`, `tools`, `languages` | string[]                    | Simple lists.                                                                                                                                                                                                                                                                                |
+| `skillGroups`                  | `{ name, skills }[]`        | Skills in named groups, such as `{ name: 'Architecture', skills: ['Microservices'] }`. Keep `skills` filled as well.                                                                                                                                                                         |
+| `headlineAchievements`         | `{ value, label }[]`        | Up to three results to lead with, such as `{ value: '1.2 million', label: 'patients on the platform' }`.                                                                                                                                                                                     |
+| `experience`                   | `FormattedExperience[]`     | `jobTitle`, `company`, `companyWithEmploymentType`, `dateRange`, optional `employmentType`, `locationType`, `stack` (string[]) and `description`. Optional `roles`, `groupKind` and `featured`: see [Experience groups and featured experience](#experience-groups-and-featured-experience). |
+| `featuredExperience`           | set by the engine           | The `featured` entries of `experience`, for templates with a section for them. Don't pass it.                                                                                                                                                                                                |
+| `boardRoles`                   | `FormattedBoardRole[]`      | Board and advisory roles: `role`, `organisation`, `dateRange`, optional `organisationDescription` and `note`.                                                                                                                                                                                |
+| `education`                    | `FormattedEducation[]`      | `degree`, `school`, `dateRange`, optional `dateRangeShort` and `description`.                                                                                                                                                                                                                |
+| `projects`                     | `FormattedProject[]`        | `projectName`, `description`, optional `url`.                                                                                                                                                                                                                                                |
+| `recommendations`              | `FormattedRecommendation[]` | `recommendeeName`, `url`, `description`.                                                                                                                                                                                                                                                     |
 
-Each entry in `experience`, `education`, `projects` and `recommendations` also needs a `kind` field that matches its section: `'experience'`, `'education'`, `'project'` or `'recommendation'`.
+Each entry in `experience`, `boardRoles`, `education`, `projects` and `recommendations` also needs a `kind` field that matches its section: `'experience'`, `'boardRole'`, `'education'`, `'project'` or `'recommendation'`.
 
-The built-in templates don't use `skillGroups`, `headlineAchievements` or `stack`; they are for templates built on top of the package.
+The built-in templates don't use `skillGroups`, `headlineAchievements`, `boardRoles` or `stack`; they are for templates built on top of the package.
 
 The built-in templates show `locationType` on an experience entry, such as `'Remote'`, next to the company. They show `dateRangeShort` on an education entry, such as `'2017 - 2021'`, under or beside the degree. If `dateRangeShort` is missing, no date is shown for that entry. An education entry's `description` is shown below it when there is one.
+
+### Experience groups and featured experience
+
+An experience entry with `roles` is a group: several roles at one company, or several projects through one agency (`groupKind: 'agency'`). Its `company` and `dateRange` (the whole period) are the heading, its `description` is an optional line about the company, and its `jobTitle` is empty. Each role has a `jobTitle`, a `dateRange`, `kind: 'experienceRole'`, and optionally a `client` (the client or project, for agency work), `employmentType`, `locationType`, `description` and `stack`.
+
+```ts
+{
+  kind: 'experience',
+  company: 'Northwind Health',
+  companyWithEmploymentType: 'Northwind Health',
+  jobTitle: '',
+  dateRange: 'Mar 2020 - Present',
+  roles: [
+    { kind: 'experienceRole', jobTitle: 'Staff Software Engineer', dateRange: 'Jan 2024 - Present', description },
+    { kind: 'experienceRole', jobTitle: 'Engineering Lead', dateRange: 'Mar 2020 - Dec 2023', description },
+  ],
+}
+```
+
+A template draws roles with the [`nested`](#fields) option of its experience field. A template without it draws one ordinary entry per role, with the company repeated; a role with a client reads "client (via agency)".
+
+Set `featured: true` on the entries to lead with. When some but not all entries are featured, and the template has a field named `featuredExperience`, the engine moves the featured entries into that list and leaves the rest in `experience`; each keeps its order. The built-in templates print them as "Relevant experience" and "Additional experience". In every other case the one list is drawn as given.
 
 ### Rich text
 
@@ -260,6 +289,8 @@ The built-in templates show `locationType` on an experience entry, such as `'Rem
 - bullet lists, including nested lists
 - hard breaks (`hardBreak`, Shift+Enter in the editor), which start a new line
 - empty paragraphs between two others, which leave a blank line (leading and trailing ones are ignored)
+
+Paragraphs and lists sit 0.3 of a line apart, so a new paragraph doesn't read as the next line of the one before. The bullets of one list stay together.
 
 Other marks, such as links or underline, are drawn as plain text.
 
@@ -377,18 +408,19 @@ const minimal: Template = {
 
 ### Groups
 
-| Property           | Description                                                                                                                                                                                       |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `width`            | Share of the parent's width: `'full'`, `'1/2'`, `'1/3'`, `'2/3'`, `'2/5'` or `'3/5'`.                                                                                                             |
-| `direction`        | Set to `'horizontal'` to place child groups side by side.                                                                                                                                         |
-| `gap`              | Space between children: `'sm'`, `'md'`, `'lg'` or `'xl'`.                                                                                                                                         |
-| `label`            | Section heading, drawn only when the group has data. Takes text styles plus `text` and `margins`. Set the label's own `direction: 'horizontal'` to put it beside the content instead of above it. |
-| `separator`        | Draws a divider line above the group when it has data: `'primary'`, `'secondary'` or `'tertiary'`.                                                                                                |
-| `section`          | Section name, such as `'experience'`, for [Section order](#section-order).                                                                                                                        |
-| `background`       | A box behind the group. See [Backgrounds](#backgrounds).                                                                                                                                          |
-| `padding`          | Space between the group's edge and its content: a size, or `{ x?, y? }`.                                                                                                                          |
-| `when`, `unless`   | Draw the group only when a top-level data key has a value (`when`), or only when it is empty (`unless`). Use a pair to show a fallback, such as one skills line `unless: 'skillGroups'`.          |
-| `groups`, `fields` | Child groups, or the fields to render.                                                                                                                                                            |
+| Property           | Description                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `width`            | Share of the parent's width: `'full'`, `'1/2'`, `'1/3'`, `'2/3'`, `'2/5'` or `'3/5'`.                                                                                                                                                                                                                                               |
+| `direction`        | Set to `'horizontal'` to place child groups side by side.                                                                                                                                                                                                                                                                           |
+| `gap`              | Space between children: `'sm'`, `'md'`, `'lg'` or `'xl'`.                                                                                                                                                                                                                                                                           |
+| `columnGap`        | Space between the columns of a `horizontal` group. Defaults to `gap`, which is also the space below the group.                                                                                                                                                                                                                      |
+| `label`            | Section heading, drawn only when the group has data. Takes text styles plus `text` and `margins`. Set the label's own `direction: 'horizontal'` to put it beside the content instead of above it. A horizontal label of several words that is wider than its column (`maxWidth`) wraps in the column, so the content stays aligned. |
+| `separator`        | Draws a divider line above the group when it has data: `'primary'`, `'secondary'` or `'tertiary'`.                                                                                                                                                                                                                                  |
+| `section`          | Section name, such as `'experience'`, for [Section order](#section-order).                                                                                                                                                                                                                                                          |
+| `background`       | A box behind the group. See [Backgrounds](#backgrounds).                                                                                                                                                                                                                                                                            |
+| `padding`          | Space between the group's edge and its content: a size, or `{ x?, y? }`.                                                                                                                                                                                                                                                            |
+| `when`, `unless`   | Draw the group only when a top-level data key has a value (`when`), or only when it is empty (`unless`). Use a pair to show a fallback, such as one skills line `unless: 'skillGroups'`.                                                                                                                                            |
+| `groups`, `fields` | Child groups, or the fields to render.                                                                                                                                                                                                                                                                                              |
 
 A label takes these extra settings:
 
@@ -400,7 +432,7 @@ A label takes these extra settings:
 A field's `source` decides where its data comes from:
 
 - `'root'` reads top-level values of `ResumeData`, such as `name` or `email`. Each item's `name` is the key to read.
-- `'objects'` reads the array named by the field's `name`, such as `experience`. The items are repeated for every entry, and each item reads a key of that entry.
+- `'objects'` reads the array named by the field's `name`, such as `experience`. The items are repeated for every entry, and each item reads a key of that entry. A missing or empty array draws no entries.
 - `'strings'` reads a string array such as `skills`, and draws its single item once per string.
 
 A field can also take its own `label`, `separator` and `gap`, which work as they do on groups. A field label with `column` puts the label beside the field's values; the next field starts below whichever is longer.
@@ -409,13 +441,15 @@ Add `join` to a field to merge a list into one line instead, for example to show
 
 Fields reading a list (`source: 'objects'`) can also take:
 
-| Property                | Description                                                                                                                                                                                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`               | Lay the entries out side by side, this many to a row. Boxes in a row are as tall as the tallest, and a row is never split across pages.                                                                                                                 |
-| `aside`                 | `{ name, width, gap?, rule? }`. Puts the item called `name` (such as `dateRange`) in a column of `width` points on the left, with the other items beside it. With `rule`, a vertical line with a marker per entry runs between the columns: a timeline. |
-| `background`, `padding` | A box behind each entry. A border on one side only draws a bar or a rule, such as `{ border: { color: 'neutral', sides: ['bottom'] } }` under each row of a table.                                                                                      |
-| `headingItems`          | How many items at the start of each entry form its heading, such as a company row then a title row. The heading moves to the next page with the first lines of what follows rather than end a page. Defaults to 1.                                      |
-| `when`, `unless`        | As on groups.                                                                                                                                                                                                                                           |
+| Property                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`               | Lay the entries out side by side, this many to a row. Boxes in a row are as tall as the tallest, and a row is never split across pages.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `aside`                 | `{ name, width, gap?, rule? }`. Puts the item called `name` (such as `dateRange`) in a column of `width` points on the left, with the other items beside it. With `rule`, a vertical line with a marker per entry runs between the columns: a timeline.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `background`, `padding` | A box behind each entry. A border on one side only draws a bar or a rule, such as `{ border: { color: 'neutral', sides: ['bottom'] } }` under each row of a table.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `entryGap`              | Space between the entries of a list, such as two jobs: `'md'` is half a line, `'lg'` a whole one. Defaults to the field's `gap` plus the gap of the group around it. Not used with `columns`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `headingItems`          | How many items at the start of each entry form its heading, such as a company row then a title row. The heading moves to the next page with the first lines of what follows rather than end a page. Defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `nested`                | How to draw a list inside each entry, such as the `roles` of a job: `{ name, heading, items, gap?, entryGap?, headingItems?, indent? }`. An entry that has the list is drawn as `heading` (items read from the entry: the company, the whole period), then one sub-entry per object with `items`, `entryGap` apart (`'md'` by default) and indented by `indent` (none by default, and none with an `aside`). An entry without the list is drawn with the field's own `items`. With an `aside`, the column applies to the sub-entries, and the heading sits beside it. Without `nested`, or with `columns`, an entry with roles is drawn as one ordinary entry per role, with the company repeated. |
+| `when`, `unless`        | As on groups.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### Items
 
@@ -426,7 +460,9 @@ Fields reading a list (`source: 'objects'`) can also take:
 | `content` | A rich text document from the data. Its optional `item` sets the `color`, `fontSize`, `family` and `leading` of the text.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `list`    | A list of strings inside an entry, such as the `stack` of a job. `output: 'text'` joins the values with `separator` (`', '` by default); `output: 'row'` lays them out as a row, and `chip` draws each in a small box. An empty list takes no space.                                                                                                                                                                                                                                                            |
 
-Text styles take a required `fontSize`, `font` and `color`, and these optional settings:
+Text styles take a required `fontSize`, `font` and `color`. `fontSize` is a named size (`'sm'` 9, `'md'` 10, `'lg'` 12 or `'xl'` 24 points) or a number of points for a size between them, such as `13`; both are multiplied by the font size scale the resume is rendered at. The built-in templates use 13 points for section titles, 12 for job titles and 11 for the roles of a group.
+
+They also take these optional settings:
 
 - **`font`** is one of `'regular'`, `'semibold'`, `'bold'`, `'italic'` or `'bold-italic'`.
 - **`color`** is one of `'primary'` for body text, `'secondary'` for the brand color, `'neutral'` for gray, or one of the derived `'onSecondary'`, `'secondaryTint'` and `'white'`. See [Colors](#colors).
@@ -435,7 +471,8 @@ Text styles take a required `fontSize`, `font` and `color`, and these optional s
 - **`maxWidth`** caps the width in points before the text wraps.
 - **`icon`** puts an icon before the text: `'phone'`, `'pin'`, `'link'`, `'email'`, `'linkedin'`, `'book'` or `'cap'`.
 - **`bullet`** puts a bullet before the text.
-- **`underline`** underlines the text.
+- **`underline`** underlines the text at the font's own underline position and thickness, half way from the text colour to white, with gaps where letters such as g, p and y reach below it. **`underlineColor`** sets another colour.
+- **`link`** makes the text a clickable link. Values of `email` (`mailto:`), `phone` (`tel:`) and `url`, `primaryProfile` and `formattedUrl` (web addresses) are links already; set `link: false` to turn that off, or `link: true` to make any other value a link by what it looks like. A web address is shown without `https://`, `www.` or a trailing slash, and the link keeps the full address. A long address wraps after a `/`.
 - **`wordBreaks`** lists extra characters the text may wrap at, such as `['/', '-']` for long URLs.
 - **`leading`** overrides the line height for this text.
 
@@ -470,6 +507,35 @@ await service.generate({ data, template: talvio, sectionOrder: ['education', 'ex
 
 Groups are written to the PDF in the order they are drawn, which is the order text extraction and screen readers read them in. In a two-column template, put the main column first in the config, whichever side of the page it is on.
 
+## Upgrading from 0.4
+
+0.5.0 changes how every resume looks. The defaults now follow common resume formatting guidance, and the built-in templates were adjusted with them.
+
+| What                                          | 0.4                                                              | 0.5                                                                                                                                                                                   | To keep the 0.4 look                 |
+| --------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Line height (`leading`)                       | `'md'`, 1.1 × the font size                                      | `'xl'`, 1.2 ×                                                                                                                                                                         | `leading: 'md'`                      |
+| Side margins (`screen.paddingX`)              | 20 points                                                        | 36 points (half an inch)                                                                                                                                                              | `screen: { ..., paddingX: 20 }`      |
+| Top margin (`screen.paddingY`)                | 20 points                                                        | 36 points                                                                                                                                                                             | `screen: { ..., paddingY: 20 }`      |
+| Wrapped bullet lines                          | Start under the bullet                                           | Start under the bullet's text                                                                                                                                                         | `hangingIndent: false`               |
+| Bullets                                       | Above the middle of the line                                     | Centred on the lowercase letters                                                                                                                                                      | Not optional                         |
+| Size `sm`                                     | 8 points                                                         | 9 points                                                                                                                                                                              | Not optional                         |
+| Built-in templates: title sizes               | Section titles 12 points, job titles 10                          | Section titles 13, job titles 12, roles of a group 11; ember's label column is 140 points, not 120                                                                                    | Copy the 0.4 template into your code |
+| Built-in templates: the accent colour on text | Job, degree, project and recommendation titles in ember and mint | Only the name, section titles and the roles of a group (title and client); companies never, and a featured job is drawn like any other; icons, lines, borders and bars may use it too | Copy the 0.4 template into your code |
+| Boxes around text                             | More space above than below                                      | Top edge lowered so the text looks centred                                                                                                                                            | Not optional                         |
+| Underlines                                    | 1 point, through the descenders                                  | The font's own position and thickness, lighter, with gaps                                                                                                                             | Not optional                         |
+| `email`, `phone` and URL values               | Plain text                                                       | Clickable links; URLs shown without `https://` and `www.`                                                                                                                             | `link: false` on the item            |
+| Long URLs                                     | Wrap after `-`, `/`, `.`…                                        | Wrap after a `/` when there is one                                                                                                                                                    | Not optional                         |
+| Paragraphs and lists in rich text             | No space between them                                            | 0.3 of a line apart                                                                                                                                                                   | Not optional                         |
+| Built-in templates                            | 6 points between entries                                         | 12 points between entries and under section titles                                                                                                                                    | Copy the 0.4 template into your code |
+
+If you pass `leading` or `screen` to `create()`, you keep your own values: remove them to get the new defaults.
+
+New options: `hangingIndent` on `create()`; `entryGap` and `nested` on fields; `columnGap` on groups; `link` and `underlineColor` on text; `fontSize` also takes a number of points. New data: `boardRoles`, and on experience entries `roles`, `groupKind` and `featured` ([experience groups and featured experience](#experience-groups-and-featured-experience)). A resume without them is drawn as before.
+
+A missing list (`source: 'objects'` with no array in the data) now draws nothing. Before, its items were filled from the top-level data.
+
 ## License
 
 MIT
+
+Made by [Mdivani Agency](https://www.mdivani.agency).

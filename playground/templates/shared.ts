@@ -1,4 +1,6 @@
 import type {
+  Condition,
+  NestedEntries,
   Field,
   Group,
   ItemStyle,
@@ -16,6 +18,13 @@ import type {
  * Building blocks shared by the playground templates. Types come from the package source by a
  * relative path, so the package's tests can load these templates too.
  */
+
+/** Font sizes in points, at the `md` font size: section titles, then job titles, then role titles. */
+export const SECTION_TITLE = 13;
+/** The title of a job, and the company of a group of roles. */
+export const JOB_TITLE = 12;
+/** The title of a role under a company: between a job's title and the 10 point text. */
+export const ROLE_TITLE = 11;
 
 export const style = (overrides: Partial<LineParamStyles> = {}): LineParamStyles => ({
   fontSize: 'md',
@@ -83,12 +92,12 @@ export const joined = (
   items: [],
 });
 
-/** One entry per object of a list, such as `experience`. */
+/** One entry per object of a list, such as `experience`, a blank line apart. */
 export const entries = (
   name: string,
   items: ItemStyle[],
   extra: Partial<Field<ItemStyle>> = {},
-): Field<ItemStyle> => ({ name, source: 'objects', gap: 'sm', items, ...extra });
+): Field<ItemStyle> => ({ name, source: 'objects', gap: 'sm', entryGap: 'lg', items, ...extra });
 
 /** Top-level values, such as the name and role. */
 export const root = (
@@ -110,14 +119,40 @@ export const section = (
 ): Group<ItemStyle> => ({ width: 'full', section: name, gap: 'md', label, fields, ...extra });
 
 /**
- * Wraps the template's groups to give the page wider side margins than the engine's 20 points. The
- * padding grows with the font size scale, like the rest of the layout.
+ * Wraps the template's groups to give the page wider side margins than the engine's 36 points: 48
+ * points at the `md` font size. The padding grows with the font size scale, like the rest of the
+ * layout.
  */
 export const page = (
   groups: Group<ItemStyle>[],
-  padding: Padding = { x: 'xl' },
+  padding: Padding = { x: 'lg' },
 ): Group<ItemStyle> => ({
   width: 'full',
   padding,
   groups,
 });
+
+/** The layout of the roles of an experience group: its heading, then each role, a little indented. */
+export const roles = (
+  heading: ItemStyle[],
+  items: ItemStyle[],
+  extra: Partial<NestedEntries> = {},
+): NestedEntries => ({ name: 'roles', indent: 'md', heading, items, ...extra });
+
+/**
+ * The experience section in its three forms, which stay together when sections are reordered:
+ * featured entries under "Relevant experience" and the rest under "Additional experience", or every
+ * entry under "Experience" when none is featured. `make` builds one of them from its heading, the
+ * list it draws and when it shows.
+ */
+export const experienceSections = (
+  make: (
+    label: string,
+    list: 'experience' | 'featuredExperience',
+    condition: Condition,
+  ) => Group<ItemStyle>,
+): Group<ItemStyle>[] => [
+  make('Relevant experience', 'featuredExperience', { when: 'featuredExperience' }),
+  make('Additional experience', 'experience', { when: 'featuredExperience' }),
+  make('Experience', 'experience', { unless: 'featuredExperience' }),
+];

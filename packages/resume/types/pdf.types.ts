@@ -1,12 +1,12 @@
 import { PDFFont, PDFPage } from 'pdf-lib';
-import { Align, Justify, Size, Color, IconTypes } from './config.types';
+import { Align, Justify, Size, TextSize, Color, IconTypes } from './config.types';
 import { LineParamStyles, RowBaseParam } from './resume.types';
 
 // Params
 export type Coords = { x: number; y: number };
 
 export interface TextWidthParams {
-  size: Size;
+  size: TextSize;
   leading: Size;
   font: PDFFont;
   text: string;
@@ -46,6 +46,8 @@ export interface WriteTextParams extends TextLinesParams, Coords {
 export interface WriteLineParams extends LineParamStyles, Coords {
   text: string;
   pageIndex: number;
+  /** Where the text links to. Each drawn line of it becomes a clickable area. */
+  href?: string;
 }
 
 export interface WriteRowParams extends RowBaseParam, Coords {
@@ -56,14 +58,14 @@ export interface WriteRowParams extends RowBaseParam, Coords {
 export interface DrawCircleParams extends Coords {
   color: Color;
   page: PDFPage;
-  size: Size;
+  size: TextSize;
 }
 
 export interface DrawIconParams extends Coords {
   color: Color;
   icon: IconTypes;
   page: PDFPage;
-  size: Size;
+  size: TextSize;
 }
 
 export interface DrawLineParams extends Coords {

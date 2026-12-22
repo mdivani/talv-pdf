@@ -16,7 +16,14 @@ export type DrawnText = {
   font: string;
   color: string;
 };
-export type DrawnLine = { page: number; x1: number; y1: number; x2: number; y2: number };
+export type DrawnLine = {
+  page: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  thickness?: number;
+};
 export type DrawnCircle = { page: number; x: number; y: number; size: number; color: string };
 
 const hex = (color?: unknown) => {
@@ -89,6 +96,7 @@ export async function record(
         y1: opts.start.y,
         x2: opts.end.x,
         y2: opts.end.y,
+        thickness: opts.thickness,
       });
       return drawLine.call(this, opts);
     }),

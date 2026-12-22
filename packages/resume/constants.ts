@@ -25,7 +25,8 @@ export const fontSizeMap: SizeMap = {
   xl: 24,
   lg: 12,
   md: 10,
-  sm: 8,
+  // 9 points: 8 was below what resume guides call readable.
+  sm: 9,
 };
 
 export const SpacingMap: SizeMap = {

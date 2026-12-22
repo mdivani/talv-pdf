@@ -1,4 +1,9 @@
+import { splitLongLine } from './pdf.service';
+import { exp, para } from './fixtures/helpers';
 import {
+  expandNested,
+  splitFeatured,
+  linkFor,
   getFontSize,
   getLineHeight,
   getSeparatorSize,
@@ -178,5 +183,174 @@ describe('utils', () => {
       expect(hasContent(group as Omit<Group<Item>, 'width'>)).toBe(false);
       expect(hasContent({} as Omit<Group<Item>, 'width'>)).toBe(false);
     });
+  });
+});
+
+describe('links', () => {
+  it('links values by their data key', () => {
+    expect(linkFor('email', 'maya@lindqvist.dev')).toEqual({
+      text: 'maya@lindqvist.dev',
+      href: 'mailto:maya@lindqvist.dev',
+    });
+    expect(linkFor('phone', '+44 20 7946 0958')).toEqual({
+      text: '+44 20 7946 0958',
+      href: 'tel:+442079460958',
+    });
+    expect(linkFor('url', 'https://www.github.com/mayalq/')).toEqual({
+      text: 'github.com/mayalq',
+      href: 'https://www.github.com/mayalq/',
+    });
+    expect(linkFor('primaryProfile', 'linkedin.com/in/mayalq')).toEqual({
+      text: 'linkedin.com/in/mayalq',
+      href: 'https://linkedin.com/in/mayalq',
+    });
+  });
+
+  it('leaves other values alone unless the style asks for a link', () => {
+    expect(linkFor('company', 'Northwind Health')).toEqual({ text: 'Northwind Health' });
+    expect(linkFor('website', 'maya.dev', true)).toEqual({
+      text: 'maya.dev',
+      href: 'https://maya.dev',
+    });
+    expect(linkFor('contact', 'maya@lindqvist.dev', true).href).toBe('mailto:maya@lindqvist.dev');
+  });
+
+  it('turns a link off with `link: false`, and ignores empty values', () => {
+    expect(linkFor('email', 'maya@lindqvist.dev', false)).toEqual({ text: 'maya@lindqvist.dev' });
+    expect(linkFor('url', '')).toEqual({ text: '' });
+    expect(linkFor('url', undefined)).toEqual({ text: undefined });
+  });
+});
+
+describe('splitLongLine', () => {
+  const width = (text: string) => text.length * 5;
+
+  it('breaks a URL after a slash rather than a hyphen', () => {
+    expect(splitLongLine('github.com/mayalq/pocket-budget', 120, width)).toEqual([
+      'github.com/mayalq/',
+      'pocket-budget',
+    ]);
+  });
+});
+
+describe('expandNested', () => {
+  const group = {
+    company: 'Northwind',
+    companyWithEmploymentType: 'Northwind • Full-time',
+    employmentType: 'Full-time',
+    jobTitle: '',
+    dateRange: '2020 - Present',
+    description: para('About Northwind.'),
+    featured: true,
+    kind: 'experience',
+    roles: [
+      {
+        jobTitle: 'Staff Engineer',
+        dateRange: '2024 - Present',
+        description: para('A'),
+        kind: 'experienceRole',
+      },
+      {
+        jobTitle: 'Lead',
+        dateRange: '2020 - 2023',
+        employmentType: 'Contract',
+        kind: 'experienceRole',
+      },
+    ],
+  };
+
+  it('makes one ordinary entry per role, with the company repeated', () => {
+    const [first, second] = expandNested(group);
+    expect(first).toMatchObject({
+      company: 'Northwind',
+      jobTitle: 'Staff Engineer',
+      dateRange: '2024 - Present',
+      description: para('A'),
+      featured: true,
+      kind: 'experience',
+    });
+    expect(first.roles).toBeUndefined();
+    expect(second).toMatchObject({
+      jobTitle: 'Lead',
+      employmentType: 'Contract',
+      companyWithEmploymentType: 'Northwind • Contract',
+    });
+    // The group's own description has no place in a flat entry.
+    expect(second.description).toBeUndefined();
+  });
+
+  it('names the client before the agency', () => {
+    const [entry] = expandNested({
+      ...group,
+      groupKind: 'agency',
+      roles: [{ ...group.roles[0], client: 'Acme' }],
+    });
+    expect(entry.company).toBe('Acme (via Northwind)');
+    expect(entry.companyWithEmploymentType).toBe('Acme (via Northwind) • Full-time');
+  });
+
+  it('returns an entry without roles, or with none, as it is', () => {
+    const plain = { company: 'Brightline', jobTitle: 'Developer', kind: 'experience' };
+    expect(expandNested(plain)).toEqual([plain]);
+    expect(expandNested({ ...plain, roles: [] })).toEqual([{ ...plain, roles: [] }]);
+  });
+});
+
+describe('splitFeatured', () => {
+  const a = exp('A', 'Full-time', 'Job A', '2024', []);
+  const b = { ...exp('B', 'Full-time', 'Job B', '2020', []), featured: true };
+  const c = exp('C', 'Full-time', 'Job C', '2016', []);
+  const d: ResumeData = { name: 'Maya', role: 'Engineer' };
+  const field = (name: string) => ({ name, source: 'objects' as const, items: [] });
+  const plain: Template = { groups: [{ width: 'full', fields: [field('experience')] }] };
+  const both: Template = {
+    groups: [
+      {
+        width: 'full',
+        // Found at any depth.
+        groups: [{ width: 'full', fields: [field('featuredExperience')] }],
+      },
+      { width: 'full', fields: [field('experience')] },
+    ],
+  };
+
+  it('moves the featured entries into their own list, each list in the given order', () => {
+    const result = splitFeatured({ ...d, experience: [a, b, c] }, both);
+    expect(result.featuredExperience).toEqual([b]);
+    expect(result.experience).toEqual([a, c]);
+  });
+
+  it('leaves one list for a template without a featured section', () => {
+    const result = splitFeatured({ ...d, experience: [a, b, c] }, plain);
+    expect(result.experience).toEqual([a, b, c]);
+    expect(result.featuredExperience).toBeUndefined();
+  });
+
+  it('leaves one list when every entry is featured, or none', () => {
+    const all = [a, b, c].map((entry) => ({ ...entry, featured: true }));
+    expect(splitFeatured({ ...d, experience: all }, both)).toMatchObject({
+      experience: all,
+      featuredExperience: undefined,
+    });
+    expect(splitFeatured({ ...d, experience: [a, c] }, both)).toMatchObject({
+      experience: [a, c],
+      featuredExperience: undefined,
+    });
+  });
+
+  it("ignores a caller's own featured list", () => {
+    const passed = { ...d, experience: [a, b, c], featuredExperience: [a] };
+    expect(splitFeatured(passed, plain).featuredExperience).toBeUndefined();
+    expect(splitFeatured(passed, plain).experience).toEqual([a, b, c]);
+    expect(splitFeatured(passed, both).featuredExperience).toEqual([b]);
+  });
+
+  it('does not change what it is given', () => {
+    const experience = [a, b, c];
+    const data = { ...d, experience };
+    splitFeatured(data, both);
+    expect(data.experience).toBe(experience);
+    expect(experience).toEqual([a, b, c]);
+    expect(data).not.toHaveProperty('featuredExperience');
   });
 });

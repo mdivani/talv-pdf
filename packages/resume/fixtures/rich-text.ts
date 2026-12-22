@@ -1,5 +1,5 @@
 import type { Content, ResumeData } from '../types';
-import { edu, exp } from './helpers';
+import { edu, exp, project, rec } from './helpers';
 
 const text = (value: string, marks?: string[]): Content => ({
   type: 'text',
@@ -7,15 +7,21 @@ const text = (value: string, marks?: string[]): Content => ({
   ...(marks ? { marks: marks.map((type) => ({ type })) } : {}),
 });
 
+const paragraph = (...content: Content[]): Content => ({ type: 'paragraph', content });
+const bullets = (...items: Content[][]): Content => ({
+  type: 'bulletList',
+  content: items.map((content) => ({ type: 'listItem', content: [paragraph(...content)] })),
+});
+
 /**
- * Rich-text descriptions with bold and italic runs, several paragraphs, empty paragraphs and lists.
- * Known issue: later text runs in a paragraph are dropped unless they wrap, so mixed-mark lines render short.
+ * Rich-text descriptions with bold and italic runs, several paragraphs, empty paragraphs and lists,
+ * in every section that has a description: experience, education, projects and recommendations.
  */
 export const richText: ResumeData = {
   name: 'Maya Lindqvist',
   role: 'Software Engineer',
   description:
-    'Summary is plain text; rich text appears in the experience and education descriptions below.',
+    'Summary is plain text; rich text appears in the descriptions of every section below.',
   experience: [
     {
       ...exp('Northwind Health', 'Full-time', 'Software Engineer', 'Mar 2023 - Present', []),
@@ -85,6 +91,63 @@ export const richText: ResumeData = {
             type: 'paragraph',
             content: [text('Graduated with ', ['italic']), text('First Class Honours', ['bold'])],
           },
+        ],
+      },
+    },
+  ],
+  projects: [
+    {
+      ...project('Pocket Budget', 'https://github.com/mayalq/pocket-budget', ''),
+      description: {
+        type: 'doc',
+        content: [
+          paragraph(
+            text('Project paragraph with '),
+            text('bold tooling', ['bold']),
+            text(' and '),
+            text('italic outcome', ['italic']),
+            text('.'),
+          ),
+          bullets(
+            [text('Project bullet, plain.')],
+            [text('Project bullet with '), text('bold metric', ['bold']), text(' inside.')],
+            [
+              text(
+                'A long project bullet that wraps onto a second line, so its hanging indent can be checked in every template that prints projects.',
+              ),
+            ],
+          ),
+          paragraph(text('Closing project paragraph after the list.')),
+        ],
+      },
+    },
+    {
+      ...project('A11y Lint', undefined, ''),
+      description: {
+        type: 'doc',
+        content: [
+          paragraph(text('First project paragraph.')),
+          paragraph(),
+          paragraph(text('Second project paragraph, after an empty one.', ['italic'])),
+        ],
+      },
+    },
+  ],
+  recommendations: [
+    {
+      ...rec('Dr Elena Marsh, CTO at Northwind Health', 'https://linkedin.com/in/elenamarsh', ''),
+      description: {
+        type: 'doc',
+        content: [
+          paragraph(
+            text('Recommendation quote in italic, ', ['italic']),
+            text('with a bold phrase', ['bold', 'italic']),
+            text(' and a regular ending.'),
+          ),
+          bullets(
+            [text('Recommendation bullet, plain.')],
+            [text('Recommendation bullet in '), text('bold', ['bold']), text('.')],
+          ),
         ],
       },
     },

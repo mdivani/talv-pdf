@@ -2,11 +2,16 @@ import type { Group, ItemStyle, LabelItem, Template } from '../../packages/resum
 import {
   description,
   entries,
+  experienceSections,
+  JOB_TITLE,
   joined,
   page,
+  ROLE_TITLE,
+  roles,
   root,
   row,
   section as baseSection,
+  SECTION_TITLE,
   text,
 } from './shared';
 
@@ -15,11 +20,12 @@ import {
  * on the left and a hairline above it. Board 3 on the design canvas.
  */
 
-const LABEL_COLUMN = 108;
+// Wide enough for "Recommendations" at the section title size, up to the `lg` font size.
+const LABEL_COLUMN = 152;
 
 const heading = (value: string): LabelItem => ({
-  text: value.toUpperCase(),
-  fontSize: 'sm',
+  text: value,
+  fontSize: SECTION_TITLE,
   font: 'semibold',
   color: 'secondary',
   column: LABEL_COLUMN,
@@ -32,6 +38,49 @@ const section = (
 ): Group<ItemStyle> => baseSection(name, heading(label), fields, { separator: 'secondary' });
 
 const muted = { fontSize: 'sm' as const, color: 'neutral' as const };
+
+const dates = row(
+  ['dateRange', 'locationType'],
+  { dateRange: muted, locationType: muted },
+  { separator: ' · ' },
+);
+
+/** A job, or a group: the company with its whole period, then each role without the company. */
+const jobs = (list: string) =>
+  entries(
+    list,
+    [
+      row(
+        ['jobTitle', 'company'],
+        { jobTitle: { fontSize: JOB_TITLE, font: 'semibold' } },
+        { separator: ' · ' },
+      ),
+      dates,
+      description(),
+    ],
+    {
+      nested: roles(
+        [
+          text('company', { fontSize: JOB_TITLE, font: 'bold' }),
+          text('dateRange', muted),
+          description(),
+        ],
+        [
+          // Between a job's title and the text: a role is part of the company above it.
+          row(
+            ['jobTitle', 'client'],
+            {
+              jobTitle: { fontSize: ROLE_TITLE, font: 'semibold', color: 'secondary' },
+              client: { color: 'secondary' },
+            },
+            { separator: ' · ' },
+          ),
+          dates,
+          description(),
+        ],
+      ),
+    },
+  );
 
 export const minimal: Template = {
   defaultSectionOrder: [
@@ -48,7 +97,7 @@ export const minimal: Template = {
         width: 'full',
         fields: [
           root([
-            text('name', { fontSize: 'xl', font: 'semibold' }),
+            text('name', { fontSize: 'xl', font: 'semibold', color: 'secondary' }),
             text('role', { fontSize: 'lg', color: 'neutral' }, { top: 'sm' }),
             row(
               ['email', 'phone', 'location', 'primaryProfile'],
@@ -59,17 +108,10 @@ export const minimal: Template = {
         ],
       },
       section('summary', 'Profile', [root([text('description')])]),
-      section('experience', 'Experience', [
-        entries('experience', [
-          row(['jobTitle', 'company'], { jobTitle: { font: 'semibold' } }, { separator: ' · ' }),
-          row(
-            ['dateRange', 'locationType'],
-            { dateRange: muted, locationType: muted },
-            { separator: ' · ' },
-          ),
-          description(),
-        ]),
-      ]),
+      ...experienceSections((label, list, condition) => ({
+        ...section('experience', label, [jobs(list)]),
+        ...condition,
+      })),
       section('education', 'Education', [
         entries('education', [
           text('degree', { font: 'semibold' }),

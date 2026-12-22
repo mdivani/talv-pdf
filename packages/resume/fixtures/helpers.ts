@@ -1,7 +1,9 @@
 import type {
   Content,
+  FormattedBoardRole,
   FormattedEducation,
   FormattedExperience,
+  FormattedExperienceRole,
   FormattedProject,
   FormattedRecommendation,
 } from '../types';
@@ -85,4 +87,49 @@ export const rec = (
   url,
   description: para(text),
   kind: 'recommendation',
+});
+
+export const board = (
+  role: string,
+  organisation: string,
+  dateRange: string,
+  organisationDescription?: string,
+  note?: string,
+): FormattedBoardRole => ({
+  role,
+  organisation,
+  organisationDescription,
+  dateRange,
+  note,
+  kind: 'boardRole',
+});
+
+/** One role of an experience group. Without `items` it has a title and dates only. */
+export const role = (
+  jobTitle: string,
+  dateRange: string,
+  items: string[],
+  client?: string,
+): FormattedExperienceRole => ({
+  jobTitle,
+  client,
+  dateRange,
+  description: items.length ? bullets(items) : undefined,
+  kind: 'experienceRole',
+});
+
+/** An experience group: roles at one company, or projects through an agency. */
+export const group = (
+  company: string,
+  dateRange: string,
+  roles: FormattedExperienceRole[],
+  groupKind?: 'company' | 'agency',
+): FormattedExperience => ({
+  company,
+  companyWithEmploymentType: company,
+  jobTitle: '',
+  dateRange,
+  roles,
+  groupKind,
+  kind: 'experience',
 });

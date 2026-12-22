@@ -1,12 +1,24 @@
-import { PDFArray, PDFDocument, PDFRawStream, StandardFonts, decodePDFRawStream } from 'pdf-lib';
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFPage,
+  PDFRawStream,
+  PDFString,
+  RGB,
+  StandardFonts,
+  decodePDFRawStream,
+} from 'pdf-lib';
 import { ResumePDFService } from './resume-pdf.service';
 import { BasePDFService } from './pdf.service';
 import { talvio } from './templates';
 import { fixtures } from './fixtures';
-import { exp } from './fixtures/helpers';
+import { exp, group, role } from './fixtures/helpers';
 import { contrastRatio, orderSections } from './utils';
 import { record, textOf, DrawnText } from './test-utils';
 import type {
+  Content,
   Field,
   Group,
   ItemStyle,
@@ -59,7 +71,7 @@ const experience = (overrides: Partial<Field<ItemStyle>> = {}): Field<ItemStyle>
 const section = (name: string, fields: Field<ItemStyle>[], extra: Partial<Group<ItemStyle>> = {}) =>
   ({ width: 'full', section: name, gap: 'md', fields, ...extra }) as Group<ItemStyle>;
 
-const page = { width: 595, height: 842, padding: 20 };
+const page = { width: 595, height: 842, padding: 36 };
 const { multiPage, senior, mid } = fixtures;
 
 /** Every drawn line of `texts` lies inside the box. */
@@ -181,6 +193,703 @@ describe('when and unless', () => {
       const { texts } = await record(template, { ...mid, skills: ['Go', 'SQL'], skillGroups });
       expect(texts.map((t) => t.text)).toEqual(['Go, SQL']);
     }
+  });
+});
+
+describe('lists of objects', () => {
+  // `role` is also a top-level value, so a missing list must not fall back to the top-level data.
+  const template: Template = {
+    groups: [
+      section('boardRoles', [
+        { name: 'boardRoles', source: 'objects', items: [text('role'), text('organisation')] },
+      ]),
+    ],
+  };
+
+  it('draws one entry per object', async () => {
+    const boardRoles = [
+      { role: 'Advisor', organisation: 'Quill', dateRange: '2020', kind: 'boardRole' as const },
+    ];
+    const { texts } = await record(template, { ...mid, boardRoles });
+    expect(texts.map((t) => t.text)).toEqual(['Advisor', 'Quill']);
+  });
+
+  it('draws nothing when the list is missing or empty', async () => {
+    for (const boardRoles of [undefined, []]) {
+      const { texts } = await record(template, { ...mid, boardRoles });
+      expect(texts).toEqual([]);
+    }
+  });
+});
+
+describe('hanging indent', () => {
+  const long =
+    'Led the migration from a monolith to six services with zero downtime over nine months, then retired the legacy database and the reporting jobs that depended on it.';
+  const item = (content: Content[]): Content => ({
+    type: 'listItem',
+    content: [{ type: 'paragraph', content }],
+  });
+  const data: ResumeData = {
+    name: 'Maya Lindqvist',
+    role: 'Engineer',
+    experience: [
+      {
+        ...exp('Northwind', 'Full-time', 'Lead', '2020 - 2024', []),
+        description: {
+          type: 'doc',
+          content: [
+            {
+              type: 'bulletList',
+              content: [
+                // One font, wrapped.
+                item([{ type: 'text', text: long }]),
+                // Bold and regular runs, wrapped.
+                item([
+                  { type: 'text', text: 'Cut p95 latency', marks: [{ type: 'bold' }] },
+                  { type: 'text', text: ` from 1.4s to 380ms. ${long}` },
+                ]),
+                // A hard break inside the bullet.
+                item([
+                  { type: 'text', text: 'First line' },
+                  { type: 'hardBreak' },
+                  { type: 'text', text: 'After the break' },
+                ]),
+              ],
+            },
+          ],
+        },
+      },
+    ],
+  };
+  const template: Template = { groups: [section('experience', [experience()])] };
+
+  /** The x of every line drawn for the description, which starts after the date. */
+  const descriptionLines = async (hangingIndent: boolean) => {
+    const service = new ResumePDFService();
+    await service.create({ isPreview: false, hangingIndent });
+    const { texts } = await record(template, data, { service });
+    const start = texts.findIndex((t) => t.text === '2020 - 2024') + 1;
+    return texts.slice(start);
+  };
+
+  it('starts wrapped lines under the text of the bullet', async () => {
+    const lines = await descriptionLines(true);
+    const textX = lines[0].x;
+    expect(lines.length).toBeGreaterThan(6);
+    lines.forEach((line) => expect(line.x).toBeGreaterThanOrEqual(textX - 0.5));
+    // Every line that begins a row lines up with the first line's text.
+    const rowStarts = lines.filter((line, i) => i === 0 || line.y !== lines[i - 1].y);
+    rowStarts.forEach((line) => expect(line.x).toBeCloseTo(textX, 1));
+  });
+
+  it('keeps wrapped lines under the bullet when it is off', async () => {
+    const lines = await descriptionLines(false);
+    expect(lines.some((line) => line.x < lines[0].x - 1)).toBe(true);
+  });
+});
+
+describe('links', () => {
+  const contact: Template = {
+    groups: [
+      section('contact', [
+        {
+          name: 'contact',
+          source: 'root',
+          items: [
+            text('primaryProfile', { underline: true }),
+            text('email'),
+            text('phone'),
+            text('location'),
+          ],
+        },
+      ]),
+    ],
+  };
+  const data: ResumeData = {
+    name: 'Maya Lindqvist',
+    role: 'Engineer',
+    primaryProfile: 'https://www.linkedin.com/in/mayalq/',
+    email: 'maya@lindqvist.dev',
+    phone: '+44 20 7946 0958',
+    location: 'London',
+  };
+
+  /** The URI of every link in the saved PDF, page by page. */
+  const linksOf = async (bytes: Uint8Array) => {
+    const doc = await PDFDocument.load(bytes);
+    return doc.getPages().flatMap((page) =>
+      (page.node.lookupMaybe(PDFName.of('Annots'), PDFArray)?.asArray() ?? []).map((ref) => {
+        const action = (doc.context.lookup(ref) as PDFDict).lookup(PDFName.of('A'), PDFDict);
+        return (action.lookup(PDFName.of('URI')) as PDFString).decodeText();
+      }),
+    );
+  };
+
+  it('makes profiles, email addresses and phone numbers clickable', async () => {
+    const service = new ResumePDFService();
+    await service.create({ isPreview: false });
+    const bytes = await service.generate({ data, template: contact });
+    expect(await linksOf(bytes)).toEqual([
+      'https://www.linkedin.com/in/mayalq/',
+      'mailto:maya@lindqvist.dev',
+      'tel:+442079460958',
+    ]);
+  });
+
+  it('shows a web address without its scheme, www or trailing slash', async () => {
+    const { texts } = await record(contact, data);
+    expect(texts.map((t) => t.text)).toContain('linkedin.com/in/mayalq');
+  });
+
+  it('adds no link with `link: false`', async () => {
+    const service = new ResumePDFService();
+    await service.create({ isPreview: false });
+    const template: Template = {
+      groups: [
+        section('contact', [
+          { name: 'contact', source: 'root', items: [text('email', { link: false })] },
+        ]),
+      ],
+    };
+    expect(await linksOf(await service.generate({ data, template }))).toEqual([]);
+  });
+
+  it('leaves gaps in the underline where letters reach below it', async () => {
+    // "jpg" has three descenders with nothing between them long enough to draw.
+    const { lines } = await record(contact, { ...data, primaryProfile: 'ab jpg cd' });
+    expect(lines.length).toBe(2);
+    // The font's own thickness: 5% of the 10 pt text, not the 1 pt separator.
+    lines.forEach((line) => expect(line.thickness).toBeCloseTo(0.5, 1));
+  });
+});
+
+describe('entry gap', () => {
+  const data: ResumeData = {
+    name: 'Maya Lindqvist',
+    role: 'Engineer',
+    experience: [
+      exp('Northwind', 'Full-time', 'Lead', '2020 - 2024', []),
+      exp('Brightline', 'Full-time', 'Senior', '2016 - 2020', []),
+    ].map(({ description: _, ...entry }) => entry),
+  };
+  const jobs = (entryGap?: 'md' | 'lg'): Template => ({
+    groups: [
+      section('experience', [
+        { name: 'experience', source: 'objects', gap: 'sm', entryGap, items: [text('jobTitle')] },
+      ]),
+    ],
+  });
+  /** Space between the two one-line entries: the distance of their baselines less a line. */
+  const between = async (template: Template) => {
+    const { texts } = await record(template, data);
+    return texts[0].y - texts[1].y - 10 * 1.2;
+  };
+
+  it("defaults to the field's gap plus the group's", async () => {
+    expect(await between(jobs())).toBeCloseTo(2 + 6);
+  });
+
+  it('is the whole space between two entries when set', async () => {
+    expect(await between(jobs('lg'))).toBeCloseTo(12);
+    expect(await between(jobs('md'))).toBeCloseTo(6);
+  });
+});
+
+describe('column gap', () => {
+  const columns = (columnGap?: 'lg'): Template => ({
+    groups: [
+      {
+        width: 'full',
+        direction: 'horizontal',
+        gap: 'sm',
+        columnGap,
+        groups: [
+          { width: '1/2', fields: [{ name: 'a', source: 'root', items: [text('name')] }] },
+          { width: '1/2', fields: [{ name: 'b', source: 'root', items: [text('role')] }] },
+        ],
+      },
+      { width: 'full', fields: [{ name: 'c', source: 'root', items: [text('email')] }] },
+    ],
+  });
+  const data: ResumeData = { name: 'Maya', role: 'Engineer', email: 'maya@lindqvist.dev' };
+
+  it('sets the space between columns without changing the space below them', async () => {
+    const narrow = (await record(columns(), data)).texts;
+    const wide = (await record(columns('lg'), data)).texts;
+    const x = (texts: DrawnText[], value: string) => texts.find((t) => t.text === value)!;
+    expect(x(wide, 'Engineer').x - x(narrow, 'Engineer').x).toBeCloseTo((12 - 2) / 2);
+    expect(x(wide, data.email!).y).toBeCloseTo(x(narrow, data.email!).y);
+  });
+});
+
+describe('paragraph gap', () => {
+  const p = (value: string): Content => ({
+    type: 'paragraph',
+    content: [{ type: 'text', text: value }],
+  });
+  const data: ResumeData = {
+    name: 'Maya Lindqvist',
+    role: 'Engineer',
+    experience: [
+      {
+        ...exp('Northwind', 'Full-time', 'Lead', '2020 - 2024', []),
+        description: {
+          type: 'doc',
+          content: [
+            p('First paragraph.'),
+            p('Second paragraph.'),
+            {
+              type: 'bulletList',
+              content: [
+                { type: 'listItem', content: [p('First bullet.')] },
+                { type: 'listItem', content: [p('Second bullet.')] },
+              ],
+            },
+            p('Closing paragraph.'),
+          ],
+        },
+      },
+    ],
+  };
+  const template: Template = { groups: [section('experience', [experience()])] };
+
+  it('sets paragraphs and lists apart, and leaves the bullets of a list together', async () => {
+    const { texts } = await record(template, data);
+    const y = (value: string) => texts.find((t) => t.text.trim() === value)!.y;
+    const line = 10 * 1.2;
+    const gap = line * 0.3;
+    expect(y('First paragraph.') - y('Second paragraph.')).toBeCloseTo(line + gap);
+    expect(y('Second paragraph.') - y('First bullet.')).toBeCloseTo(line + gap);
+    expect(y('First bullet.') - y('Second bullet.')).toBeCloseTo(line);
+    expect(y('Second bullet.') - y('Closing paragraph.')).toBeCloseTo(line + gap);
+  });
+});
+
+describe('nested entries', () => {
+  const jobs = (extra: Partial<Field<ItemStyle>> = {}, indent?: 'lg'): Template => ({
+    groups: [
+      section('experience', [
+        {
+          name: 'experience',
+          source: 'objects',
+          gap: 'sm',
+          entryGap: 'lg',
+          items: [text('jobTitle'), text('company')],
+          nested: {
+            name: 'roles',
+            indent,
+            heading: [text('company'), text('dateRange')],
+            items: [text('jobTitle'), text('client'), text('dateRange')],
+          },
+          ...extra,
+        },
+      ]),
+    ],
+  });
+  const brightline = {
+    ...exp('Brightline', 'Full-time', 'Developer', '2016 - 2020', []),
+    description: undefined,
+  };
+  const data: ResumeData = {
+    name: 'Maya',
+    role: 'Engineer',
+    experience: [
+      group('Northwind', '2020 - Present', [
+        role('Staff Engineer', '2024 - Present', []),
+        role('Lead', '2020 - 2023', []),
+      ]),
+      brightline,
+    ],
+  };
+  const drawn = [
+    'Northwind',
+    '2020 - Present',
+    'Staff Engineer',
+    '2024 - Present',
+    'Lead',
+    '2020 - 2023',
+    'Developer',
+    'Brightline',
+  ];
+  const at = (texts: DrawnText[], value: string) => texts.find((t) => t.text === value)!;
+  const line = 10 * 1.2;
+
+  it('draws the heading once, then each role', async () => {
+    const { texts } = await record(jobs(), data);
+    expect(texts.map((t) => t.text)).toEqual(drawn);
+  });
+
+  it('keeps roles closer than entries, and takes no space for what a role lacks', async () => {
+    const { texts } = await record(jobs(), data);
+    // No role has a client: its line is skipped, so the date follows the title by the field's gap.
+    expect(at(texts, 'Staff Engineer').y - at(texts, '2024 - Present').y).toBeCloseTo(line + 2);
+    expect(at(texts, '2024 - Present').y - at(texts, 'Lead').y).toBeCloseTo(line + 6);
+    expect(at(texts, '2020 - 2023').y - at(texts, 'Developer').y).toBeCloseTo(line + 12);
+  });
+
+  it('indents the roles, not the heading', async () => {
+    const { texts } = await record(jobs({}, 'lg'), data);
+    expect(at(texts, 'Northwind').x).toBe(page.padding);
+    expect(at(texts, 'Staff Engineer').x).toBe(page.padding + 12);
+  });
+
+  it('draws an entry with an empty list of roles as an ordinary entry', async () => {
+    const experience = [data.experience![0], { ...brightline, roles: [] }];
+    const { texts } = await record(jobs(), { ...data, experience });
+    expect(texts.map((t) => t.text)).toEqual(drawn);
+  });
+
+  it("puts each role's date in the date column, and the heading beside it", async () => {
+    const { texts } = await record(jobs({ aside: { name: 'dateRange', width: 80 } }), data);
+    const content = page.padding + 80 + 6;
+    expect(at(texts, '2024 - Present').x).toBe(page.padding);
+    expect(at(texts, 'Staff Engineer').x).toBeCloseTo(content);
+    expect(at(texts, 'Northwind').x).toBeCloseTo(content);
+    expect(at(texts, '2020 - Present').x).toBeCloseTo(content);
+    expect(at(texts, 'Northwind').y - at(texts, '2020 - Present').y).toBeCloseTo(line + 2);
+  });
+
+  it('marks every role on a timeline, on one line even when roles are indented', async () => {
+    // With a date column the roles are set apart already, and an indent would bend the rule.
+    const template = jobs({ aside: { name: 'dateRange', width: 80, rule: {} } }, 'lg');
+    const { circles } = await record(template, data);
+    expect(circles).toHaveLength(3);
+    expect(new Set(circles.map((c) => c.x)).size).toBe(1);
+    expect(circles.map((c) => c.y)).toEqual([...circles.map((c) => c.y)].sort((a, b) => b - a));
+  });
+});
+
+describe('nested entries across pages', () => {
+  const template: Template = {
+    groups: [
+      section('experience', [
+        {
+          name: 'experience',
+          source: 'objects',
+          gap: 'sm',
+          entryGap: 'lg',
+          items: [text('jobTitle'), text('company')],
+          nested: {
+            name: 'roles',
+            heading: [text('company'), text('dateRange')],
+            items: [
+              text('jobTitle'),
+              text('dateRange'),
+              { type: 'content', name: 'description', margins: { top: 'sm' } },
+            ],
+          },
+        },
+      ]),
+    ],
+  };
+  const job = (index: number) => ({
+    ...exp(`Company ${index}`, 'Full-time', `Job ${index}`, '2010 - 2011', []),
+    description: undefined,
+  });
+  const pageOf = (texts: DrawnText[], value: string) => texts.find((t) => t.text === value)!.page;
+
+  it('moves a group heading to the next page with its first role', async () => {
+    // Enough jobs before the group to push its heading to every position near a page's end.
+    for (let before = 15; before <= 32; before++) {
+      const experience = [
+        ...Array.from({ length: before }, (_, index) => job(index)),
+        group('Northwind', '2020 - Present', [
+          role('Staff Engineer', '2024 - Present', ['First bullet.', 'Second bullet.']),
+        ]),
+      ];
+      const { texts } = await record(template, { name: 'Maya', role: 'Engineer', experience });
+      expect([before, pageOf(texts, 'Northwind')]).toEqual([
+        before,
+        pageOf(texts, 'First bullet.'),
+      ]);
+    }
+  });
+
+  it('never leaves a group heading on a page without its first role, at any position', async () => {
+    // Two-line and one-line jobs before the group move its heading down the page in small steps.
+    // The role has a second heading line (the client), which it keeps with its first bullet.
+    const withClient: Template = JSON.parse(JSON.stringify(template));
+    const nested = withClient.groups[0].fields![0].nested!;
+    nested.headingItems = 2;
+    nested.items.splice(1, 0, text('client'));
+    const orphans: string[] = [];
+    for (const variant of [template, withClient]) {
+      for (let twoLine = 12; twoLine <= 22; twoLine++) {
+        for (let oneLine = 0; oneLine <= 5; oneLine++) {
+          const experience = [
+            ...Array.from({ length: twoLine }, (_, index) => job(index)),
+            ...Array.from({ length: oneLine }, (_, index) => ({
+              ...job(100 + index),
+              company: '',
+            })),
+            group(
+              'Northwind',
+              '2020 - Present',
+              [
+                role(
+                  'Staff Engineer',
+                  '2024 - Present',
+                  ['First bullet.', 'Second bullet.'],
+                  'Acme',
+                ),
+              ],
+              'agency',
+            ),
+          ];
+          const { texts } = await record(variant, { name: 'Maya', role: 'Engineer', experience });
+          if (pageOf(texts, 'Northwind') !== pageOf(texts, 'Staff Engineer')) {
+            orphans.push(`${variant === template ? 'plain' : 'client'} ${twoLine}+${oneLine}`);
+          }
+        }
+      }
+    }
+    expect(orphans).toEqual([]);
+  });
+
+  it('draws every role once across two page breaks', async () => {
+    const bulletsOf = (index: number) =>
+      Array.from({ length: 8 }, (_, bullet) => `Role ${index} bullet ${bullet}.`);
+    const roles = Array.from({ length: 12 }, (_, index) =>
+      role(`Role ${index}`, '2020 - 2021', bulletsOf(index)),
+    );
+    const { texts } = await record(template, {
+      name: 'Maya',
+      role: 'Engineer',
+      experience: [group('Northwind', '2010 - Present', roles)],
+    });
+    expect(Math.max(...texts.map((t) => t.page))).toBeGreaterThanOrEqual(2);
+    expect(texts.filter((t) => t.text === 'Northwind')).toHaveLength(1);
+    roles.forEach((entry) =>
+      expect(texts.filter((t) => t.text === entry.jobTitle)).toHaveLength(1),
+    );
+    // No role title ends a page: its first bullet is on the same page.
+    roles.forEach((entry, index) =>
+      expect(pageOf(texts, entry.jobTitle)).toBe(pageOf(texts, `Role ${index} bullet 0.`)),
+    );
+  });
+});
+
+describe('featured experience', () => {
+  const titles = (fixtures.featured.experience ?? []).map((entry) => entry.jobTitle);
+
+  it('draws every entry once, in the given order, in a template with one experience section', async () => {
+    const template: Template = { groups: [section('experience', [experience()])] };
+    const { texts } = await record(template, fixtures.featured);
+    const drawn = texts.map((t) => t.text).filter((value) => titles.includes(value));
+    expect(drawn).toEqual(titles);
+  });
+
+  it('leads with the featured entry in a template with a featured section', async () => {
+    const { texts } = await record(talvio, fixtures.featured);
+    // The header draws the resume's role first, which is also the newest job's title.
+    const [role, ...drawn] = texts.map((t) => t.text).filter((value) => titles.includes(value));
+    expect(role).toBe(fixtures.featured.role);
+    expect(drawn).toEqual([titles[2], titles[0], titles[1], titles[3]]);
+    const names = ['Relevant experience', 'Additional experience', 'Experience'];
+    const headings = texts.map((t) => t.text).filter((value) => names.includes(value));
+    expect(headings).toEqual(['Relevant experience', 'Additional experience']);
+  });
+});
+
+describe('a label beside its content', () => {
+  const beside = (value: string): Template => ({
+    groups: [
+      {
+        width: 'full',
+        gap: 'md',
+        label: {
+          ...style({ font: 'semibold', fontSize: 'lg' }),
+          text: value,
+          direction: 'horizontal',
+          maxWidth: 120,
+        },
+        fields: [{ name: 'a', source: 'root', items: [text('name')] }],
+      },
+      { width: 'full', fields: [{ name: 'b', source: 'root', items: [text('role')] }] },
+    ],
+  });
+  const data: ResumeData = { name: 'Maya', role: 'Engineer' };
+  const at = (texts: DrawnText[], value: string) => texts.find((t) => t.text.trim() === value)!;
+
+  it('wraps a label of several words in its column, and keeps the content on the column', async () => {
+    const { texts } = await record(beside('Relevant experience'), data);
+    expect(at(texts, 'Relevant').x).toBe(page.padding);
+    expect(at(texts, 'experience').y).toBeLessThan(at(texts, 'Relevant').y);
+    expect(at(texts, 'Maya').x).toBe(120);
+    // What follows starts below the label's second line, not over it.
+    expect(at(texts, 'Engineer').y).toBeLessThan(at(texts, 'experience').y - 10);
+  });
+
+  it('leaves a label that fits, or a single long word, as before', async () => {
+    const short = await record(beside('Experience'), data);
+    expect(at(short.texts, 'Maya').x).toBe(120);
+    const long = await record(beside('Recommendationsandreferences'), data);
+    expect(at(long.texts, 'Recommendationsandreferences')).toBeDefined();
+    expect(at(long.texts, 'Maya').x).toBeGreaterThan(120);
+  });
+});
+
+describe('font sizes in points', () => {
+  const template: Template = {
+    groups: [
+      section('header', [
+        {
+          name: 'header',
+          source: 'root',
+          gap: 'sm',
+          items: [text('name', { fontSize: 14 }), text('role', { fontSize: 11 }), text('email')],
+        },
+      ]),
+    ],
+  };
+  const data: ResumeData = { name: 'Maya', role: 'Engineer', email: 'maya@lindqvist.dev' };
+
+  it('draws a size given in points, between the named sizes', async () => {
+    const { texts } = await record(template, data, { fontSize: 'md' });
+    expect(texts.map((t) => t.size)).toEqual([14, 11, 10]);
+    // Lines are spaced by their own size: 1.2 times it, plus the gap.
+    expect(texts[0].y - texts[1].y).toBeCloseTo(11 * 1.2 + 2);
+  });
+
+  it('scales it with the font size setting, like the named sizes', async () => {
+    const { texts } = await record(template, data, { fontSize: 'lg' });
+    expect(texts.map((t) => Math.round(t.size * 10) / 10)).toEqual([16.8, 13.2, 12]);
+  });
+});
+
+describe('a value that fits its line', () => {
+  // In Times, the space before a capital A is kerned, so "- Aug" is narrower as a whole than word
+  // by word. A date measured as a whole must not then wrap when it is checked word by word.
+  const template: Template = {
+    family: 'serif',
+    groups: [
+      section('experience', [
+        {
+          name: 'experience',
+          source: 'objects',
+          items: [
+            {
+              type: 'row',
+              keys: ['company', 'dateRange'],
+              item: {
+                justify: 'between',
+                containerWidth: 0,
+                texts: { company: style({ font: 'bold' }), dateRange: style() },
+              },
+            },
+          ],
+        },
+      ]),
+    ],
+  };
+
+  it.each(['Jun 2014 - Aug 2018', 'Jun 2014 - Apr 2015', 'Feb 2017 - Aug 2018'])(
+    'draws "%s" on one line beside the company',
+    async (dateRange) => {
+      for (const fontSize of ['sm', 'md', 'lg', 'xl'] as const) {
+        const experience = [exp('Fjord Talent', 'Contract', 'Developer', dateRange, [])];
+        const { texts } = await record(
+          template,
+          { name: 'Maya', role: 'Engineer', experience },
+          {
+            fontSize,
+          },
+        );
+        expect([fontSize, texts.map((t) => t.text.trim())]).toEqual([
+          fontSize,
+          ['Fjord Talent', dateRange],
+        ]);
+      }
+    },
+  );
+});
+
+describe('svg watermark', () => {
+  // Two shapes: one in a group that scales and moves it, one as drawn. 200 by 50 units.
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50">' +
+    '<g transform="translate(10 0) scale(0.5)"><path fill="#0B7A5E" d="M0,0 L100,0 L100,100 Z"></path></g>' +
+    '<path fill="#0d0d0d" d="M100 0 H200 V50 H100 Z"/>' +
+    '<path fill="none" d="M0 0 H10"/>' +
+    '</svg>';
+  type Call = { path: string; x: number; y: number; scale: number; color: string; page: number };
+
+  const render = async (watermark: object, data: ResumeData = mid) => {
+    const calls: Call[] = [];
+    const pages = new Map<PDFPage, number>();
+    const { drawSvgPath } = PDFPage.prototype;
+    const spy = jest.spyOn(PDFPage.prototype, 'drawSvgPath').mockImplementation(function (
+      this: PDFPage,
+      path,
+      options = {},
+    ) {
+      if (!pages.has(this)) pages.set(this, pages.size);
+      const { red = 0, green = 0, blue = 0 } = (options.color ?? {}) as RGB;
+      calls.push({
+        path,
+        x: options.x ?? 0,
+        y: options.y ?? 0,
+        scale: options.scale ?? 1,
+        color: [red, green, blue].map((c) => Math.round(c * 255)).join(','),
+        page: pages.get(this) as number,
+      });
+      return drawSvgPath.call(this, path, options);
+    });
+    try {
+      const service = new ResumePDFService();
+      await service.create({ isPreview: false, watermark } as never);
+      await service.generate({ data, template: talvio });
+    } finally {
+      spy.mockRestore();
+    }
+    return calls.filter((call) => call.path.startsWith('M0,0') || call.path.startsWith('M100 0'));
+  };
+
+  it('draws each filled shape of the svg, 14 points tall at its own proportions, bottom left', async () => {
+    const calls = await render({ svg });
+    const [group, plain, ...rest] = calls.filter((call) => call.page === 0);
+    expect(rest).toEqual([]);
+    // 14 points for 50 units: 0.28 a unit. The group's shape is scaled by half and moved 10 units.
+    expect(plain).toMatchObject({ x: 10, color: '13,13,13' });
+    expect(plain.scale).toBeCloseTo(0.28);
+    expect(plain.y).toBeCloseTo(5 + 14);
+    expect(group.scale).toBeCloseTo(0.14);
+    expect(group.x).toBeCloseTo(10 + 10 * 0.28);
+    expect(group.y).toBeCloseTo(5 + 14);
+    expect(group.color).toBe('11,122,94');
+  });
+
+  it('draws it on every page', async () => {
+    const calls = await render({ svg }, multiPage);
+    const pages = new Set(calls.map((call) => call.page));
+    expect(pages.size).toBeGreaterThan(1);
+    expect(calls).toHaveLength(2 * pages.size);
+  });
+
+  it('puts a text watermark after the logo', async () => {
+    const xs: number[] = [];
+    const { drawText } = PDFPage.prototype;
+    const spy = jest.spyOn(PDFPage.prototype, 'drawText').mockImplementation(function (
+      this: PDFPage,
+      text,
+      options = {},
+    ) {
+      if (text === 'Made with Talvio') xs.push(options.x ?? 0);
+      return drawText.call(this, text, options);
+    });
+    try {
+      const service = new ResumePDFService();
+      await service.create({
+        isPreview: false,
+        watermark: { svg, text: 'Made with Talvio' },
+      } as never);
+      await service.generate({ data: mid, template: talvio });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(xs.length).toBeGreaterThan(0);
+    // The logo is 56 points wide: 200 units at 0.28, from x = 10.
+    xs.forEach((x) => expect(x).toBeGreaterThan(10 + 56));
   });
 });
 

@@ -1,4 +1,4 @@
-import { Field, ItemStyle, Template } from '../types';
+import { Field, Group, ItemStyle, Template } from '../types';
 
 const headerFields: Field<ItemStyle>[] = [
   {
@@ -51,6 +51,99 @@ const experienceFields: Field<ItemStyle>[] = [
   {
     name: 'experience',
     source: 'objects',
+    entryGap: 'lg',
+    // The title and the company stay with the first lines of the description.
+    headingItems: 2,
+    // A group: the company with its whole period, then each role without the company.
+    nested: {
+      name: 'roles',
+      // Roles sit slightly to the right of the company they belong to.
+      indent: 'md',
+      // The title and the client line stay with the first lines of the description.
+      headingItems: 2,
+      heading: [
+        {
+          type: 'row',
+          keys: ['company', 'dateRange'],
+          item: {
+            texts: {
+              company: {
+                fontSize: 'lg',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'semibold',
+              },
+              dateRange: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'regular',
+              },
+            },
+            justify: 'between',
+            containerWidth: 400,
+          },
+        },
+        {
+          name: 'description',
+          margins: { top: 'sm' },
+          type: 'content',
+        },
+      ],
+      items: [
+        {
+          type: 'row',
+          keys: ['jobTitle', 'dateRange'],
+          item: {
+            texts: {
+              jobTitle: {
+                // Between a job's title and the text: a role is part of the company above it.
+                fontSize: 11,
+                // The roles of a group are in the accent; its company is not.
+                color: 'secondary',
+                maxWidth: 200,
+                font: 'semibold',
+              },
+              dateRange: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'regular',
+              },
+            },
+            justify: 'between',
+            containerWidth: 400,
+          },
+        },
+        {
+          type: 'row',
+          keys: ['client', 'locationType'],
+          item: {
+            texts: {
+              client: {
+                fontSize: 'md',
+                color: 'secondary',
+                maxWidth: 200,
+                font: 'regular',
+              },
+              locationType: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'regular',
+              },
+            },
+            justify: 'between',
+            containerWidth: 400,
+          },
+        },
+        {
+          name: 'description',
+          margins: { top: 'sm' },
+          type: 'content',
+        },
+      ],
+    },
     items: [
       {
         type: 'row',
@@ -58,7 +151,7 @@ const experienceFields: Field<ItemStyle>[] = [
         item: {
           texts: {
             jobTitle: {
-              fontSize: 'md',
+              fontSize: 'lg',
               color: 'primary',
               maxWidth: 200,
               font: 'semibold',
@@ -105,10 +198,38 @@ const experienceFields: Field<ItemStyle>[] = [
   },
 ];
 
+/** The experience field for the list `name`: `experience`, or `featuredExperience`. */
+const experienceField = (name: string): Field<ItemStyle> => ({ ...experienceFields[0], name });
+
+/**
+ * The experience section in its three forms, which stay together when sections are reordered:
+ * featured entries under "Relevant experience" and the rest under "Additional experience", or every
+ * entry under "Experience" when none is featured.
+ */
+const experienceSections = (group: Group<ItemStyle>): Group<ItemStyle>[] => {
+  const label = (text: string) => group.label && { ...group.label, text };
+  return [
+    {
+      ...group,
+      label: label('Relevant experience'),
+      when: 'featuredExperience',
+      fields: [experienceField('featuredExperience')],
+    },
+    {
+      ...group,
+      label: label('Additional experience'),
+      when: 'featuredExperience',
+      fields: [experienceField('experience')],
+    },
+    { ...group, unless: 'featuredExperience', fields: [experienceField('experience')] },
+  ];
+};
+
 const educationFields: Field<ItemStyle>[] = [
   {
     name: 'education',
     source: 'objects',
+    entryGap: 'lg',
     gap: 'sm',
     items: [
       // Degree and date are stacked rather than placed in one row: the education block
@@ -157,6 +278,7 @@ const recommendationsFields: Field<ItemStyle>[] = [
   {
     name: 'recommendations',
     source: 'objects',
+    entryGap: 'lg',
     gap: 'sm',
     items: [
       {
@@ -194,6 +316,7 @@ const projectsFields: Field<ItemStyle>[] = [
   {
     name: 'projects',
     source: 'objects',
+    entryGap: 'lg',
     gap: 'sm',
     items: [
       {
@@ -244,30 +367,30 @@ export const talvio: Template = {
           width: '2/3',
           gap: 'lg',
           groups: [
-            {
+            ...experienceSections({
               width: 'full',
               section: 'experience',
               label: {
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 maxWidth: 200,
                 text: 'Experience',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
               },
               gap: 'lg',
-              fields: experienceFields,
-            },
+              fields: [],
+            }),
             {
               width: 'full',
               section: 'projects',
               label: {
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 maxWidth: 200,
                 text: 'Projects',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
               },
               gap: 'md',
               fields: projectsFields,
@@ -276,12 +399,12 @@ export const talvio: Template = {
               width: 'full',
               section: 'recommendations',
               label: {
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 maxWidth: 200,
                 text: 'Recommendations',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
               },
               gap: 'md',
               fields: recommendationsFields,
@@ -296,10 +419,10 @@ export const talvio: Template = {
               width: 'full',
               label: {
                 text: 'Contact',
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
                 maxWidth: 200,
               },
               fields: [
@@ -384,12 +507,12 @@ export const talvio: Template = {
                   name: 'skills',
                   source: 'strings',
                   label: {
-                    fontSize: 'lg',
+                    fontSize: 13,
                     color: 'secondary',
                     maxWidth: 200,
                     text: 'Skills',
                     font: 'semibold',
-                    margins: { bottom: 'md' },
+                    margins: { bottom: 'lg' },
                   },
                   gap: 'sm',
                   items: [
@@ -416,12 +539,12 @@ export const talvio: Template = {
                   name: 'languages',
                   source: 'strings',
                   label: {
-                    fontSize: 'lg',
+                    fontSize: 13,
                     color: 'secondary',
                     maxWidth: 200,
                     text: 'Languages',
                     font: 'semibold',
-                    margins: { bottom: 'md' },
+                    margins: { bottom: 'lg' },
                   },
                   gap: 'sm',
                   items: [
@@ -444,12 +567,12 @@ export const talvio: Template = {
               width: 'full',
               section: 'education',
               label: {
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 maxWidth: 200,
                 text: 'Education',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
               },
               gap: 'md',
               fields: educationFields,

@@ -122,15 +122,32 @@ function orphanHeadings(boxes: Box[], fixture: string, pageCount: number) {
   // Only entries with something after the heading can be split from it.
   const headings = [
     ...(data.experience ?? []).map((entry) => entry.jobTitle),
+    // A group's heading and its roles' titles must not end a page either. A role with a title and
+    // dates only has nothing to be split from.
+    ...(data.experience ?? [])
+      .filter((entry) => entry.roles?.length)
+      .flatMap((entry) => [
+        entry.company,
+        ...(entry.roles ?? [])
+          .filter((role) => role.description)
+          .flatMap((role) => [role.jobTitle, role.client ?? '']),
+      ]),
     ...(data.projects ?? []).map((entry) => entry.projectName),
     ...(data.recommendations ?? []).map((entry) => entry.recommendeeName),
     ...(data.education ?? []).filter((entry) => entry.description).map((entry) => entry.degree),
+  ];
+  // A long URL wraps over several lines and may cross a page; a piece of one is not a heading, even
+  // when the entry's name has the same word in it.
+  const urls = [
+    ...(data.projects ?? []).map((entry) => entry.url ?? ''),
+    ...(data.recommendations ?? []).map((entry) => entry.url),
   ];
   const isHeading = (text: string) =>
     text.length >= 3 &&
     text !== data.name &&
     text !== data.role &&
-    headings.some((heading) => heading.includes(text));
+    headings.some((heading) => heading.includes(text)) &&
+    !urls.some((url) => url.includes(text));
   return boxes
     .filter(
       (box) =>
@@ -182,7 +199,12 @@ function missingRichTextWords(boxes: Box[], fixture: string, template: Template)
   const lists = listsWithDescriptions(template);
   const descriptions = (['experience', 'education', 'projects', 'recommendations'] as const)
     .filter((name) => lists.has(name))
-    .flatMap((name) => (data[name] ?? []) as Array<{ description?: Content }>)
+    .flatMap((name) => (data[name] ?? []) as Array<{ description?: Content; roles?: unknown }>)
+    // The roles of a group have descriptions of their own.
+    .flatMap((entry) => [
+      entry,
+      ...((Array.isArray(entry.roles) ? entry.roles : []) as Array<{ description?: Content }>),
+    ])
     .flatMap((entry) => richTextRuns(entry.description));
   return descriptions
     .flatMap((run) => run.split(/\s+/))
@@ -221,7 +243,7 @@ const cases = templateEntries.flatMap(([templateName, template]) =>
 // Resumes that run past one page, at every font size and leading, so page breaks land in many
 // different places: inside bullets, between rows, on icon lines and on section labels.
 const pageBreakCases = templateEntries.flatMap(([templateName, template]) =>
-  ['multiPage', 'senior'].flatMap((fixture) =>
+  ['multiPage', 'senior', 'grouped'].flatMap((fixture) =>
     SIZES.flatMap((fontSize) =>
       SIZES.filter((leading) => leading !== 'md').map(
         (leading) => [templateName, fixture, fontSize, leading, template] as const,

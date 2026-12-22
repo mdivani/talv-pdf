@@ -1,5 +1,6 @@
 import {
   Size,
+  TextSize,
   Color,
   Justify,
   IconTypes,
@@ -16,7 +17,7 @@ import { Content } from './content.types';
 export type SeparatorVariant = 'primary' | 'secondary' | 'tertiary';
 
 export interface LineParamStyles {
-  fontSize: Size;
+  fontSize: TextSize;
   font: FontType;
   /** Typeface role. Defaults to the template's `family`, or `body`. */
   family?: FontFamily;
@@ -31,11 +32,22 @@ export interface LineParamStyles {
   leading?: Size;
   bullet?: boolean;
   underline?: boolean;
+  /** Colour of the underline. Defaults to the text colour, half way to white. */
+  underlineColor?: Color;
+  /**
+   * Makes the text a clickable link. Values of `email` (`mailto:`), `phone` (`tel:`) and `url`,
+   * `primaryProfile` and `formattedUrl` (web addresses) are links unless this is `false`. With
+   * `true`, any other value is a link too, by what it looks like. Web addresses are shown without
+   * `https://`, `www.` or a trailing slash; the link keeps the full address.
+   */
+  link?: boolean;
   offset?: number;
 }
 
 export interface LineParams extends LineParamStyles {
   text: string;
+  /** Where the text links to, set from `link`. */
+  href?: string;
 }
 
 export interface RowBaseParam {
@@ -171,6 +183,11 @@ export interface Group<T extends TemplateItem> extends Condition {
   width: Width;
   direction?: 'horizontal';
   gap?: Size;
+  /**
+   * Space between the columns of a `horizontal` group. Defaults to `gap`, which is also the space
+   * below the group: set this to keep the columns apart without a wide gap under them.
+   */
+  columnGap?: Size;
   label?: LabelItem;
   separator?: SeparatorVariant;
   /**
@@ -201,9 +218,36 @@ export interface Aside {
   rule?: { color?: Color; marker?: Color };
 }
 
+/**
+ * How to draw the entries of a list inside each entry, such as the roles of a job. An entry that has
+ * them is drawn as `heading`, then one sub-entry per object with `items`. An entry without them is
+ * drawn with the field's own `items`.
+ */
+export interface NestedEntries {
+  /** Key of the list inside the entry, such as `'roles'`. */
+  name: string;
+  /** Items for the group's heading, read from the entry: company, overall dates, description. */
+  heading: ItemStyle[];
+  /** Items for each sub-entry, read from the sub-entry. */
+  items: ItemStyle[];
+  /** Space between the lines of a sub-entry. Defaults to the field's `gap`. */
+  gap?: Size;
+  /** Space between sub-entries. Defaults to `'md'`: half of what separates two jobs. */
+  entryGap?: Size;
+  /** How many of `items` form a sub-entry's heading, as `headingItems` does for entries. */
+  headingItems?: number;
+  /** Indent of the sub-entries under the heading. None by default, and none with an `aside`. */
+  indent?: Size;
+}
+
 export interface Field<T extends TemplateItem> extends Condition {
   name: string;
   gap?: Size;
+  /**
+   * Space between the entries of a list (`source: 'objects'`), such as two jobs. Defaults to the
+   * field's `gap` plus the gap of the group around it. Not used with `columns`.
+   */
+  entryGap?: Size;
   label?: LabelItem;
   separator?: SeparatorVariant;
   maxWidth?: number;
@@ -219,6 +263,13 @@ export interface Field<T extends TemplateItem> extends Condition {
    * page. Defaults to 1.
    */
   headingItems?: number;
+  /**
+   * How to draw a list inside each entry, such as the roles of a job. Without it, an entry with
+   * roles is drawn as one ordinary entry per role. Not used with `columns`.
+   */
+  nested?: NestedEntries;
+  /** Set by the engine for an entry that has nested entries. Templates don't set it. */
+  subEntries?: Field<T>[];
   /** A box behind each entry. */
   background?: Background;
   /** Space between each entry's box and its content. */
@@ -237,7 +288,31 @@ export type FormattedExperience = {
   dateRange: string;
   /** Technologies or tools used in the role, such as `['TypeScript', 'Postgres']`. */
   stack?: Array<string>;
+  /**
+   * Roles held at this company, or projects done through this agency. With roles, the entry is a
+   * group: `company` and `dateRange` (the whole period) are its heading, `description` is an
+   * optional line about the company or the engagement, and `jobTitle` is empty.
+   */
+  roles?: Array<FormattedExperienceRole>;
+  /** What a group is: roles at one company (the default), or projects through an agency. */
+  groupKind?: 'company' | 'agency';
+  /** Lead with this entry, under "Relevant experience". */
+  featured?: boolean;
   kind: 'experience';
+};
+
+/** One role of an experience group: a job at the group's company, or a project through its agency. */
+export type FormattedExperienceRole = {
+  /** The person's job title in this role or on this project. */
+  jobTitle: string;
+  /** The client or project, for work done through an agency. */
+  client?: string;
+  dateRange: string;
+  employmentType?: string;
+  locationType?: string;
+  description?: Content;
+  stack?: Array<string>;
+  kind: 'experienceRole';
 };
 
 export type FormattedEducation = {
@@ -269,6 +344,22 @@ export type FormattedProject = {
   kind: 'project';
 };
 
+/**
+ * A board seat or advisory role, such as a directorship, a committee chair, an advisory board seat or
+ * a board observer role. Kept apart from `experience`, where these roles would read as jobs.
+ */
+export type FormattedBoardRole = {
+  /** The seat held, for example `'Board member'`, `'Chair of the audit committee'` or `'Advisor'`. */
+  role: string;
+  organisation: string;
+  /** One line about the organisation, for example `'Series B fintech, 120 people'`. */
+  organisationDescription?: string;
+  dateRange: string;
+  /** An optional line about the role, for example what the committee oversaw. */
+  note?: string;
+  kind: 'boardRole';
+};
+
 export type ResumeData = {
   name: string;
   role: string;
@@ -279,6 +370,10 @@ export type ResumeData = {
   primaryProfile?: string;
   languages?: Array<string>;
   experience?: Array<FormattedExperience>;
+  /** Set by the engine from the `featured` entries of `experience`. Callers don't pass it. */
+  featuredExperience?: Array<FormattedExperience>;
+  /** Board and advisory roles. Templates that print them show them after `experience`. */
+  boardRoles?: Array<FormattedBoardRole>;
   education?: Array<FormattedEducation>;
   recommendations?: Array<FormattedRecommendation>;
   projects?: Array<FormattedProject>;

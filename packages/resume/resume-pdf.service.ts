@@ -36,7 +36,14 @@ type Position = { y: number; pageIndex: number };
 /** Where a timeline marker goes: on the rule, level with the middle of the entry's first line. */
 type Marker = Position & { x: number };
 
-type FieldResult = { currentY: number; currentX: number; pageIndex: number; marker?: Marker };
+type FieldResult = {
+  currentY: number;
+  currentX: number;
+  pageIndex: number;
+  marker?: Marker;
+  /** The markers of a group's sub-entries, in order. A group has no marker of its own. */
+  subMarkers?: Marker[];
+};
 
 type EntriesPosition = Coords & { pageIndex: number; maxWidth: number; space: number };
 
@@ -93,6 +100,7 @@ export class ResumePDFService extends ContentToPdfService {
     watermark,
     customFont,
     fonts,
+    hangingIndent = DEFAULT_CONFIG.hangingIndent,
   }: CreateParams = DEFAULT_CONFIG) {
     await super.init({
       screen,
@@ -104,6 +112,7 @@ export class ResumePDFService extends ContentToPdfService {
       watermark,
       customFont,
       fonts,
+      hangingIndent,
     });
 
     // Download custom fonts now so the first render doesn't wait for them. Only the bytes are
@@ -183,8 +192,56 @@ export class ResumePDFService extends ContentToPdfService {
       height += this.itemHeight(item, inner);
       count++;
     }
+    height += Math.max(count - 1, 0) * space;
 
-    return height + Math.max(count - 1, 0) * space;
+    // A group's sub-entries follow its heading, each a gap below the last.
+    for (const entry of field.subEntries ?? []) {
+      height += (count++ ? space : 0) + this.entryHeight(entry, inner);
+    }
+
+    return height;
+  }
+
+  /**
+   * Room an entry's heading keeps free below its first item (`rest` is its items, without the one in
+   * a date column), so the heading never ends a page: the rest of the heading and the first lines of
+   * the content. For a group, all its items are the heading, and the content is its first sub-entry:
+   * that one's first item and whatever it keeps with it in turn. Zero for an entry with nothing to
+   * keep together.
+   */
+  protected headingKeep(field: Field<Item>, rest: Item[], width: number): number {
+    const space = this.spacing(field.gap);
+    const subEntries = field.subEntries?.filter((entry) => hasContent({ fields: [entry] }));
+    const group = Boolean(subEntries?.length);
+    const head =
+      field.source === 'objects' && (rest.length > 1 || group) ? rest.findIndex(hasText) : -1;
+    if (head < 0) return 0;
+
+    const after = rest.slice(head + 1).filter(hasText);
+    const below = (items: Item[]) =>
+      items.reduce((sum, item) => sum + space + this.itemHeight(item, width), 0);
+
+    if (group) {
+      const [first] = subEntries as Field<Item>[];
+      const inner = width - (field.aside ? 0 : this.spacing(field.nested?.indent));
+      const items = first.items.filter(hasText);
+      // The sub-entry's first item goes on this page only with what it keeps in turn.
+      return (
+        below(after) +
+        space +
+        this.itemHeight(items[0], inner) +
+        this.headingKeep(first, items, inner)
+      );
+    }
+
+    // With `headingItems`, the items after the first that belong to the heading come along too, and
+    // so does the space above the content that follows them.
+    const headingItems = Math.max((field.headingItems ?? 1) - 1, 0);
+    return (
+      this.entryHeadHeight(rest[head], width) +
+      below(after.slice(0, headingItems)) +
+      this.spacing(after[headingItems]?.margins?.top)
+    );
   }
 
   /**
@@ -286,6 +343,7 @@ export class ResumePDFService extends ContentToPdfService {
 
     if (groups) {
       const horizontal = direction === 'horizontal';
+      const gutter = this.spacing(group.columnGap ?? gap);
       // Columns side by side all start where the group's content starts.
       const start = { y: currentY, pageIndex: currentPageIndex };
       // Where the group ends: the furthest point any sub-group reached.
@@ -296,7 +354,7 @@ export class ResumePDFService extends ContentToPdfService {
         const result = await this.writeGroup(subGroup, {
           y: from.y,
           x: currentX,
-          containerWidth: maxWidth - (horizontal ? space : 0),
+          containerWidth: maxWidth - (horizontal ? gutter : 0),
           pageIndex: from.pageIndex,
         });
 
@@ -311,7 +369,7 @@ export class ResumePDFService extends ContentToPdfService {
         }
         // Side by side, the next column starts after this one. Stacked, every sub-group starts at
         // the same x, whatever a label column did inside the one before.
-        if (horizontal) currentX = result.width + space;
+        if (horizontal) currentX = result.width + gutter;
       }
 
       if (end.y !== start.y || end.pageIndex !== start.pageIndex) trailing = space;
@@ -330,11 +388,11 @@ export class ResumePDFService extends ContentToPdfService {
             ? await this.writeColumns(run, at)
             : field.aside?.rule
               ? await this.writeTimeline(run, at)
-              : await this.writeEntries([field], at);
+              : await this.writeEntries(run, at);
 
         currentY = result.currentY;
         currentPageIndex = result.pageIndex;
-        index += (field.columns ?? 1) > 1 || field.aside?.rule ? run.length : 1;
+        index += run.length;
         trailing = space;
       }
     }
@@ -355,10 +413,15 @@ export class ResumePDFService extends ContentToPdfService {
       // The box ends its padding below the content, and the group's gap follows the box.
       const bottom = currentY + trailing - pad.y - this.descent('md');
       if (filled && background) {
+        // A band at the page edge or a full-height column stays where it starts.
+        const inset =
+          background.bleed || background.fullHeight || separator
+            ? 0
+            : this.boxInset(this.groupFirstLine(group), this.descent('md'));
         this.addBackgroundSpan({
           from: top.pageIndex,
           to: currentPageIndex,
-          top: top.y,
+          top: top.y - inset,
           bottom,
           x,
           width: outerWidth,
@@ -387,14 +450,22 @@ export class ResumePDFService extends ContentToPdfService {
     let currentPageIndex = pageIndex;
     const tops: Array<FieldResult> = [];
 
-    for (const entry of entries) {
+    for (const [index, entry] of entries.entries()) {
       const result = await this.writeField(
         { ...entry, maxWidth },
         { y: currentY, x, pageIndex: currentPageIndex },
       );
       tops.push(result);
 
-      currentY = result.currentY - space;
+      const drew = result.currentY !== currentY || result.pageIndex !== currentPageIndex;
+      if (entry.entryGap && entry.source === 'objects' && drew && index < entries.length - 1) {
+        // `entryGap` is the whole space to the next entry: it replaces the gap an unboxed entry
+        // leaves after its last item, and the group's gap.
+        const trailing = entry.background || entry.padding ? 0 : this.spacing(entry.gap);
+        currentY = result.currentY + trailing - this.spacing(entry.entryGap);
+      } else {
+        currentY = result.currentY - space;
+      }
       currentPageIndex = result.pageIndex;
     }
 
@@ -436,12 +507,20 @@ export class ResumePDFService extends ContentToPdfService {
         if (isFurther(reached, end)) end = reached;
       }
 
+      // One inset for the row, so the boxes' tops stay level.
+      const inset = Math.min(
+        ...row.map((entry) =>
+          entry.background?.bleed || entry.separator
+            ? 0
+            : this.boxInset(this.firstLine(entry.items), this.descent('md')),
+        ),
+      );
       for (const [column, entry] of row.entries()) {
         if (!entry.background) continue;
         this.addBackgroundSpan({
           from: top.pageIndex,
           to: end.pageIndex,
-          top: top.y,
+          top: top.y - inset,
           bottom: end.y,
           x: x + column * (columnWidth + space),
           width: columnWidth,
@@ -463,7 +542,14 @@ export class ResumePDFService extends ContentToPdfService {
    */
   protected async writeTimeline(entries: Field<Item>[], at: EntriesPosition) {
     const result = await this.writeEntries(entries, at);
-    const drawn = result.results.filter((entry) => entry.marker);
+    // One marker per entry, and one per sub-entry of a group, each with where its entry ends.
+    const drawn = result.results.flatMap((entry) =>
+      (entry.marker ? [entry.marker] : (entry.subMarkers ?? [])).map((marker) => ({
+        marker,
+        currentY: entry.currentY,
+        pageIndex: entry.pageIndex,
+      })),
+    );
     const rule = entries[0].aside?.rule ?? {};
 
     for (const [index, entry] of drawn.entries()) {
@@ -590,12 +676,18 @@ export class ResumePDFService extends ContentToPdfService {
     }
 
     let marker: Marker | undefined;
+    let subMarkers: Marker[] | undefined;
     let wroteItems = false;
+    // A group: these items are its heading, and its sub-entries follow. The date column and the
+    // timeline marker belong to the sub-entries; the heading sits in the content column.
+    const subEntries = filled && field.subEntries?.length ? field.subEntries : undefined;
+    const entriesX = currentX;
+    const entriesWidth = currentMaxWidth;
 
     if (items?.length) {
       // With an aside, one item goes in a column on the left and the rest beside it.
       const asideItem =
-        aside && filled
+        aside && filled && !subEntries
           ? items.find((item) => item.type === 'text' && item.name === aside.name && hasText(item))
           : undefined;
       let itemX = currentX;
@@ -613,16 +705,14 @@ export class ResumePDFService extends ContentToPdfService {
       // content: its first line only goes on this page if the rest of it and a little of what
       // follows fit too.
       const rest = asideItem ? items.filter((item) => item !== asideItem) : items;
-      const head = field.source === 'objects' && rest.length > 1 ? rest.findIndex(hasText) : -1;
-      // With `headingItems`, the items after the first that belong to the heading come along too.
-      const headingRest =
-        head < 0
-          ? 0
-          : rest
-              .slice(head + 1)
-              .filter(hasText)
-              .slice(0, Math.max((field.headingItems ?? 1) - 1, 0))
-              .reduce((sum, item) => sum + space + this.itemHeight(item, itemWidth), 0);
+      // An entry (one object of a list, such as a job) keeps its heading with the start of its
+      // content: its first line only goes on this page if the rest of the heading and a little of
+      // what follows fit too.
+      const head =
+        field.source === 'objects' && (rest.length > 1 || subEntries)
+          ? rest.findIndex(hasText)
+          : -1;
+      const keep = this.headingKeep(field, rest, itemWidth);
 
       if (aside && filled) {
         // Both columns start together, so the entry moves to the next page as a whole when its
@@ -632,14 +722,14 @@ export class ResumePDFService extends ContentToPdfService {
           this.fontSize(first?.type === 'text' ? first.item.fontSize : 'md'),
         );
         const need = first
-          ? firstLine + this.entryHeadHeight(first, itemWidth) + headingRest
+          ? firstLine + (head < 0 ? this.entryHeadHeight(first, itemWidth) : keep)
           : firstLine;
         if (this.isOverflowing(currentY - need)) {
           currentPageIndex = await this.nextPage(currentPageIndex);
           currentY = this.pageTop;
         }
 
-        if (aside.rule) {
+        if (aside.rule && !subEntries) {
           marker = {
             x: currentX + aside.width + columnGap,
             y: currentY - firstLine / 2,
@@ -673,7 +763,7 @@ export class ResumePDFService extends ContentToPdfService {
           x: itemX,
           pageIndex: currentPageIndex,
           maxWidth: itemWidth,
-          keepWithNext: index === head ? this.entryHeadHeight(item, itemWidth) + headingRest : 0,
+          keepWithNext: index === head ? keep : 0,
         });
 
         currentY = result.currentY - this.spacing(bottom) - space;
@@ -689,6 +779,26 @@ export class ResumePDFService extends ContentToPdfService {
       }
     }
 
+    if (subEntries) {
+      // With a date column the roles are set apart already, and an indent would bend a timeline.
+      const indent = aside ? 0 : this.spacing(field.nested?.indent);
+      const result = await this.writeEntries(subEntries, {
+        x: entriesX + indent,
+        y: currentY,
+        pageIndex: currentPageIndex,
+        maxWidth: entriesWidth - indent,
+        space: 0,
+      });
+      // The group ends as an entry does: its own gap after the last line, whatever gap the
+      // sub-entries have between their lines.
+      const last = subEntries[subEntries.length - 1];
+      const lastBoxed = Boolean(last.background || last.padding);
+      currentY = result.currentY + (lastBoxed ? 0 : this.spacing(last.gap)) - space;
+      currentPageIndex = result.pageIndex;
+      subMarkers = result.results.flatMap((entry) => (entry.marker ? [entry.marker] : []));
+      wroteItems = true;
+    }
+
     const afterLabel = labelBottom && { ...labelBottom, y: labelBottom.y - space };
     if (afterLabel && isFurther(afterLabel, { y: currentY, pageIndex: currentPageIndex })) {
       currentY = afterLabel.y;
@@ -700,10 +810,14 @@ export class ResumePDFService extends ContentToPdfService {
       // The box's padding takes the place of the gap after the last item.
       const bottom = currentY + (wroteItems ? space : 0) - pad.y - this.descent('md');
       if (background && drawBackground) {
+        const inset =
+          background.bleed || separator
+            ? 0
+            : this.boxInset(this.firstLine(field.items), this.descent('md'));
         this.addBackgroundSpan({
           from: top.pageIndex,
           to: currentPageIndex,
-          top: top.y,
+          top: top.y - inset,
           bottom,
           x,
           width: maxWidth,
@@ -714,7 +828,26 @@ export class ResumePDFService extends ContentToPdfService {
       currentY = bottom;
     }
 
-    return { currentY, currentX: x, pageIndex: currentPageIndex, marker };
+    return { currentY, currentX: x, pageIndex: currentPageIndex, marker, subMarkers };
+  }
+
+  /** Style of the first line drawn for `items`: the first with text, the largest value of a row. */
+  protected firstLine(items: Item[]) {
+    const item = items.find(hasText);
+    if (!item) return undefined;
+    if (item.type === 'text') return item.item;
+    if (item.type === 'content') return { fontSize: 'md' as Size, ...item.item };
+    const texts = item.item.texts.filter((txt) => !!txt.text);
+    return texts.reduce((a, b) => (this.fontSize(b.fontSize) > this.fontSize(a.fontSize) ? b : a));
+  }
+
+  /** Style of the first line a group draws: its label, else its first field or sub-group with content. */
+  protected groupFirstLine(group: Group<Item>): Parameters<typeof this.boxInset>[0] {
+    if (group.label?.text) return { ...group.label, font: group.label.font || 'semibold' };
+    const field = group.fields?.find((f) => hasContent({ fields: [f] }));
+    if (field) return this.firstLine(field.items);
+    const sub = group.groups?.find((g) => hasContent(g));
+    return sub ? this.groupFirstLine(sub) : undefined;
   }
 
   /**
@@ -854,6 +987,7 @@ export class ResumePDFService extends ContentToPdfService {
     bottom?: Position;
   }> {
     let currentMaxWidth = maxWidth;
+    let labelBottom: Position | undefined;
 
     if (label && (label.column || label.background || label.padding)) {
       return this.writeLabelBlock({ currentY, currentX, currentPageIndex, maxWidth, label });
@@ -866,19 +1000,36 @@ export class ResumePDFService extends ContentToPdfService {
         currentY -= this.spacing(top);
       }
 
-      const result = await this.writeLine({
-        ...label,
-        maxWidth: currentMaxWidth,
-        y: currentY,
-        x: currentX,
-        font: label.font || 'semibold',
-        pageIndex: currentPageIndex,
-        offset: 70,
-      });
+      // A label beside its content, of several words and too wide for its column, wraps in the
+      // column so the content stays on the line the template's other sections share.
+      const column = this.wrappingColumn(label, currentX);
+      const result = column
+        ? await this.writeMultiLine({
+            ...label,
+            maxWidth: column,
+            y: currentY,
+            x: currentX,
+            font: label.font || 'semibold',
+            pageIndex: currentPageIndex,
+            offset: 70,
+          })
+        : await this.writeLine({
+            ...label,
+            maxWidth: currentMaxWidth,
+            y: currentY,
+            x: currentX,
+            font: label.font || 'semibold',
+            pageIndex: currentPageIndex,
+            offset: 70,
+          });
+      // The section ends below a wrapped label when it is longer than the content beside it.
+      if (column) labelBottom = { y: result.nextY, pageIndex: result.pageIndex };
 
       // A horizontal label's value starts at `label.maxWidth` from the page edge, the column the
       // template lines values up on, or right after the label if the label is wider than that.
-      const valueX = Math.max(label.maxWidth || 0, currentX + result.width + this.spacing('sm'));
+      const valueX = column
+        ? (label.maxWidth as number)
+        : Math.max(label.maxWidth || 0, currentX + result.width + this.spacing('sm'));
 
       currentY = result.pageIndex === currentPageIndex ? currentY : result.nextY + result.height;
       currentY = label.direction === 'horizontal' ? currentY : result.nextY - this.spacing(bottom);
@@ -888,7 +1039,33 @@ export class ResumePDFService extends ContentToPdfService {
       currentPageIndex = result.pageIndex;
     }
 
-    return { currentY, currentX, pageIndex: currentPageIndex, width: currentMaxWidth };
+    return {
+      currentY,
+      currentX,
+      pageIndex: currentPageIndex,
+      width: currentMaxWidth,
+      bottom: labelBottom,
+    };
+  }
+
+  /**
+   * The width a horizontal label wraps in, when it should wrap: it has a column (`maxWidth`), is
+   * wider than the column less a gap, and each of its words fits there. Zero otherwise: a label that
+   * fits is drawn on one line, and one with a word too long for the column pushes its content right.
+   */
+  protected wrappingColumn(label: LabelItem, x: number) {
+    if (label.direction !== 'horizontal' || !label.maxWidth) return 0;
+    const column = label.maxWidth - x - this.spacing('md');
+    const font = this.getFont(label.font || 'semibold', label.family);
+    if (!font || column <= 0) return 0;
+    const width = (text: string) =>
+      this.getTextWidth({ text, font, size: label.fontSize, leading: label.leading ?? 'md' });
+    const words = label.text.trim().split(/\s+/);
+    const wraps =
+      words.length > 1 &&
+      width(label.text) > column &&
+      words.every((word) => width(word) <= column);
+    return wraps ? column : 0;
   }
 
   /**
@@ -928,10 +1105,11 @@ export class ResumePDFService extends ContentToPdfService {
     const boxBottom = result.nextY - pad.y - this.descent(label.fontSize);
 
     if (label.background) {
+      const below = this.descent(label.fontSize);
       this.addBackgroundSpan({
         from: result.pageIndex,
         to: result.pageIndex,
-        top: boxTop,
+        top: boxTop - this.boxInset({ ...label, font: label.font || 'semibold' }, below),
         bottom: boxBottom,
         x: currentX,
         width: width - columnGap,
