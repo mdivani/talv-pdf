@@ -122,6 +122,13 @@ function orphanHeadings(boxes: Box[], fixture: string, pageCount: number) {
   // Only entries with something after the heading can be split from it.
   const headings = [
     ...(data.experience ?? []).map((entry) => entry.jobTitle),
+    // A group's heading and its roles' titles must not end a page either.
+    ...(data.experience ?? [])
+      .filter((entry) => entry.roles?.length)
+      .flatMap((entry) => [
+        entry.company,
+        ...(entry.roles ?? []).flatMap((role) => [role.jobTitle, role.client ?? '']),
+      ]),
     ...(data.projects ?? []).map((entry) => entry.projectName),
     ...(data.recommendations ?? []).map((entry) => entry.recommendeeName),
     ...(data.education ?? []).filter((entry) => entry.description).map((entry) => entry.degree),
@@ -182,7 +189,12 @@ function missingRichTextWords(boxes: Box[], fixture: string, template: Template)
   const lists = listsWithDescriptions(template);
   const descriptions = (['experience', 'education', 'projects', 'recommendations'] as const)
     .filter((name) => lists.has(name))
-    .flatMap((name) => (data[name] ?? []) as Array<{ description?: Content }>)
+    .flatMap((name) => (data[name] ?? []) as Array<{ description?: Content; roles?: unknown }>)
+    // The roles of a group have descriptions of their own.
+    .flatMap((entry) => [
+      entry,
+      ...((Array.isArray(entry.roles) ? entry.roles : []) as Array<{ description?: Content }>),
+    ])
     .flatMap((entry) => richTextRuns(entry.description));
   return descriptions
     .flatMap((run) => run.split(/\s+/))
@@ -221,7 +233,7 @@ const cases = templateEntries.flatMap(([templateName, template]) =>
 // Resumes that run past one page, at every font size and leading, so page breaks land in many
 // different places: inside bullets, between rows, on icon lines and on section labels.
 const pageBreakCases = templateEntries.flatMap(([templateName, template]) =>
-  ['multiPage', 'senior'].flatMap((fixture) =>
+  ['multiPage', 'senior', 'grouped'].flatMap((fixture) =>
     SIZES.flatMap((fontSize) =>
       SIZES.filter((leading) => leading !== 'md').map(
         (leading) => [templateName, fixture, fontSize, leading, template] as const,

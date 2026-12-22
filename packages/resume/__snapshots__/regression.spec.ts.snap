@@ -56,6 +56,62 @@ exports[`ember draws as in 0.5.0 executive at xl 1`] = `
 }
 `;
 
+exports[`ember draws as in 0.5.0 featured at lg 1`] = `
+{
+  "calls": 126,
+  "hash": "8447e9ef35bb39efbdbedb797adea2f1cf413778",
+}
+`;
+
+exports[`ember draws as in 0.5.0 featured at md 1`] = `
+{
+  "calls": 115,
+  "hash": "61ff182736d553e2706eba25df12939887bf39fd",
+}
+`;
+
+exports[`ember draws as in 0.5.0 featured at sm 1`] = `
+{
+  "calls": 111,
+  "hash": "2e0ba9d9dd37ce5377068c97a7a5e0c117e31194",
+}
+`;
+
+exports[`ember draws as in 0.5.0 featured at xl 1`] = `
+{
+  "calls": 131,
+  "hash": "bb9375207e49846f51e94315a0cf480f84541deb",
+}
+`;
+
+exports[`ember draws as in 0.5.0 grouped at lg 1`] = `
+{
+  "calls": 107,
+  "hash": "c7f71f5878f4fc66c892dd72cd797aa8c9471093",
+}
+`;
+
+exports[`ember draws as in 0.5.0 grouped at md 1`] = `
+{
+  "calls": 95,
+  "hash": "07797f49426416d70b7961a1c88b52aeda539c34",
+}
+`;
+
+exports[`ember draws as in 0.5.0 grouped at sm 1`] = `
+{
+  "calls": 92,
+  "hash": "ed8434ab2378b41036f6e9124cc95c7df712126d",
+}
+`;
+
+exports[`ember draws as in 0.5.0 grouped at xl 1`] = `
+{
+  "calls": 112,
+  "hash": "d443101c1a2d57a164b7610ba3804ff0fb4cdc00",
+}
+`;
+
 exports[`ember draws as in 0.5.0 international at lg 1`] = `
 {
   "calls": 37,
@@ -308,6 +364,62 @@ exports[`mint draws as in 0.5.0 executive at xl 1`] = `
 }
 `;
 
+exports[`mint draws as in 0.5.0 featured at lg 1`] = `
+{
+  "calls": 106,
+  "hash": "e706ac420e25404980acde84464bf96974c2bd08",
+}
+`;
+
+exports[`mint draws as in 0.5.0 featured at md 1`] = `
+{
+  "calls": 102,
+  "hash": "811bdf95c7d934e034bde5373e7af55f04366e92",
+}
+`;
+
+exports[`mint draws as in 0.5.0 featured at sm 1`] = `
+{
+  "calls": 100,
+  "hash": "d319c26bff18242091da412768a1a5d21fbd2c45",
+}
+`;
+
+exports[`mint draws as in 0.5.0 featured at xl 1`] = `
+{
+  "calls": 115,
+  "hash": "4121aa460fe32619801d78c2615c32b555ea3030",
+}
+`;
+
+exports[`mint draws as in 0.5.0 grouped at lg 1`] = `
+{
+  "calls": 88,
+  "hash": "e858ab5d3faa0e043e6ed18f625c8b06ec83a079",
+}
+`;
+
+exports[`mint draws as in 0.5.0 grouped at md 1`] = `
+{
+  "calls": 85,
+  "hash": "cb4e25801366d2d406d1ce929bd04dd0e669bba8",
+}
+`;
+
+exports[`mint draws as in 0.5.0 grouped at sm 1`] = `
+{
+  "calls": 84,
+  "hash": "ee8700416985d76835eb3245b4542a40accbd37b",
+}
+`;
+
+exports[`mint draws as in 0.5.0 grouped at xl 1`] = `
+{
+  "calls": 95,
+  "hash": "194d0cc6d0ae0660295c36a455eaf45906935ba2",
+}
+`;
+
 exports[`mint draws as in 0.5.0 international at lg 1`] = `
 {
   "calls": 28,
@@ -557,6 +669,62 @@ exports[`talvio draws as in 0.5.0 executive at xl 1`] = `
 {
   "calls": 94,
   "hash": "f81de4c58877226d4ed460784ed8daf7881dacfe",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 featured at lg 1`] = `
+{
+  "calls": 142,
+  "hash": "0e5fc0bf47dbc378891199ff91d97a1c0848ec04",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 featured at md 1`] = `
+{
+  "calls": 136,
+  "hash": "3a8596e11dd76408646871554d62ea343f884c3c",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 featured at sm 1`] = `
+{
+  "calls": 128,
+  "hash": "e77135480b4240e4d377140c29caccdaeb82b1ee",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 featured at xl 1`] = `
+{
+  "calls": 152,
+  "hash": "929a6c882a918ab2c2b3e13ada397cb558b75458",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 grouped at lg 1`] = `
+{
+  "calls": 124,
+  "hash": "edef066ea6f975fa8a88c10de130096d6073d440",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 grouped at md 1`] = `
+{
+  "calls": 119,
+  "hash": "d9d13dd0748458ff6f0e249c8c62b9a631f2f0e6",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 grouped at sm 1`] = `
+{
+  "calls": 108,
+  "hash": "e5ab07d1fb23de7e828f0df9078329c38b1449e4",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 grouped at xl 1`] = `
+{
+  "calls": 130,
+  "hash": "184c472b3e7bce3eb6f9f42db48f6e721275db13",
 }
 `;
 
