@@ -235,7 +235,7 @@ export interface NestedEntries {
   entryGap?: Size;
   /** How many of `items` form a sub-entry's heading, as `headingItems` does for entries. */
   headingItems?: number;
-  /** Indent of the sub-entries under the heading. None by default. */
+  /** Indent of the sub-entries under the heading. None by default, and none with an `aside`. */
   indent?: Size;
 }
 

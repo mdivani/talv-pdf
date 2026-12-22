@@ -223,7 +223,7 @@ export class ResumePDFService extends ContentToPdfService {
 
     if (group) {
       const [first] = subEntries as Field<Item>[];
-      const inner = width - this.spacing(field.nested?.indent);
+      const inner = width - (field.aside ? 0 : this.spacing(field.nested?.indent));
       const items = first.items.filter(hasText);
       // The sub-entry's first item goes on this page only with what it keeps in turn.
       return (
@@ -780,7 +780,8 @@ export class ResumePDFService extends ContentToPdfService {
     }
 
     if (subEntries) {
-      const indent = this.spacing(field.nested?.indent);
+      // With a date column the roles are set apart already, and an indent would bend a timeline.
+      const indent = aside ? 0 : this.spacing(field.nested?.indent);
       const result = await this.writeEntries(subEntries, {
         x: entriesX + indent,
         y: currentY,
@@ -986,6 +987,7 @@ export class ResumePDFService extends ContentToPdfService {
     bottom?: Position;
   }> {
     let currentMaxWidth = maxWidth;
+    let labelBottom: Position | undefined;
 
     if (label && (label.column || label.background || label.padding)) {
       return this.writeLabelBlock({ currentY, currentX, currentPageIndex, maxWidth, label });
@@ -998,19 +1000,36 @@ export class ResumePDFService extends ContentToPdfService {
         currentY -= this.spacing(top);
       }
 
-      const result = await this.writeLine({
-        ...label,
-        maxWidth: currentMaxWidth,
-        y: currentY,
-        x: currentX,
-        font: label.font || 'semibold',
-        pageIndex: currentPageIndex,
-        offset: 70,
-      });
+      // A label beside its content, of several words and too wide for its column, wraps in the
+      // column so the content stays on the line the template's other sections share.
+      const column = this.wrappingColumn(label, currentX);
+      const result = column
+        ? await this.writeMultiLine({
+            ...label,
+            maxWidth: column,
+            y: currentY,
+            x: currentX,
+            font: label.font || 'semibold',
+            pageIndex: currentPageIndex,
+            offset: 70,
+          })
+        : await this.writeLine({
+            ...label,
+            maxWidth: currentMaxWidth,
+            y: currentY,
+            x: currentX,
+            font: label.font || 'semibold',
+            pageIndex: currentPageIndex,
+            offset: 70,
+          });
+      // The section ends below a wrapped label when it is longer than the content beside it.
+      if (column) labelBottom = { y: result.nextY, pageIndex: result.pageIndex };
 
       // A horizontal label's value starts at `label.maxWidth` from the page edge, the column the
       // template lines values up on, or right after the label if the label is wider than that.
-      const valueX = Math.max(label.maxWidth || 0, currentX + result.width + this.spacing('sm'));
+      const valueX = column
+        ? (label.maxWidth as number)
+        : Math.max(label.maxWidth || 0, currentX + result.width + this.spacing('sm'));
 
       currentY = result.pageIndex === currentPageIndex ? currentY : result.nextY + result.height;
       currentY = label.direction === 'horizontal' ? currentY : result.nextY - this.spacing(bottom);
@@ -1020,7 +1039,33 @@ export class ResumePDFService extends ContentToPdfService {
       currentPageIndex = result.pageIndex;
     }
 
-    return { currentY, currentX, pageIndex: currentPageIndex, width: currentMaxWidth };
+    return {
+      currentY,
+      currentX,
+      pageIndex: currentPageIndex,
+      width: currentMaxWidth,
+      bottom: labelBottom,
+    };
+  }
+
+  /**
+   * The width a horizontal label wraps in, when it should wrap: it has a column (`maxWidth`), is
+   * wider than the column less a gap, and each of its words fits there. Zero otherwise: a label that
+   * fits is drawn on one line, and one with a word too long for the column pushes its content right.
+   */
+  protected wrappingColumn(label: LabelItem, x: number) {
+    if (label.direction !== 'horizontal' || !label.maxWidth) return 0;
+    const column = label.maxWidth - x - this.spacing('md');
+    const font = this.getFont(label.font || 'semibold', label.family);
+    if (!font || column <= 0) return 0;
+    const width = (text: string) =>
+      this.getTextWidth({ text, font, size: label.fontSize, leading: label.leading ?? 'md' });
+    const words = label.text.trim().split(/\s+/);
+    const wraps =
+      words.length > 1 &&
+      width(label.text) > column &&
+      words.every((word) => width(word) <= column);
+    return wraps ? column : 0;
   }
 
   /**

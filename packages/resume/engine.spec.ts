@@ -548,8 +548,9 @@ describe('nested entries', () => {
     expect(at(texts, 'Northwind').y - at(texts, '2020 - Present').y).toBeCloseTo(line + 2);
   });
 
-  it('marks every role on a timeline', async () => {
-    const template = jobs({ aside: { name: 'dateRange', width: 80, rule: {} } });
+  it('marks every role on a timeline, on one line even when roles are indented', async () => {
+    // With a date column the roles are set apart already, and an indent would bend the rule.
+    const template = jobs({ aside: { name: 'dateRange', width: 80, rule: {} } }, 'lg');
     const { circles } = await record(template, data);
     expect(circles).toHaveLength(3);
     expect(new Set(circles.map((c) => c.x)).size).toBe(1);
@@ -686,6 +687,44 @@ describe('featured experience', () => {
     const names = ['Relevant experience', 'Additional experience', 'Experience'];
     const headings = texts.map((t) => t.text).filter((value) => names.includes(value));
     expect(headings).toEqual(['Relevant experience', 'Additional experience']);
+  });
+});
+
+describe('a label beside its content', () => {
+  const beside = (value: string): Template => ({
+    groups: [
+      {
+        width: 'full',
+        gap: 'md',
+        label: {
+          ...style({ font: 'semibold', fontSize: 'lg' }),
+          text: value,
+          direction: 'horizontal',
+          maxWidth: 120,
+        },
+        fields: [{ name: 'a', source: 'root', items: [text('name')] }],
+      },
+      { width: 'full', fields: [{ name: 'b', source: 'root', items: [text('role')] }] },
+    ],
+  });
+  const data: ResumeData = { name: 'Maya', role: 'Engineer' };
+  const at = (texts: DrawnText[], value: string) => texts.find((t) => t.text.trim() === value)!;
+
+  it('wraps a label of several words in its column, and keeps the content on the column', async () => {
+    const { texts } = await record(beside('Relevant experience'), data);
+    expect(at(texts, 'Relevant').x).toBe(page.padding);
+    expect(at(texts, 'experience').y).toBeLessThan(at(texts, 'Relevant').y);
+    expect(at(texts, 'Maya').x).toBe(120);
+    // What follows starts below the label's second line, not over it.
+    expect(at(texts, 'Engineer').y).toBeLessThan(at(texts, 'experience').y - 10);
+  });
+
+  it('leaves a label that fits, or a single long word, as before', async () => {
+    const short = await record(beside('Experience'), data);
+    expect(at(short.texts, 'Maya').x).toBe(120);
+    const long = await record(beside('Recommendationsandreferences'), data);
+    expect(at(long.texts, 'Recommendationsandreferences')).toBeDefined();
+    expect(at(long.texts, 'Maya').x).toBeGreaterThan(120);
   });
 });
 

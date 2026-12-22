@@ -135,6 +135,8 @@ const experienceFields: Field<ItemStyle>[] = [
     // A group: the company with its whole period, then each role without the company.
     nested: {
       name: 'roles',
+      // Roles sit a little to the right of the company they belong to.
+      indent: 'lg',
       // The title and the client line stay with the first lines of the description.
       headingItems: 2,
       heading: [
