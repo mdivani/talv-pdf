@@ -33,6 +33,10 @@ type State = {
   color: string;
   fontSize: Size;
   leading: Size;
+  /** Starts a bullet's wrapped lines under its text. */
+  hangingIndent: boolean;
+  /** The page's top and bottom margin in points, on every page. */
+  marginY: number;
   zoomSingle: number;
   zoomGrid: number;
 };
@@ -58,6 +62,19 @@ const SWATCHES: Record<string, string> = {
   Yellow: '#BA8E23',
 };
 
+/** The page size and side margins from `DEFAULT_CONFIG`. The top margin comes from the state. */
+const DEFAULT_SCREEN = { width: 595, height: 842, paddingX: 36 };
+
+/**
+ * The engine defaults since 0.5.0 (1.2 line height, a hanging indent on wrapped bullets, a 0.5 in
+ * top margin) and the ones before, to compare. Template changes, such as the space under section
+ * titles, are not part of the 0.4.0 preset.
+ */
+const PRESETS: Record<'before' | 'defaults', Partial<State>> = {
+  before: { leading: 'md', hangingIndent: false, marginY: 20 },
+  defaults: { leading: 'xl', hangingIndent: true, marginY: 36 },
+};
+
 const DEFAULT_STATE: State = {
   mode: 'single',
   template: 'talvio',
@@ -65,7 +82,7 @@ const DEFAULT_STATE: State = {
   font: 'standard',
   color: SWATCHES.Talvio,
   fontSize: 'md',
-  leading: 'md',
+  ...(PRESETS.defaults as Pick<State, 'leading' | 'hangingIndent' | 'marginY'>),
   zoomSingle: 1,
   zoomGrid: 0.45,
 };
@@ -93,6 +110,10 @@ const el = {
   swatches: $<HTMLSpanElement>('swatches'),
   fontSize: $<HTMLSelectElement>('fontSize'),
   leading: $<HTMLSelectElement>('leading'),
+  hangingIndent: $<HTMLInputElement>('hangingIndent'),
+  marginY: $<HTMLSelectElement>('marginY'),
+  presetBefore: $<HTMLButtonElement>('preset-before'),
+  presetDefaults: $<HTMLButtonElement>('preset-defaults'),
   zoom: $<HTMLInputElement>('zoom'),
   zoomValue: $<HTMLOutputElement>('zoom-value'),
   download: $<HTMLButtonElement>('download'),
@@ -136,6 +157,12 @@ function syncControls() {
   el.color.value = state.color;
   el.fontSize.value = state.fontSize;
   el.leading.value = state.leading;
+  el.hangingIndent.checked = state.hangingIndent;
+  el.marginY.value = String(state.marginY);
+  const preset = (p: Partial<State>) =>
+    (Object.keys(p) as Array<keyof State>).every((key) => state[key] === p[key]);
+  el.presetBefore.classList.toggle('active', preset(PRESETS.before));
+  el.presetDefaults.classList.toggle('active', preset(PRESETS.defaults));
   el.zoom.value = String(zoom());
   el.zoomValue.textContent = `${Math.round(zoom() * 100)}%`;
   el.templateField.hidden = state.mode === 'templates';
@@ -181,6 +208,8 @@ const renderKey = () =>
     state.color,
     state.fontSize,
     state.leading,
+    state.hangingIndent,
+    state.marginY,
   ]);
 
 /** Shares one in-flight `create()` between overlapping renders, so fonts are only fetched once. */
@@ -193,6 +222,8 @@ function getService() {
         fontSize: state.fontSize,
         leading: state.leading,
         isPreview: false,
+        hangingIndent: state.hangingIndent,
+        screen: { ...DEFAULT_SCREEN, paddingY: state.marginY },
       });
       return next;
     })();
@@ -346,6 +377,13 @@ function schedule(fn: () => void, delay = 60) {
 }
 
 function update(patch: Partial<State>, redrawOnly = false) {
+  // The indent and margins are set when the service is created, so a change needs a new one.
+  if (
+    (patch.hangingIndent !== undefined && patch.hangingIndent !== state.hangingIndent) ||
+    (patch.marginY !== undefined && patch.marginY !== state.marginY)
+  ) {
+    service = null;
+  }
   Object.assign(state, patch);
   saveState();
   syncControls();
@@ -360,6 +398,12 @@ el.font.addEventListener('change', () => update({ font: el.font.value as Font })
 el.color.addEventListener('input', () => update({ color: el.color.value }));
 el.fontSize.addEventListener('change', () => update({ fontSize: el.fontSize.value as Size }));
 el.leading.addEventListener('change', () => update({ leading: el.leading.value as Size }));
+el.hangingIndent.addEventListener('change', () =>
+  update({ hangingIndent: el.hangingIndent.checked }),
+);
+el.marginY.addEventListener('change', () => update({ marginY: Number(el.marginY.value) }));
+el.presetBefore.addEventListener('click', () => update(PRESETS.before));
+el.presetDefaults.addEventListener('click', () => update(PRESETS.defaults));
 el.zoom.addEventListener('input', () => {
   const value = Number(el.zoom.value);
   update(state.mode === 'single' ? { zoomSingle: value } : { zoomGrid: value }, true);

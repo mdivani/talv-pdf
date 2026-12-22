@@ -51,6 +51,7 @@ const experienceFields: Field<ItemStyle>[] = [
   {
     name: 'experience',
     source: 'objects',
+    entryGap: 'lg',
     items: [
       {
         type: 'row',
@@ -109,6 +110,7 @@ const educationFields: Field<ItemStyle>[] = [
   {
     name: 'education',
     source: 'objects',
+    entryGap: 'lg',
     gap: 'sm',
     items: [
       // Degree and date are stacked rather than placed in one row: the education block
@@ -157,6 +159,7 @@ const recommendationsFields: Field<ItemStyle>[] = [
   {
     name: 'recommendations',
     source: 'objects',
+    entryGap: 'lg',
     gap: 'sm',
     items: [
       {
@@ -194,6 +197,7 @@ const projectsFields: Field<ItemStyle>[] = [
   {
     name: 'projects',
     source: 'objects',
+    entryGap: 'lg',
     gap: 'sm',
     items: [
       {
@@ -253,7 +257,7 @@ export const talvio: Template = {
                 maxWidth: 200,
                 text: 'Experience',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
               },
               gap: 'lg',
               fields: experienceFields,
@@ -267,7 +271,7 @@ export const talvio: Template = {
                 maxWidth: 200,
                 text: 'Projects',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
               },
               gap: 'md',
               fields: projectsFields,
@@ -281,7 +285,7 @@ export const talvio: Template = {
                 maxWidth: 200,
                 text: 'Recommendations',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
               },
               gap: 'md',
               fields: recommendationsFields,
@@ -299,7 +303,7 @@ export const talvio: Template = {
                 fontSize: 'lg',
                 color: 'secondary',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
                 maxWidth: 200,
               },
               fields: [
@@ -389,7 +393,7 @@ export const talvio: Template = {
                     maxWidth: 200,
                     text: 'Skills',
                     font: 'semibold',
-                    margins: { bottom: 'md' },
+                    margins: { bottom: 'lg' },
                   },
                   gap: 'sm',
                   items: [
@@ -421,7 +425,7 @@ export const talvio: Template = {
                     maxWidth: 200,
                     text: 'Languages',
                     font: 'semibold',
-                    margins: { bottom: 'md' },
+                    margins: { bottom: 'lg' },
                   },
                   gap: 'sm',
                   items: [
@@ -449,7 +453,7 @@ export const talvio: Template = {
                 maxWidth: 200,
                 text: 'Education',
                 font: 'semibold',
-                margins: { bottom: 'md' },
+                margins: { bottom: 'lg' },
               },
               gap: 'md',
               fields: educationFields,

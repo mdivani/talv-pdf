@@ -6,7 +6,7 @@ import { fixtures } from './fixtures';
 import type { Size, Template } from './types';
 
 /**
- * The built-in templates must keep drawing exactly what they drew in 0.3.0. Every drawing call
+ * The built-in templates must keep drawing exactly what they drew in 0.5.0. Every drawing call
  * (text, lines, circles, icons, rectangles) is recorded with its position, size, font and colour,
  * and the list is hashed. PDF bytes can't be compared: they change from run to run.
  *
@@ -69,7 +69,7 @@ async function drawCalls(template: Template, fixture: string, fontSize: Size) {
 const templates = { ember, mint, talvio } as Record<string, Template>;
 const SIZES: Size[] = ['sm', 'md', 'lg', 'xl'];
 
-describe.each(Object.entries(templates))('%s draws as in 0.3.0', (_, template) => {
+describe.each(Object.entries(templates))('%s draws as in 0.5.0', (_, template) => {
   it.each(Object.keys(fixtures).flatMap((fixture) => SIZES.map((size) => [fixture, size])))(
     '%s at %s',
     async (fixture, size) => {

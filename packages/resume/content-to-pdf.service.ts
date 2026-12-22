@@ -189,9 +189,21 @@ export class ContentToPdfService extends PDFIcons {
       pageIndex: options.pageIndex || 0,
     };
 
+    // With a hanging indent, lines after a hard break in a bullet start where its text does.
+    const hang = this.hangingWidth(options);
+
     for (const [index, runs] of blocks.entries()) {
       // Only the paragraph's first line gets the bullet (and the caller's page-break look-ahead).
-      const lineOptions = index === 0 ? options : { ...options, bullet: false, offset: 0 };
+      const lineOptions =
+        index === 0
+          ? options
+          : {
+              ...options,
+              bullet: false,
+              offset: 0,
+              maxWidth: Math.max(maxWidth - hang, 1),
+            };
+      const blockX = index === 0 ? x : x + hang;
 
       if (!runs.length) {
         // An empty line between two hard breaks.
@@ -209,13 +221,13 @@ export class ContentToPdfService extends PDFIcons {
             ...lineOptions,
             text: runs.map((run) => run.text).join(''),
             font: runs[0].font,
-            x,
+            x: blockX,
             y: result.nextY,
             pageIndex: result.pageIndex,
           })
         : await this.writeRuns(runs, {
             ...lineOptions,
-            x,
+            x: blockX,
             y: result.nextY,
             pageIndex: result.pageIndex,
           });
@@ -300,9 +312,12 @@ export class ContentToPdfService extends PDFIcons {
       pageIndex: options.pageIndex || 0,
     };
 
+    const hang = this.hangingWidth(options);
+
     for (const [lineIndex, segments] of lines.entries()) {
       const firstLine = lineIndex === 0;
-      let segmentX = x;
+      // With a hanging indent, the lines after a bullet's first start where its text does.
+      let segmentX = firstLine ? x : x + hang;
       let lineTop = result.nextY;
       let pageIndex = result.pageIndex;
       let last: WriteLineResponse | undefined;

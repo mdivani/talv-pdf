@@ -278,7 +278,7 @@ function convertItem<T extends Record<string, string | any> | string>(
           text: data[item.name],
           icon: data?.icon || item.item.icon,
         },
-      };
+      } as Item;
     case 'row':
       return mapRowItems(item, data);
     case 'content':

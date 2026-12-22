@@ -19,7 +19,7 @@ const LABEL_COLUMN = 108;
 
 const heading = (value: string): LabelItem => ({
   text: value.toUpperCase(),
-  fontSize: 'sm',
+  fontSize: 'md',
   font: 'semibold',
   color: 'secondary',
   column: LABEL_COLUMN,

@@ -7,6 +7,7 @@ import { exp } from './fixtures/helpers';
 import { contrastRatio, orderSections } from './utils';
 import { record, textOf, DrawnText } from './test-utils';
 import type {
+  Content,
   Field,
   Group,
   ItemStyle,
@@ -59,7 +60,7 @@ const experience = (overrides: Partial<Field<ItemStyle>> = {}): Field<ItemStyle>
 const section = (name: string, fields: Field<ItemStyle>[], extra: Partial<Group<ItemStyle>> = {}) =>
   ({ width: 'full', section: name, gap: 'md', fields, ...extra }) as Group<ItemStyle>;
 
-const page = { width: 595, height: 842, padding: 20 };
+const page = { width: 595, height: 842, padding: 36 };
 const { multiPage, senior, mid } = fixtures;
 
 /** Every drawn line of `texts` lies inside the box. */
@@ -207,6 +208,131 @@ describe('lists of objects', () => {
       const { texts } = await record(template, { ...mid, boardRoles });
       expect(texts).toEqual([]);
     }
+  });
+});
+
+describe('hanging indent', () => {
+  const long =
+    'Led the migration from a monolith to six services with zero downtime over nine months, then retired the legacy database and the reporting jobs that depended on it.';
+  const item = (content: Content[]): Content => ({
+    type: 'listItem',
+    content: [{ type: 'paragraph', content }],
+  });
+  const data: ResumeData = {
+    name: 'Maya Lindqvist',
+    role: 'Engineer',
+    experience: [
+      {
+        ...exp('Northwind', 'Full-time', 'Lead', '2020 - 2024', []),
+        description: {
+          type: 'doc',
+          content: [
+            {
+              type: 'bulletList',
+              content: [
+                // One font, wrapped.
+                item([{ type: 'text', text: long }]),
+                // Bold and regular runs, wrapped.
+                item([
+                  { type: 'text', text: 'Cut p95 latency', marks: [{ type: 'bold' }] },
+                  { type: 'text', text: ` from 1.4s to 380ms. ${long}` },
+                ]),
+                // A hard break inside the bullet.
+                item([
+                  { type: 'text', text: 'First line' },
+                  { type: 'hardBreak' },
+                  { type: 'text', text: 'After the break' },
+                ]),
+              ],
+            },
+          ],
+        },
+      },
+    ],
+  };
+  const template: Template = { groups: [section('experience', [experience()])] };
+
+  /** The x of every line drawn for the description, which starts after the date. */
+  const descriptionLines = async (hangingIndent: boolean) => {
+    const service = new ResumePDFService();
+    await service.create({ isPreview: false, hangingIndent });
+    const { texts } = await record(template, data, { service });
+    const start = texts.findIndex((t) => t.text === '2020 - 2024') + 1;
+    return texts.slice(start);
+  };
+
+  it('starts wrapped lines under the text of the bullet', async () => {
+    const lines = await descriptionLines(true);
+    const textX = lines[0].x;
+    expect(lines.length).toBeGreaterThan(6);
+    lines.forEach((line) => expect(line.x).toBeGreaterThanOrEqual(textX - 0.5));
+    // Every line that begins a row lines up with the first line's text.
+    const rowStarts = lines.filter((line, i) => i === 0 || line.y !== lines[i - 1].y);
+    rowStarts.forEach((line) => expect(line.x).toBeCloseTo(textX, 1));
+  });
+
+  it('keeps wrapped lines under the bullet when it is off', async () => {
+    const lines = await descriptionLines(false);
+    expect(lines.some((line) => line.x < lines[0].x - 1)).toBe(true);
+  });
+});
+
+describe('entry gap', () => {
+  const data: ResumeData = {
+    name: 'Maya Lindqvist',
+    role: 'Engineer',
+    experience: [
+      exp('Northwind', 'Full-time', 'Lead', '2020 - 2024', []),
+      exp('Brightline', 'Full-time', 'Senior', '2016 - 2020', []),
+    ].map(({ description: _, ...entry }) => entry),
+  };
+  const jobs = (entryGap?: 'md' | 'lg'): Template => ({
+    groups: [
+      section('experience', [
+        { name: 'experience', source: 'objects', gap: 'sm', entryGap, items: [text('jobTitle')] },
+      ]),
+    ],
+  });
+  /** Space between the two one-line entries: the distance of their baselines less a line. */
+  const between = async (template: Template) => {
+    const { texts } = await record(template, data);
+    return texts[0].y - texts[1].y - 10 * 1.2;
+  };
+
+  it("defaults to the field's gap plus the group's", async () => {
+    expect(await between(jobs())).toBeCloseTo(2 + 6);
+  });
+
+  it('is the whole space between two entries when set', async () => {
+    expect(await between(jobs('lg'))).toBeCloseTo(12);
+    expect(await between(jobs('md'))).toBeCloseTo(6);
+  });
+});
+
+describe('column gap', () => {
+  const columns = (columnGap?: 'lg'): Template => ({
+    groups: [
+      {
+        width: 'full',
+        direction: 'horizontal',
+        gap: 'sm',
+        columnGap,
+        groups: [
+          { width: '1/2', fields: [{ name: 'a', source: 'root', items: [text('name')] }] },
+          { width: '1/2', fields: [{ name: 'b', source: 'root', items: [text('role')] }] },
+        ],
+      },
+      { width: 'full', fields: [{ name: 'c', source: 'root', items: [text('email')] }] },
+    ],
+  });
+  const data: ResumeData = { name: 'Maya', role: 'Engineer', email: 'maya@lindqvist.dev' };
+
+  it('sets the space between columns without changing the space below them', async () => {
+    const narrow = (await record(columns(), data)).texts;
+    const wide = (await record(columns('lg'), data)).texts;
+    const x = (texts: DrawnText[], value: string) => texts.find((t) => t.text === value)!;
+    expect(x(wide, 'Engineer').x - x(narrow, 'Engineer').x).toBeCloseTo((12 - 2) / 2);
+    expect(x(wide, data.email!).y).toBeCloseTo(x(narrow, data.email!).y);
   });
 });
 

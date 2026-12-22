@@ -131,6 +131,7 @@ const experienceFields: Field<ItemStyle>[] = [
   {
     name: 'experience',
     source: 'objects',
+    entryGap: 'lg',
     items: [
       {
         type: 'row',
@@ -189,6 +190,7 @@ const educationFields: Field<ItemStyle>[] = [
   {
     name: 'education',
     source: 'objects',
+    entryGap: 'lg',
     items: [
       {
         type: 'row',
@@ -242,6 +244,7 @@ const recommendationsFields: Field<ItemStyle>[] = [
   {
     name: 'recommendations',
     source: 'objects',
+    entryGap: 'lg',
     gap: 'sm',
     items: [
       {
@@ -279,6 +282,7 @@ const projectsFields: Field<ItemStyle>[] = [
   {
     name: 'projects',
     source: 'objects',
+    entryGap: 'lg',
     gap: 'sm',
     items: [
       {
@@ -358,7 +362,7 @@ export const mint: Template = {
             output: 'text',
             separator: ', ',
             width: 500,
-            margins: { bottom: 'md' },
+            margins: { bottom: 'lg' },
             item: {
               fontSize: 'md',
               color: 'primary',
@@ -383,7 +387,7 @@ export const mint: Template = {
             output: 'text',
             separator: ', ',
             width: 500,
-            margins: { bottom: 'md' },
+            margins: { bottom: 'lg' },
             item: {
               fontSize: 'md',
               color: 'primary',
@@ -408,7 +412,7 @@ export const mint: Template = {
             output: 'text',
             separator: ', ',
             width: 500,
-            margins: { bottom: 'md' },
+            margins: { bottom: 'lg' },
             item: {
               fontSize: 'md',
               color: 'primary',
@@ -429,7 +433,7 @@ export const mint: Template = {
         fontSize: 'lg',
         color: 'primary',
         font: 'semibold',
-        margins: { bottom: 'md' },
+        margins: { bottom: 'lg' },
       },
       fields: experienceFields,
     },
@@ -442,7 +446,7 @@ export const mint: Template = {
         fontSize: 'lg',
         color: 'primary',
         font: 'semibold',
-        margins: { bottom: 'md' },
+        margins: { bottom: 'lg' },
       },
       gap: 'md',
       fields: educationFields,
@@ -456,7 +460,7 @@ export const mint: Template = {
         fontSize: 'lg',
         color: 'primary',
         font: 'semibold',
-        margins: { bottom: 'md' },
+        margins: { bottom: 'lg' },
       },
       gap: 'sm',
       fields: projectsFields,
@@ -470,7 +474,7 @@ export const mint: Template = {
         fontSize: 'lg',
         color: 'primary',
         font: 'semibold',
-        margins: { bottom: 'md' },
+        margins: { bottom: 'lg' },
       },
       gap: 'sm',
       fields: recommendationsFields,

@@ -83,12 +83,12 @@ export const joined = (
   items: [],
 });
 
-/** One entry per object of a list, such as `experience`. */
+/** One entry per object of a list, such as `experience`, a blank line apart. */
 export const entries = (
   name: string,
   items: ItemStyle[],
   extra: Partial<Field<ItemStyle>> = {},
-): Field<ItemStyle> => ({ name, source: 'objects', gap: 'sm', items, ...extra });
+): Field<ItemStyle> => ({ name, source: 'objects', gap: 'sm', entryGap: 'lg', items, ...extra });
 
 /** Top-level values, such as the name and role. */
 export const root = (
@@ -110,12 +110,13 @@ export const section = (
 ): Group<ItemStyle> => ({ width: 'full', section: name, gap: 'md', label, fields, ...extra });
 
 /**
- * Wraps the template's groups to give the page wider side margins than the engine's 20 points. The
- * padding grows with the font size scale, like the rest of the layout.
+ * Wraps the template's groups to give the page wider side margins than the engine's 36 points: 48
+ * points at the `md` font size. The padding grows with the font size scale, like the rest of the
+ * layout.
  */
 export const page = (
   groups: Group<ItemStyle>[],
-  padding: Padding = { x: 'xl' },
+  padding: Padding = { x: 'lg' },
 ): Group<ItemStyle> => ({
   width: 'full',
   padding,

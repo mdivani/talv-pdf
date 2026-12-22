@@ -59,13 +59,44 @@
         <label>
           Leading
           <select id="leading">
-            <option>sm</option>
-            <option>md</option>
-            <option>lg</option>
-            <option>xl</option>
+            <option value="sm">sm · 1.0</option>
+            <option value="md">md · 1.1 (0.4.0)</option>
+            <option value="lg">lg · 1.15</option>
+            <option value="xl">xl · 1.2 (default)</option>
           </select>
         </label>
       </div>
+
+      <fieldset class="typography">
+        <legend>Typography</legend>
+        <span class="preset-row">
+          <button
+            id="preset-defaults"
+            type="button"
+            title="Leading xl, hanging indent, 36 pt top margin"
+          >
+            Defaults
+          </button>
+          <button
+            id="preset-before"
+            type="button"
+            title="Leading md, no hanging indent, 20 pt top margin"
+          >
+            0.4.0
+          </button>
+        </span>
+        <label class="check">
+          <input id="hangingIndent" type="checkbox" />
+          Hanging indent on wrapped bullets
+        </label>
+        <label>
+          Top margin
+          <select id="marginY">
+            <option value="20">20 pt · 0.28 in (0.4.0)</option>
+            <option value="36">36 pt · 0.5 in (default)</option>
+          </select>
+        </label>
+      </fieldset>
 
       <label>
         Zoom <output id="zoom-value"></output>

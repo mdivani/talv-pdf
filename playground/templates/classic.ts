@@ -8,12 +8,12 @@ import { description, entries, joined, page, root, row, section, text } from './
 
 const heading = (value: string): LabelItem => ({
   text: value.toUpperCase(),
-  fontSize: 'md',
+  fontSize: 'lg',
   font: 'bold',
   color: 'primary',
   padding: { y: 'sm' },
   background: { border: { color: 'primary', width: 0.75, sides: ['bottom'] } },
-  margins: { top: 'md', bottom: 'md' },
+  margins: { top: 'lg', bottom: 'lg' },
 });
 
 /** "Technical:" before a joined list, in a narrow column of its own. */

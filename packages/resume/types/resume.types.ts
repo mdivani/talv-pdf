@@ -171,6 +171,11 @@ export interface Group<T extends TemplateItem> extends Condition {
   width: Width;
   direction?: 'horizontal';
   gap?: Size;
+  /**
+   * Space between the columns of a `horizontal` group. Defaults to `gap`, which is also the space
+   * below the group: set this to keep the columns apart without a wide gap under them.
+   */
+  columnGap?: Size;
   label?: LabelItem;
   separator?: SeparatorVariant;
   /**
@@ -204,6 +209,11 @@ export interface Aside {
 export interface Field<T extends TemplateItem> extends Condition {
   name: string;
   gap?: Size;
+  /**
+   * Space between the entries of a list (`source: 'objects'`), such as two jobs. Defaults to the
+   * field's `gap` plus the gap of the group around it. Not used with `columns`.
+   */
+  entryGap?: Size;
   label?: LabelItem;
   separator?: SeparatorVariant;
   maxWidth?: number;

@@ -19,7 +19,7 @@ const heading = (value: string): LabelItem => ({
   font: 'bold',
   family: 'serif',
   color: 'secondary',
-  margins: { top: 'md', bottom: 'sm' },
+  margins: { top: 'lg', bottom: 'md' },
 });
 
 const muted = { color: 'neutral' as const };

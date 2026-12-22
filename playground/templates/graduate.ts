@@ -13,7 +13,7 @@ const heading = (value: string): LabelItem => ({
   color: 'onSecondary',
   padding: { x: 'md', y: 'sm' },
   background: { color: 'secondary', radius: 2 },
-  margins: { top: 'md', bottom: 'md' },
+  margins: { top: 'lg', bottom: 'lg' },
 });
 
 /** "Technical:" before a joined list, in a narrow column of its own. */

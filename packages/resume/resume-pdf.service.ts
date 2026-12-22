@@ -93,6 +93,7 @@ export class ResumePDFService extends ContentToPdfService {
     watermark,
     customFont,
     fonts,
+    hangingIndent = DEFAULT_CONFIG.hangingIndent,
   }: CreateParams = DEFAULT_CONFIG) {
     await super.init({
       screen,
@@ -104,6 +105,7 @@ export class ResumePDFService extends ContentToPdfService {
       watermark,
       customFont,
       fonts,
+      hangingIndent,
     });
 
     // Download custom fonts now so the first render doesn't wait for them. Only the bytes are
@@ -286,6 +288,7 @@ export class ResumePDFService extends ContentToPdfService {
 
     if (groups) {
       const horizontal = direction === 'horizontal';
+      const gutter = this.spacing(group.columnGap ?? gap);
       // Columns side by side all start where the group's content starts.
       const start = { y: currentY, pageIndex: currentPageIndex };
       // Where the group ends: the furthest point any sub-group reached.
@@ -296,7 +299,7 @@ export class ResumePDFService extends ContentToPdfService {
         const result = await this.writeGroup(subGroup, {
           y: from.y,
           x: currentX,
-          containerWidth: maxWidth - (horizontal ? space : 0),
+          containerWidth: maxWidth - (horizontal ? gutter : 0),
           pageIndex: from.pageIndex,
         });
 
@@ -311,7 +314,7 @@ export class ResumePDFService extends ContentToPdfService {
         }
         // Side by side, the next column starts after this one. Stacked, every sub-group starts at
         // the same x, whatever a label column did inside the one before.
-        if (horizontal) currentX = result.width + space;
+        if (horizontal) currentX = result.width + gutter;
       }
 
       if (end.y !== start.y || end.pageIndex !== start.pageIndex) trailing = space;
@@ -330,11 +333,11 @@ export class ResumePDFService extends ContentToPdfService {
             ? await this.writeColumns(run, at)
             : field.aside?.rule
               ? await this.writeTimeline(run, at)
-              : await this.writeEntries([field], at);
+              : await this.writeEntries(run, at);
 
         currentY = result.currentY;
         currentPageIndex = result.pageIndex;
-        index += (field.columns ?? 1) > 1 || field.aside?.rule ? run.length : 1;
+        index += run.length;
         trailing = space;
       }
     }
@@ -387,14 +390,22 @@ export class ResumePDFService extends ContentToPdfService {
     let currentPageIndex = pageIndex;
     const tops: Array<FieldResult> = [];
 
-    for (const entry of entries) {
+    for (const [index, entry] of entries.entries()) {
       const result = await this.writeField(
         { ...entry, maxWidth },
         { y: currentY, x, pageIndex: currentPageIndex },
       );
       tops.push(result);
 
-      currentY = result.currentY - space;
+      const drew = result.currentY !== currentY || result.pageIndex !== currentPageIndex;
+      if (entry.entryGap && entry.source === 'objects' && drew && index < entries.length - 1) {
+        // `entryGap` is the whole space to the next entry: it replaces the gap an unboxed entry
+        // leaves after its last item, and the group's gap.
+        const trailing = entry.background || entry.padding ? 0 : this.spacing(entry.gap);
+        currentY = result.currentY + trailing - this.spacing(entry.entryGap);
+      } else {
+        currentY = result.currentY - space;
+      }
       currentPageIndex = result.pageIndex;
     }
 
@@ -615,14 +626,16 @@ export class ResumePDFService extends ContentToPdfService {
       const rest = asideItem ? items.filter((item) => item !== asideItem) : items;
       const head = field.source === 'objects' && rest.length > 1 ? rest.findIndex(hasText) : -1;
       // With `headingItems`, the items after the first that belong to the heading come along too.
+      const headingItems = Math.max((field.headingItems ?? 1) - 1, 0);
+      const after = head < 0 ? [] : rest.slice(head + 1).filter(hasText);
+      // The space above the content that follows the heading belongs to the look-ahead too.
+      const contentTop = this.spacing(after[headingItems]?.margins?.top);
       const headingRest =
         head < 0
           ? 0
-          : rest
-              .slice(head + 1)
-              .filter(hasText)
-              .slice(0, Math.max((field.headingItems ?? 1) - 1, 0))
-              .reduce((sum, item) => sum + space + this.itemHeight(item, itemWidth), 0);
+          : after
+              .slice(0, headingItems)
+              .reduce((sum, item) => sum + space + this.itemHeight(item, itemWidth), contentTop);
 
       if (aside && filled) {
         // Both columns start together, so the entry moves to the next page as a whole when its

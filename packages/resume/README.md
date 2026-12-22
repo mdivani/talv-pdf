@@ -109,16 +109,17 @@ Creates a renderer. Call `create()` once before the first `generate()`.
 
 Sets up the PDF document and loads the fonts. Every option is optional.
 
-| Option       | Type                                    | Default                       | Description                                                                                                     |
-| ------------ | --------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `color`      | hex string                              | `'#00549F'`                   | Brand color, used wherever a template asks for `secondary`. Shorthand for `colors.secondary`.                   |
-| `colors`     | `{ primary?, secondary?, neutral? }`    | see [Colors](#colors)         | Hex strings for any of the three template colors. `colors.secondary` wins over `color` when both are set.       |
-| `fontSize`   | `'sm' \| 'md' \| 'lg' \| 'xl'`          | `'lg'`                        | Scale applied to every font size in the template.                                                               |
-| `leading`    | `'sm' \| 'md' \| 'lg' \| 'xl'`          | `'md'`                        | Scale applied to line height.                                                                                   |
-| `screen`     | `{ width, height, paddingX, paddingY }` | A4: `595 × 842`, padding `20` | Page size and margins, in PDF points.                                                                           |
-| `watermark`  | `{ text?, url?, color? }`               | none                          | Draws a small mark in the bottom-left corner of every page. `url` must point to a PNG. `color` is a hex string. |
-| `customFont` | `{ name, fonts }`                       | Helvetica, built in           | Typeface for every render. Shorthand for `fonts.body`. See [Fonts](#fonts) for the format.                      |
-| `fonts`      | `{ body?, serif?, mono? }`              | Helvetica, Times, Courier     | Font files for each typeface role. See [Fonts](#fonts).                                                         |
+| Option          | Type                                    | Default                                           | Description                                                                                                                                                   |
+| --------------- | --------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`         | hex string                              | `'#00549F'`                                       | Brand color, used wherever a template asks for `secondary`. Shorthand for `colors.secondary`.                                                                 |
+| `colors`        | `{ primary?, secondary?, neutral? }`    | see [Colors](#colors)                             | Hex strings for any of the three template colors. `colors.secondary` wins over `color` when both are set.                                                     |
+| `fontSize`      | `'sm' \| 'md' \| 'lg' \| 'xl'`          | `'lg'`                                            | Scale applied to every font size in the template.                                                                                                             |
+| `leading`       | `'sm' \| 'md' \| 'lg' \| 'xl'`          | `'xl'`                                            | Line height as a multiple of the font size: `1`, `1.1`, `1.15` or `1.2`. The default was `'md'` before 0.5.0.                                                 |
+| `screen`        | `{ width, height, paddingX, paddingY }` | A4: `595 × 842`, `paddingX` `36`, `paddingY` `36` | Page size and margins, in PDF points. `paddingY` is the top margin of every page; page breaks keep 40 points free at the bottom. Both were `20` before 0.5.0. |
+| `hangingIndent` | boolean                                 | `true`                                            | Starts the wrapped lines of a bullet under its text instead of under the bullet. Set `false` for the layout before 0.5.0.                                     |
+| `watermark`     | `{ text?, url?, color? }`               | none                                              | Draws a small mark in the bottom-left corner of every page. `url` must point to a PNG. `color` is a hex string.                                               |
+| `customFont`    | `{ name, fonts }`                       | Helvetica, built in                               | Typeface for every render. Shorthand for `fonts.body`. See [Fonts](#fonts) for the format.                                                                    |
+| `fonts`         | `{ body?, serif?, mono? }`              | Helvetica, Times, Courier                         | Font files for each typeface role. See [Fonts](#fonts).                                                                                                       |
 
 ### `generate({ data, template, options?, sectionOrder? })`
 
@@ -383,6 +384,7 @@ const minimal: Template = {
 | `width`            | Share of the parent's width: `'full'`, `'1/2'`, `'1/3'`, `'2/3'`, `'2/5'` or `'3/5'`.                                                                                                             |
 | `direction`        | Set to `'horizontal'` to place child groups side by side.                                                                                                                                         |
 | `gap`              | Space between children: `'sm'`, `'md'`, `'lg'` or `'xl'`.                                                                                                                                         |
+| `columnGap`        | Space between the columns of a `horizontal` group. Defaults to `gap`, which is also the space below the group.                                                                                    |
 | `label`            | Section heading, drawn only when the group has data. Takes text styles plus `text` and `margins`. Set the label's own `direction: 'horizontal'` to put it beside the content instead of above it. |
 | `separator`        | Draws a divider line above the group when it has data: `'primary'`, `'secondary'` or `'tertiary'`.                                                                                                |
 | `section`          | Section name, such as `'experience'`, for [Section order](#section-order).                                                                                                                        |
@@ -415,6 +417,7 @@ Fields reading a list (`source: 'objects'`) can also take:
 | `columns`               | Lay the entries out side by side, this many to a row. Boxes in a row are as tall as the tallest, and a row is never split across pages.                                                                                                                 |
 | `aside`                 | `{ name, width, gap?, rule? }`. Puts the item called `name` (such as `dateRange`) in a column of `width` points on the left, with the other items beside it. With `rule`, a vertical line with a marker per entry runs between the columns: a timeline. |
 | `background`, `padding` | A box behind each entry. A border on one side only draws a bar or a rule, such as `{ border: { color: 'neutral', sides: ['bottom'] } }` under each row of a table.                                                                                      |
+| `entryGap`              | Space between the entries of a list, such as two jobs: `'md'` is half a line, `'lg'` a whole one. Defaults to the field's `gap` plus the gap of the group around it. Not used with `columns`.                                                           |
 | `headingItems`          | How many items at the start of each entry form its heading, such as a company row then a title row. The heading moves to the next page with the first lines of what follows rather than end a page. Defaults to 1.                                      |
 | `when`, `unless`        | As on groups.                                                                                                                                                                                                                                           |
 

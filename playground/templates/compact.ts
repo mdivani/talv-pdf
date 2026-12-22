@@ -1,5 +1,15 @@
 import type { LabelItem, Template } from '../../packages/resume/types';
-import { description, entries, joined, page, root, row, section, text } from './shared';
+import type { Field, ItemStyle } from '../../packages/resume/types';
+import {
+  description,
+  entries as spacedEntries,
+  joined,
+  page,
+  root,
+  row,
+  section,
+  text,
+} from './shared';
 
 /**
  * Compact: small type and tight margins, to fit a long career on one page. Name and role on the
@@ -7,12 +17,16 @@ import { description, entries, joined, page, root, row, section, text } from './
  * near the end. Board 2 on the design canvas.
  */
 
+/** Entries half a line apart, where the other templates leave a whole one. */
+const entries = (name: string, items: ItemStyle[], extra: Partial<Field<ItemStyle>> = {}) =>
+  spacedEntries(name, items, { entryGap: 'md', ...extra });
+
 const heading = (value: string): LabelItem => ({
   text: value.toUpperCase(),
-  fontSize: 'sm',
+  fontSize: 'md',
   font: 'bold',
   color: 'secondary',
-  margins: { top: 'md', bottom: 'sm' },
+  margins: { top: 'lg', bottom: 'md' },
 });
 
 const small = { fontSize: 'sm' as const };
@@ -88,31 +102,38 @@ export const compact: Template = {
         {
           width: 'full',
           direction: 'horizontal',
-          // Also the space below the two columns.
-          gap: 'lg',
+          gap: 'sm',
+          columnGap: 'lg',
           groups: [
             {
               width: '1/2',
               groups: [
-                section('skills', heading('Skills'), [joined('skills', small)]),
-                section('skills', heading('Tools'), [joined('tools', small)]),
+                section('skills', heading('Skills'), [joined('skills', small)], { gap: 'sm' }),
+                section('skills', heading('Tools'), [joined('tools', small)], { gap: 'sm' }),
               ],
             },
             {
               width: '1/2',
               groups: [
-                section('education', heading('Education'), [
-                  entries('education', [
-                    text('degree', { ...small, font: 'semibold' }),
-                    row(
-                      ['school', 'dateRangeShort'],
-                      { school: muted, dateRangeShort: muted },
-                      { separator: ' · ' },
-                    ),
-                    description(small, 'sm'),
-                  ]),
-                ]),
-                section('languages', heading('Languages'), [joined('languages', small)]),
+                section(
+                  'education',
+                  heading('Education'),
+                  [
+                    entries('education', [
+                      text('degree', { ...small, font: 'semibold' }),
+                      row(
+                        ['school', 'dateRangeShort'],
+                        { school: muted, dateRangeShort: muted },
+                        { separator: ' · ' },
+                      ),
+                      description(small, 'sm'),
+                    ]),
+                  ],
+                  { gap: 'sm' },
+                ),
+                section('languages', heading('Languages'), [joined('languages', small)], {
+                  gap: 'sm',
+                }),
               ],
             },
           ],
@@ -148,7 +169,8 @@ export const compact: Template = {
           { gap: 'sm' },
         ),
       ],
-      { x: 'lg' },
+      // The engine's own half-inch margins: the narrowest a resume should have.
+      {},
     ),
   ],
 };

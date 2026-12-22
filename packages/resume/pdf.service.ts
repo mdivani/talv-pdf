@@ -23,6 +23,7 @@ import {
 } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { contrastRatio, fromHexStr, getIconPath, getLinkIconType, mixColors } from './utils';
+
 import { fetchCustomFont, fetchImage } from './assets';
 import {
   DrawCircleParams,
@@ -74,6 +75,11 @@ export type Config = {
   fontSize: Size;
   leading: Size;
   isPreview: boolean;
+  /**
+   * Starts the wrapped lines of a bullet under the bullet's text instead of under the bullet (a
+   * hanging indent). On by default; set `false` to start them under the bullet, as before 0.5.0.
+   */
+  hangingIndent?: boolean;
 };
 
 /** Options that can be overridden for a single render. */
@@ -91,13 +97,17 @@ export const DEFAULT_CONFIG: Config = {
   screen: {
     width: 595,
     height: 842,
-    paddingX: 20,
-    paddingY: 20,
+    // Half an inch on each side.
+    paddingX: 36,
+    // The top margin: half an inch. Page breaks keep 40 points free at the bottom.
+    paddingY: 36,
   },
   fontSize: 'lg',
-  leading: 'md',
+  // 1.2 times the font size, close to a word processor's single spacing.
+  leading: 'xl',
   isPreview: true,
   color: DEFAULT_COLORS.secondary,
+  hangingIndent: true,
 };
 
 type FontBytes = Array<{ type: FontType; arrayBuffer: ArrayBuffer }>;
@@ -236,18 +246,19 @@ export class BasePDFService {
   /** Boxes to draw behind the content of the current document. */
   protected $backgrounds: BackgroundBox[] = [];
   protected $fontScale: Size = 'md';
-  protected $leading: Size = 'md';
+  protected $leading: Size = DEFAULT_CONFIG.leading;
   protected $colors: Record<Color, RGB> = deriveColors({
     primary: fromHexStr(DEFAULT_COLORS.primary),
     secondary: fromHexStr(DEFAULT_COLORS.secondary),
     neutral: fromHexStr(DEFAULT_COLORS.neutral),
   });
-  protected $paddingX = 20;
-  protected $paddingY = 20;
+  protected $paddingX = DEFAULT_CONFIG.screen.paddingX;
+  protected $paddingY = DEFAULT_CONFIG.screen.paddingY;
   protected $safeArea = 40;
   protected $watermark?: Watermark;
 
   protected $isPreview = true;
+  protected $hangingIndent = true;
 
   protected $document: PDFDocument | null = null;
   protected $pages: PDFPage[] = [];
@@ -420,6 +431,7 @@ export class BasePDFService {
     colors,
     isPreview = true,
     watermark,
+    hangingIndent = true,
   }: Config) {
     this.$fontScale = fontSize;
     this.$leading = leading;
@@ -431,6 +443,7 @@ export class BasePDFService {
     this.$maxHeight = screen.height - 2 * screen.paddingY;
     this.$isPreview = isPreview;
     this.$watermark = watermark;
+    this.$hangingIndent = hangingIndent;
 
     const hex = { ...DEFAULT_COLORS, ...normalizeColors({ color, colors }) };
     this.$colors = deriveColors({
@@ -789,8 +802,10 @@ export class BasePDFService {
     }
 
     if (bullet) {
+      // Centred on the lowercase letters of the first line, whatever the line height.
+      const baseline = currentY + textHeight - lineHeight;
       this.drawCircle({
-        y: currentY + lineHeight,
+        y: baseline + this.xHeight(font, fontSize) / 2,
         x: positionX + indent / 2,
         color,
         size,
@@ -840,6 +855,8 @@ export class BasePDFService {
     let nextY = y;
     let height = 0;
     let width = 0;
+    // With a hanging indent, the lines after a bullet's first start where its text does.
+    const hang = this.hangingWidth(options);
 
     for (const [index, line] of lines.entries()) {
       const prefixes =
@@ -849,7 +866,8 @@ export class BasePDFService {
 
       const result = await this.writeLine({
         ...options,
-        maxWidth,
+        x: index === 0 ? x : x + hang,
+        maxWidth: index === 0 ? maxWidth : Math.max(maxWidth - hang, 1),
         text: line,
         y: nextY,
         pageIndex: currentPageIndex,
@@ -892,6 +910,11 @@ export class BasePDFService {
       nextY: result.nextY,
       pageIndex: result.pageIndex,
     };
+  }
+
+  /** How far a bullet's wrapped lines are indented: the bullet's width with a hanging indent, else 0. */
+  protected hangingWidth({ bullet, fontSize }: Pick<WriteLineParams, 'bullet' | 'fontSize'>) {
+    return this.$hangingIndent && bullet ? this.prefixWidth({ text: '', bullet, fontSize }) : 0;
   }
 
   /** Width of an icon as drawn by `drawIcon`. Icon sets with their own sizes override this. */
@@ -1126,17 +1149,31 @@ export class BasePDFService {
     return y;
   }
 
+  /** Draws a bullet: a dot centred on `x` and `y`, sized to the font. */
   drawCircle({ x, y, size: fontSizeType, color: colorType, page }: DrawCircleParams) {
     const fontSize = this.fontSize(fontSizeType);
     const color = this.color(colorType);
-    const circleSize = fontSize / 5;
 
-    page.drawCircle({
-      x,
-      y: y - fontSize / 2 - circleSize,
-      size: circleSize,
-      color,
-    });
+    page.drawCircle({ x, y, size: fontSize / 5, color });
+  }
+
+  /** Height of the font's lowercase letters at `fontSize`. */
+  protected xHeight(font: PDFFont, fontSize: number) {
+    return this.fontMetric(font, 'xHeight', 0.5) * fontSize;
+  }
+
+  /**
+   * A height from the font's own metrics, as a share of the font size: the AFM value of a standard
+   * font (`XHeight`, in thousandths) or the fontkit value of an embedded one (in font
+   * units). `fallback` when the font has none.
+   */
+  private fontMetric(font: PDFFont, name: 'xHeight', fallback: number) {
+    const metrics = (font as unknown as { embedder?: { font?: Record<string, number> } }).embedder
+      ?.font;
+    const afm = metrics?.[name[0].toUpperCase() + name.slice(1)];
+    if (afm) return afm / 1000;
+    if (metrics?.[name] && metrics.unitsPerEm) return metrics[name] / metrics.unitsPerEm;
+    return fallback;
   }
 
   drawIcon({ x, y, color: colorType, icon, page, size }: DrawIconParams) {
