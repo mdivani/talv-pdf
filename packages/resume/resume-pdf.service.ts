@@ -36,7 +36,14 @@ type Position = { y: number; pageIndex: number };
 /** Where a timeline marker goes: on the rule, level with the middle of the entry's first line. */
 type Marker = Position & { x: number };
 
-type FieldResult = { currentY: number; currentX: number; pageIndex: number; marker?: Marker };
+type FieldResult = {
+  currentY: number;
+  currentX: number;
+  pageIndex: number;
+  marker?: Marker;
+  /** The markers of a group's sub-entries, in order. A group has no marker of its own. */
+  subMarkers?: Marker[];
+};
 
 type EntriesPosition = Coords & { pageIndex: number; maxWidth: number; space: number };
 
@@ -487,7 +494,14 @@ export class ResumePDFService extends ContentToPdfService {
    */
   protected async writeTimeline(entries: Field<Item>[], at: EntriesPosition) {
     const result = await this.writeEntries(entries, at);
-    const drawn = result.results.filter((entry) => entry.marker);
+    // One marker per entry, and one per sub-entry of a group, each with where its entry ends.
+    const drawn = result.results.flatMap((entry) =>
+      (entry.marker ? [entry.marker] : (entry.subMarkers ?? [])).map((marker) => ({
+        marker,
+        currentY: entry.currentY,
+        pageIndex: entry.pageIndex,
+      })),
+    );
     const rule = entries[0].aside?.rule ?? {};
 
     for (const [index, entry] of drawn.entries()) {
@@ -614,12 +628,18 @@ export class ResumePDFService extends ContentToPdfService {
     }
 
     let marker: Marker | undefined;
+    let subMarkers: Marker[] | undefined;
     let wroteItems = false;
+    // A group: these items are its heading, and its sub-entries follow. The date column and the
+    // timeline marker belong to the sub-entries; the heading sits in the content column.
+    const subEntries = filled && field.subEntries?.length ? field.subEntries : undefined;
+    const entriesX = currentX;
+    const entriesWidth = currentMaxWidth;
 
     if (items?.length) {
       // With an aside, one item goes in a column on the left and the rest beside it.
       const asideItem =
-        aside && filled
+        aside && filled && !subEntries
           ? items.find((item) => item.type === 'text' && item.name === aside.name && hasText(item))
           : undefined;
       let itemX = currentX;
@@ -665,7 +685,7 @@ export class ResumePDFService extends ContentToPdfService {
           currentY = this.pageTop;
         }
 
-        if (aside.rule) {
+        if (aside.rule && !subEntries) {
           marker = {
             x: currentX + aside.width + columnGap,
             y: currentY - firstLine / 2,
@@ -715,6 +735,25 @@ export class ResumePDFService extends ContentToPdfService {
       }
     }
 
+    if (subEntries) {
+      const indent = this.spacing(field.nested?.indent);
+      const result = await this.writeEntries(subEntries, {
+        x: entriesX + indent,
+        y: currentY,
+        pageIndex: currentPageIndex,
+        maxWidth: entriesWidth - indent,
+        space: 0,
+      });
+      // The group ends as an entry does: its own gap after the last line, whatever gap the
+      // sub-entries have between their lines.
+      const last = subEntries[subEntries.length - 1];
+      const lastBoxed = Boolean(last.background || last.padding);
+      currentY = result.currentY + (lastBoxed ? 0 : this.spacing(last.gap)) - space;
+      currentPageIndex = result.pageIndex;
+      subMarkers = result.results.flatMap((entry) => (entry.marker ? [entry.marker] : []));
+      wroteItems = true;
+    }
+
     const afterLabel = labelBottom && { ...labelBottom, y: labelBottom.y - space };
     if (afterLabel && isFurther(afterLabel, { y: currentY, pageIndex: currentPageIndex })) {
       currentY = afterLabel.y;
@@ -744,7 +783,7 @@ export class ResumePDFService extends ContentToPdfService {
       currentY = bottom;
     }
 
-    return { currentY, currentX: x, pageIndex: currentPageIndex, marker };
+    return { currentY, currentX: x, pageIndex: currentPageIndex, marker, subMarkers };
   }
 
   /** Style of the first line drawn for `items`: the first with text, the largest value of a row. */

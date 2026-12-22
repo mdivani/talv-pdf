@@ -13,7 +13,7 @@ import { ResumePDFService } from './resume-pdf.service';
 import { BasePDFService } from './pdf.service';
 import { talvio } from './templates';
 import { fixtures } from './fixtures';
-import { exp } from './fixtures/helpers';
+import { exp, group, role } from './fixtures/helpers';
 import { contrastRatio, orderSections } from './utils';
 import { record, textOf, DrawnText } from './test-utils';
 import type {
@@ -461,6 +461,99 @@ describe('paragraph gap', () => {
     expect(y('Second paragraph.') - y('First bullet.')).toBeCloseTo(line + gap);
     expect(y('First bullet.') - y('Second bullet.')).toBeCloseTo(line);
     expect(y('Second bullet.') - y('Closing paragraph.')).toBeCloseTo(line + gap);
+  });
+});
+
+describe('nested entries', () => {
+  const jobs = (extra: Partial<Field<ItemStyle>> = {}, indent?: 'lg'): Template => ({
+    groups: [
+      section('experience', [
+        {
+          name: 'experience',
+          source: 'objects',
+          gap: 'sm',
+          entryGap: 'lg',
+          items: [text('jobTitle'), text('company')],
+          nested: {
+            name: 'roles',
+            indent,
+            heading: [text('company'), text('dateRange')],
+            items: [text('jobTitle'), text('client'), text('dateRange')],
+          },
+          ...extra,
+        },
+      ]),
+    ],
+  });
+  const brightline = {
+    ...exp('Brightline', 'Full-time', 'Developer', '2016 - 2020', []),
+    description: undefined,
+  };
+  const data: ResumeData = {
+    name: 'Maya',
+    role: 'Engineer',
+    experience: [
+      group('Northwind', '2020 - Present', [
+        role('Staff Engineer', '2024 - Present', []),
+        role('Lead', '2020 - 2023', []),
+      ]),
+      brightline,
+    ],
+  };
+  const drawn = [
+    'Northwind',
+    '2020 - Present',
+    'Staff Engineer',
+    '2024 - Present',
+    'Lead',
+    '2020 - 2023',
+    'Developer',
+    'Brightline',
+  ];
+  const at = (texts: DrawnText[], value: string) => texts.find((t) => t.text === value)!;
+  const line = 10 * 1.2;
+
+  it('draws the heading once, then each role', async () => {
+    const { texts } = await record(jobs(), data);
+    expect(texts.map((t) => t.text)).toEqual(drawn);
+  });
+
+  it('keeps roles closer than entries, and takes no space for what a role lacks', async () => {
+    const { texts } = await record(jobs(), data);
+    // No role has a client: its line is skipped, so the date follows the title by the field's gap.
+    expect(at(texts, 'Staff Engineer').y - at(texts, '2024 - Present').y).toBeCloseTo(line + 2);
+    expect(at(texts, '2024 - Present').y - at(texts, 'Lead').y).toBeCloseTo(line + 6);
+    expect(at(texts, '2020 - 2023').y - at(texts, 'Developer').y).toBeCloseTo(line + 12);
+  });
+
+  it('indents the roles, not the heading', async () => {
+    const { texts } = await record(jobs({}, 'lg'), data);
+    expect(at(texts, 'Northwind').x).toBe(page.padding);
+    expect(at(texts, 'Staff Engineer').x).toBe(page.padding + 12);
+  });
+
+  it('draws an entry with an empty list of roles as an ordinary entry', async () => {
+    const experience = [data.experience![0], { ...brightline, roles: [] }];
+    const { texts } = await record(jobs(), { ...data, experience });
+    expect(texts.map((t) => t.text)).toEqual(drawn);
+  });
+
+  it("puts each role's date in the date column, and the heading beside it", async () => {
+    const { texts } = await record(jobs({ aside: { name: 'dateRange', width: 80 } }), data);
+    const content = page.padding + 80 + 6;
+    expect(at(texts, '2024 - Present').x).toBe(page.padding);
+    expect(at(texts, 'Staff Engineer').x).toBeCloseTo(content);
+    expect(at(texts, 'Northwind').x).toBeCloseTo(content);
+    expect(at(texts, '2020 - Present').x).toBeCloseTo(content);
+    expect(at(texts, 'Northwind').y - at(texts, '2020 - Present').y).toBeCloseTo(line + 2);
+  });
+
+  it('marks every role on a timeline', async () => {
+    const template = jobs({ aside: { name: 'dateRange', width: 80, rule: {} } });
+    const { circles } = await record(template, data);
+    expect(circles).toHaveLength(3);
+    expect(new Set(circles.map((c) => c.x)).size).toBe(1);
+    expect(circles.map((c) => c.y)).toEqual([...circles.map((c) => c.y)].sort((a, b) => b - a));
   });
 });
 

@@ -253,8 +253,26 @@ function mapFieldItems(field: Field<ItemStyle>, data: Record<string, string | an
     // Without a layout for nested entries, each of them is drawn as an entry of its own.
     const flat = !field.nested || (field.columns ?? 1) > 1;
     const entries = flat ? dataField.flatMap((dataItem) => expandNested(dataItem)) : dataField;
-    const subFields = entries.map((dataItem) => {
-      return { ...template, items: mapTextItems(items, dataItem) };
+    const subFields = entries.map((dataItem): Field<Item> => {
+      const nested = flat ? undefined : field.nested;
+      const inner = nested && dataItem?.[nested.name];
+      if (!nested || !Array.isArray(inner) || !inner.length) {
+        return { ...template, items: mapTextItems(items, dataItem) };
+      }
+      // A group: its heading, then one sub-entry per nested object, drawn like an entry.
+      return {
+        ...template,
+        items: mapTextItems(nested.heading, dataItem),
+        subEntries: inner.map((entry) => ({
+          name: nested.name,
+          source: 'objects' as const,
+          gap: nested.gap ?? template.gap,
+          entryGap: nested.entryGap ?? 'md',
+          headingItems: nested.headingItems,
+          aside: template.aside,
+          items: mapTextItems(nested.items, entry),
+        })),
+      };
     });
 
     return subFields;
@@ -453,7 +471,11 @@ export function hasContent(group: Omit<Group<Item>, 'width'>): boolean {
   const { fields, groups } = group;
 
   if (fields) {
-    return fields.some(({ items }) => items?.length && items.some((item) => hasText(item)));
+    return fields.some(
+      ({ items, subEntries }) =>
+        (items?.length && items.some((item) => hasText(item))) ||
+        (subEntries?.length ? hasContent({ fields: subEntries }) : false),
+    );
   }
 
   if (groups) {
