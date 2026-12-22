@@ -603,6 +603,47 @@ describe('nested entries across pages', () => {
     }
   });
 
+  it('never leaves a group heading on a page without its first role, at any position', async () => {
+    // Two-line and one-line jobs before the group move its heading down the page in small steps.
+    // The role has a second heading line (the client), which it keeps with its first bullet.
+    const withClient: Template = JSON.parse(JSON.stringify(template));
+    const nested = withClient.groups[0].fields![0].nested!;
+    nested.headingItems = 2;
+    nested.items.splice(1, 0, text('client'));
+    const orphans: string[] = [];
+    for (const variant of [template, withClient]) {
+      for (let twoLine = 12; twoLine <= 22; twoLine++) {
+        for (let oneLine = 0; oneLine <= 5; oneLine++) {
+          const experience = [
+            ...Array.from({ length: twoLine }, (_, index) => job(index)),
+            ...Array.from({ length: oneLine }, (_, index) => ({
+              ...job(100 + index),
+              company: '',
+            })),
+            group(
+              'Northwind',
+              '2020 - Present',
+              [
+                role(
+                  'Staff Engineer',
+                  '2024 - Present',
+                  ['First bullet.', 'Second bullet.'],
+                  'Acme',
+                ),
+              ],
+              'agency',
+            ),
+          ];
+          const { texts } = await record(variant, { name: 'Maya', role: 'Engineer', experience });
+          if (pageOf(texts, 'Northwind') !== pageOf(texts, 'Staff Engineer')) {
+            orphans.push(`${variant === template ? 'plain' : 'client'} ${twoLine}+${oneLine}`);
+          }
+        }
+      }
+    }
+    expect(orphans).toEqual([]);
+  });
+
   it('draws every role once across two page breaks', async () => {
     const bulletsOf = (index: number) =>
       Array.from({ length: 8 }, (_, bullet) => `Role ${index} bullet ${bullet}.`);
