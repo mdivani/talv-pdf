@@ -1,6 +1,7 @@
 import {
   PDFArray,
   PDFDocument,
+  PDFString,
   PDFOperator,
   PDFPage,
   StandardFonts,
@@ -24,6 +25,8 @@ import {
 import fontkit from '@pdf-lib/fontkit';
 import { contrastRatio, fromHexStr, getIconPath, getLinkIconType, mixColors } from './utils';
 
+/** Characters that reach below the underline in the standard fonts, which carry no glyph boxes. */
+const DESCENDERS = 'gjpqyQ,;()[]{}|@$';
 import { fetchCustomFont, fetchImage } from './assets';
 import {
   DrawCircleParams,
@@ -190,13 +193,13 @@ function deriveColors(base: Record<Colors, RGB>): Record<Color, RGB> {
   };
 }
 
-/** Characters after which a long word may break, in order of preference. */
+/** Characters after which a long word may break. A `/` is preferred, so a URL breaks between its parts. */
 const SOFT_BREAKS = /[-/.@_?&=,]/;
 
 /**
  * Splits a line that is too wide into pieces that fit, character by character. A piece ends after a
- * soft break character (`-`, `/`, `.`, `@`, ...) when one is in its second half, so URLs and email
- * addresses break at natural points.
+ * soft break character (`/`, then `-`, `.`, `@`, ...) when one is in its second half, so URLs and
+ * email addresses break at natural points: `github.com/maya/` and `pocket-budget`, not `pocket-`.
  */
 export function splitLongLine(
   line: string,
@@ -213,7 +216,10 @@ export function splitLongLine(
       // would leave only a character or two for the next line ("project-" + "2") when an earlier
       // one exists.
       let fallback = 0;
+      const slash = rest.lastIndexOf('/', end - 1);
+      const preferred = slash > end / 2 && rest.length - (slash + 1) >= 3 ? slash : -1;
       for (let i = end - 1; i > end / 2; i--) {
+        if (preferred >= 0 && i !== preferred) continue;
         if (!SOFT_BREAKS.test(rest[i])) continue;
         if (rest.length - (i + 1) >= 3) {
           fallback = 0;
@@ -711,6 +717,8 @@ export class BasePDFService {
     wordBreaks = [' '],
     justify = 'left',
     underline = false,
+    underlineColor,
+    href,
     bullet = false,
     offset = 0,
     y = this.$paddingY,
@@ -790,14 +798,19 @@ export class BasePDFService {
       leading: leading || this.$leading,
     });
 
-    if (underline) {
-      this.drawStreightLine({
-        y: currentY - 1,
-        x: textX,
-        width: underlineWidth,
-        size,
-        color,
-        page,
+    const baseline = currentY + textHeight - lineHeight;
+
+    if (underline && underlineWidth) {
+      this.drawUnderline({ page, text, x: textX, baseline, font, fontSize, color, underlineColor });
+    }
+
+    if (href && text.trim()) {
+      // The icon and the text, from just above the capitals to just below the descenders.
+      this.addLink(page, href, {
+        x: positionX,
+        y: baseline - fontSize * 0.25,
+        width: textX + textWidth - positionX,
+        height: fontSize * 1.1,
       });
     }
 
@@ -1149,6 +1162,114 @@ export class BasePDFService {
     return y;
   }
 
+  /**
+   * Underlines one line of text the way the font intends: at its own underline position and
+   * thickness, half way from the text colour to white (or in `underlineColor`), with gaps where
+   * letters such as g, p and y reach below it.
+   */
+  protected drawUnderline({
+    page,
+    text,
+    x,
+    baseline,
+    font,
+    fontSize,
+    color,
+    underlineColor,
+  }: {
+    page: PDFPage;
+    text: string;
+    x: number;
+    baseline: number;
+    font: PDFFont;
+    fontSize: number;
+    color?: Color;
+    underlineColor?: Color;
+  }) {
+    const position = this.fontMetric(font, 'underlinePosition', -0.1) * fontSize;
+    const thickness = Math.max(this.fontMetric(font, 'underlineThickness', 0.05) * fontSize, 0.4);
+    const y = baseline + position;
+    const pad = thickness * 1.5;
+    const shown = text.trimEnd();
+    const end = x + font.widthOfTextAtSize(shown, fontSize);
+    const gaps = this.inkGaps(font, shown, fontSize, position + thickness / 2)
+      .map(([from, to]) => [x + from - pad, x + to + pad])
+      .sort((a, b) => a[0] - b[0]);
+
+    const lineColor = underlineColor
+      ? this.color(underlineColor)
+      : mixColors(this.color(color ?? 'primary'), rgb(1, 1, 1), 0.5);
+    let start = x;
+    for (const [from, to] of [...gaps, [end, end]]) {
+      // Pieces shorter than the line is thick read as specks, so they are left out.
+      if (Math.min(from, end) - start > 2 * thickness) {
+        page.drawLine({
+          start: { x: start, y },
+          end: { x: Math.min(from, end), y },
+          thickness,
+          color: lineColor,
+        });
+      }
+      start = Math.max(start, to);
+    }
+  }
+
+  /**
+   * Where letters of `text` reach below `top` (points from the baseline, negative below it), as
+   * ranges from the start of the text. Embedded fonts give each glyph's ink box; the standard fonts
+   * don't, so their letters that descend are known by name.
+   */
+  protected inkGaps(font: PDFFont, text: string, fontSize: number, top: number) {
+    const glyphs = (
+      font as unknown as {
+        embedder?: {
+          font?: {
+            unitsPerEm?: number;
+            glyphForCodePoint?: (code: number) => {
+              bbox?: { minX: number; minY: number; maxX: number };
+            };
+          };
+        };
+      }
+    ).embedder?.font;
+    const chars = Array.from(text);
+    const gaps: Array<[number, number]> = [];
+    let x = 0;
+    chars.forEach((char, index) => {
+      const advance = font.widthOfTextAtSize(char, fontSize);
+      if (glyphs?.glyphForCodePoint && glyphs.unitsPerEm) {
+        const scale = fontSize / glyphs.unitsPerEm;
+        const box = glyphs.glyphForCodePoint(char.codePointAt(0) ?? 0)?.bbox;
+        if (box && box.minY * scale < top) gaps.push([x + box.minX * scale, x + box.maxX * scale]);
+      } else if (DESCENDERS.includes(char)) {
+        gaps.push([x + advance * 0.1, x + advance * 0.9]);
+      }
+      // The next letter starts after this one, kerning included.
+      x = font.widthOfTextAtSize(chars.slice(0, index + 1).join(''), fontSize);
+    });
+    return gaps;
+  }
+
+  /** Makes a rectangle of the page a clickable link to `href`. */
+  protected addLink(
+    page: PDFPage,
+    href: string,
+    { x, y, width, height }: { x: number; y: number; width: number; height: number },
+  ) {
+    if (!this.$document) return;
+    const context = this.$document.context;
+    // A URI is ASCII: anything else is percent-encoded.
+    const uri = href.replace(/[^\x20-\x7e]/g, (char) => encodeURIComponent(char));
+    const annotation = context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [x, y, x + width, y + height],
+      Border: [0, 0, 0],
+      A: { Type: 'Action', S: 'URI', URI: PDFString.of(uri) },
+    });
+    page.node.addAnnot(context.register(annotation));
+  }
+
   /** Draws a bullet: a dot centred on `x` and `y`, sized to the font. */
   drawCircle({ x, y, size: fontSizeType, color: colorType, page }: DrawCircleParams) {
     const fontSize = this.fontSize(fontSizeType);
@@ -1172,7 +1293,11 @@ export class BasePDFService {
    * font (`XHeight`, `CapHeight`, in thousandths) or the fontkit value of an embedded one (in font
    * units). `fallback` when the font has none.
    */
-  private fontMetric(font: PDFFont, name: 'xHeight' | 'capHeight', fallback: number) {
+  private fontMetric(
+    font: PDFFont,
+    name: 'xHeight' | 'capHeight' | 'underlinePosition' | 'underlineThickness',
+    fallback: number,
+  ) {
     const metrics = (font as unknown as { embedder?: { font?: Record<string, number> } }).embedder
       ?.font;
     const afm = metrics?.[name[0].toUpperCase() + name.slice(1)];

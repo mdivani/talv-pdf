@@ -439,7 +439,8 @@ Text styles take a required `fontSize`, `font` and `color`, and these optional s
 - **`maxWidth`** caps the width in points before the text wraps.
 - **`icon`** puts an icon before the text: `'phone'`, `'pin'`, `'link'`, `'email'`, `'linkedin'`, `'book'` or `'cap'`.
 - **`bullet`** puts a bullet before the text.
-- **`underline`** underlines the text.
+- **`underline`** underlines the text at the font's own underline position and thickness, half way from the text colour to white, with gaps where letters such as g, p and y reach below it. **`underlineColor`** sets another colour.
+- **`link`** makes the text a clickable link. Values of `email` (`mailto:`), `phone` (`tel:`) and `url`, `primaryProfile` and `formattedUrl` (web addresses) are links already; set `link: false` to turn that off, or `link: true` to make any other value a link by what it looks like. A web address is shown without `https://`, `www.` or a trailing slash, and the link keeps the full address. A long address wraps after a `/`.
 - **`wordBreaks`** lists extra characters the text may wrap at, such as `['/', '-']` for long URLs.
 - **`leading`** overrides the line height for this text.
 
@@ -473,6 +474,30 @@ await service.generate({ data, template: talvio, sectionOrder: ['education', 'ex
 - Several groups can share a name, and they then move together.
 
 Groups are written to the PDF in the order they are drawn, which is the order text extraction and screen readers read them in. In a two-column template, put the main column first in the config, whichever side of the page it is on.
+
+## Upgrading from 0.4
+
+0.5.0 changes how every resume looks. The defaults now follow common resume formatting guidance, and the built-in templates were adjusted with them.
+
+| What                             | 0.4                             | 0.5                                                       | To keep the 0.4 look                 |
+| -------------------------------- | ------------------------------- | --------------------------------------------------------- | ------------------------------------ |
+| Line height (`leading`)          | `'md'`, 1.1 × the font size     | `'xl'`, 1.2 ×                                             | `leading: 'md'`                      |
+| Side margins (`screen.paddingX`) | 20 points                       | 36 points (half an inch)                                  | `screen: { ..., paddingX: 20 }`      |
+| Top margin (`screen.paddingY`)   | 20 points                       | 36 points                                                 | `screen: { ..., paddingY: 20 }`      |
+| Wrapped bullet lines             | Start under the bullet          | Start under the bullet's text                             | `hangingIndent: false`               |
+| Bullets                          | Above the middle of the line    | Centred on the lowercase letters                          | Not optional                         |
+| Size `sm`                        | 8 points                        | 9 points                                                  | Not optional                         |
+| Boxes around text                | More space above than below     | Top edge lowered so the text looks centred                | Not optional                         |
+| Underlines                       | 1 point, through the descenders | The font's own position and thickness, lighter, with gaps | Not optional                         |
+| `email`, `phone` and URL values  | Plain text                      | Clickable links; URLs shown without `https://` and `www.` | `link: false` on the item            |
+| Long URLs                        | Wrap after `-`, `/`, `.`…       | Wrap after a `/` when there is one                        | Not optional                         |
+| Built-in templates               | 6 points between entries        | 12 points between entries and under section titles        | Copy the 0.4 template into your code |
+
+If you pass `leading` or `screen` to `create()`, you keep your own values: remove them to get the new defaults.
+
+New options: `hangingIndent` on `create()`; `entryGap` on fields; `columnGap` on groups; `link` and `underlineColor` on text. New data: `boardRoles`.
+
+A missing list (`source: 'objects'` with no array in the data) now draws nothing. Before, its items were filled from the top-level data.
 
 ## License
 

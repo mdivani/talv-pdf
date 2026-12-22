@@ -1,4 +1,14 @@
-import { PDFArray, PDFDocument, PDFRawStream, StandardFonts, decodePDFRawStream } from 'pdf-lib';
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFPage,
+  PDFRawStream,
+  PDFString,
+  StandardFonts,
+  decodePDFRawStream,
+} from 'pdf-lib';
 import { ResumePDFService } from './resume-pdf.service';
 import { BasePDFService } from './pdf.service';
 import { talvio } from './templates';
@@ -274,6 +284,81 @@ describe('hanging indent', () => {
   it('keeps wrapped lines under the bullet when it is off', async () => {
     const lines = await descriptionLines(false);
     expect(lines.some((line) => line.x < lines[0].x - 1)).toBe(true);
+  });
+});
+
+describe('links', () => {
+  const contact: Template = {
+    groups: [
+      section('contact', [
+        {
+          name: 'contact',
+          source: 'root',
+          items: [
+            text('primaryProfile', { underline: true }),
+            text('email'),
+            text('phone'),
+            text('location'),
+          ],
+        },
+      ]),
+    ],
+  };
+  const data: ResumeData = {
+    name: 'Maya Lindqvist',
+    role: 'Engineer',
+    primaryProfile: 'https://www.linkedin.com/in/mayalq/',
+    email: 'maya@lindqvist.dev',
+    phone: '+44 20 7946 0958',
+    location: 'London',
+  };
+
+  /** The URI of every link in the saved PDF, page by page. */
+  const linksOf = async (bytes: Uint8Array) => {
+    const doc = await PDFDocument.load(bytes);
+    return doc.getPages().flatMap((page) =>
+      (page.node.lookupMaybe(PDFName.of('Annots'), PDFArray)?.asArray() ?? []).map((ref) => {
+        const action = (doc.context.lookup(ref) as PDFDict).lookup(PDFName.of('A'), PDFDict);
+        return (action.lookup(PDFName.of('URI')) as PDFString).decodeText();
+      }),
+    );
+  };
+
+  it('makes profiles, email addresses and phone numbers clickable', async () => {
+    const service = new ResumePDFService();
+    await service.create({ isPreview: false });
+    const bytes = await service.generate({ data, template: contact });
+    expect(await linksOf(bytes)).toEqual([
+      'https://www.linkedin.com/in/mayalq/',
+      'mailto:maya@lindqvist.dev',
+      'tel:+442079460958',
+    ]);
+  });
+
+  it('shows a web address without its scheme, www or trailing slash', async () => {
+    const { texts } = await record(contact, data);
+    expect(texts.map((t) => t.text)).toContain('linkedin.com/in/mayalq');
+  });
+
+  it('adds no link with `link: false`', async () => {
+    const service = new ResumePDFService();
+    await service.create({ isPreview: false });
+    const template: Template = {
+      groups: [
+        section('contact', [
+          { name: 'contact', source: 'root', items: [text('email', { link: false })] },
+        ]),
+      ],
+    };
+    expect(await linksOf(await service.generate({ data, template }))).toEqual([]);
+  });
+
+  it('leaves gaps in the underline where letters reach below it', async () => {
+    // "jpg" has three descenders with nothing between them long enough to draw.
+    const { lines } = await record(contact, { ...data, primaryProfile: 'ab jpg cd' });
+    expect(lines.length).toBe(2);
+    // The font's own thickness: 5% of the 10 pt text, not the 1 pt separator.
+    lines.forEach((line) => expect(line.thickness).toBeCloseTo(0.5, 1));
   });
 });
 

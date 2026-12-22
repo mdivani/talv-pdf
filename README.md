@@ -61,6 +61,22 @@ To add a template to the package, create it in `packages/resume/templates/` and 
 | `richText`               | Bold and italic runs, empty paragraphs and lists in rich-text descriptions.                                                                                                                                             |
 | `international`          | Accented Latin, Greek and Cyrillic, plus Georgian, which the default font does not cover.                                                                                                                               |
 
+## Upgrading the Talvio web app to 0.5.0
+
+The package README lists [everything that changed](packages/resume/README.md#upgrading-from-04). For talvio-web-app:
+
+1. **Line height.** `generateResumePdfBytes` in `lib/services/resume-pdf.server.ts` passes `leading: 'md'`. Remove it, or the PDFs keep the old 1.1 line height. Do the same wherever the browser preview creates the service.
+2. **Side margins.** The engine's side margins went from 20 to 36 points. `page()` in `lib/pdf-templates/shared.ts` adds `{ x: 'xl' }` (24 points) on top, which would now give 60 points. Change its default to `{ x: 'lg' }` for 48 points, as `playground/templates/shared.ts` does. Compact passes `{}` to sit at 36.
+3. **Copy the template changes** from `playground/templates/` into `lib/pdf-templates/` for classic, compact, minimal, skills first, graduate and executive:
+   - `entries()` in `shared.ts` sets `entryGap: 'lg'`; compact uses `'md'`.
+   - Section titles: `margins: { top: 'lg', bottom: 'lg' }` (`bottom: 'md'` in compact and executive), at `fontSize: 'lg'` in classic and skills first and `'md'` in compact and minimal.
+   - Compact's two-column block: `gap: 'sm'` with `columnGap: 'lg'`, and `{ gap: 'sm' }` on the sections inside it.
+   - Executive: the Board and advisory roles section, and Tools and Languages under their own sub-headings.
+4. **The other own templates** (banner, sidebar, technical, timeline) have no playground copy. Give them the same `entryGap` and title margins, and check banner and sidebar, whose coloured bands reach the page edge, with the wider margins.
+5. **Links.** `email`, `phone`, `url`, `primaryProfile` and `formattedUrl` are now clickable, and URLs lose `https://` and `www.` in the engine. `formattedUrl` can go: pass `url` and the engine shortens it. Links inside rich-text descriptions are still plain text.
+6. **Section names.** Applicant tracking systems look for standard headings. Consider "Skills" for "Core strengths" and "Key skills", and "Summary" for "Profile".
+7. **Check before release.** Every PDF changes, and most resumes get longer: a resume that filled one page may now run onto a second. Re-render the template picker previews and the samples on the public pages, and re-check the one-page promise in tailoring and the MCP instructions.
+
 ## Releasing
 
 Releases are published by GitHub Actions ([`.github/workflows/publish.yml`](.github/workflows/publish.yml)) when a pull request is merged into `main`.

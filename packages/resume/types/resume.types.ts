@@ -31,11 +31,22 @@ export interface LineParamStyles {
   leading?: Size;
   bullet?: boolean;
   underline?: boolean;
+  /** Colour of the underline. Defaults to the text colour, half way to white. */
+  underlineColor?: Color;
+  /**
+   * Makes the text a clickable link. Values of `email` (`mailto:`), `phone` (`tel:`) and `url`,
+   * `primaryProfile` and `formattedUrl` (web addresses) are links unless this is `false`. With
+   * `true`, any other value is a link too, by what it looks like. Web addresses are shown without
+   * `https://`, `www.` or a trailing slash; the link keeps the full address.
+   */
+  link?: boolean;
   offset?: number;
 }
 
 export interface LineParams extends LineParamStyles {
   text: string;
+  /** Where the text links to, set from `link`. */
+  href?: string;
 }
 
 export interface RowBaseParam {

@@ -46,6 +46,8 @@ export interface WriteTextParams extends TextLinesParams, Coords {
 export interface WriteLineParams extends LineParamStyles, Coords {
   text: string;
   pageIndex: number;
+  /** Where the text links to. Each drawn line of it becomes a clickable area. */
+  href?: string;
 }
 
 export interface WriteRowParams extends RowBaseParam, Coords {

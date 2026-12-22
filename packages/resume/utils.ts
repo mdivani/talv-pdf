@@ -16,6 +16,7 @@ import {
   RowParamStyles,
   RowParams,
   LineParamStyles,
+  LineParams,
   JoinField,
   IconTypes,
   ResumeData,
@@ -275,7 +276,7 @@ function convertItem<T extends Record<string, string | any> | string>(
         ...item,
         item: {
           ...item.item,
-          text: data[item.name],
+          ...linkFor(item.name, data[item.name], item.item.link),
           icon: data?.icon || item.item.icon,
         },
       } as Item;
@@ -321,6 +322,48 @@ function mapJoinItems<T extends Record<string, string | any> | string>(
   return joinDataItems(item, joinedItems);
 }
 
+/** Data keys whose values are links, by the kind of link. */
+const LINK_KEYS: Record<string, 'email' | 'phone' | 'url'> = {
+  email: 'email',
+  phone: 'phone',
+  url: 'url',
+  primaryProfile: 'url',
+  formattedUrl: 'url',
+};
+
+/**
+ * The text to show and the link for a value, by its data key and the style's `link` option. A web
+ * address loses `https://`, `www.` and a trailing slash in the text, and keeps them in the link.
+ */
+export function linkFor(
+  key: string,
+  text: unknown,
+  link?: boolean,
+): { text: unknown; href?: string } {
+  if (link === false || typeof text !== 'string' || !text.trim()) return { text };
+  const value = text.trim();
+  const kind =
+    LINK_KEYS[key] ??
+    (link
+      ? value.includes('@') && !value.includes('/')
+        ? 'email'
+        : /^\+?[\d\s().-]{6,}$/.test(value)
+          ? 'phone'
+          : 'url'
+      : undefined);
+  if (kind === 'email') return { text, href: `mailto:${value}` };
+  if (kind === 'phone') return { text, href: `tel:${value.replace(/[^\d+]/g, '')}` };
+  if (kind === 'url') {
+    const href = /^[a-z][a-z\d+.-]*:/i.test(value) ? value : `https://${value}`;
+    const shown = value
+      .replace(/^https?:\/\//i, '')
+      .replace(/^www\./i, '')
+      .replace(/\/$/, '');
+    return { text: shown, href };
+  }
+  return { text };
+}
+
 function mapTextItems(items: ItemStyle[], data: Record<string, string | any>) {
   return items.map<Item>((item) => convertItem(item, data));
 }
@@ -336,8 +379,8 @@ function mapRowItems(
       texts: item.keys.map((key) => {
         return {
           ...item.item.texts[key],
-          text: data[key],
-        };
+          ...linkFor(key, data[key], item.item.texts[key]?.link),
+        } as LineParams;
       }),
     },
   };

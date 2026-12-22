@@ -1,4 +1,6 @@
+import { splitLongLine } from './pdf.service';
 import {
+  linkFor,
   getFontSize,
   getLineHeight,
   getSeparatorSize,
@@ -178,5 +180,52 @@ describe('utils', () => {
       expect(hasContent(group as Omit<Group<Item>, 'width'>)).toBe(false);
       expect(hasContent({} as Omit<Group<Item>, 'width'>)).toBe(false);
     });
+  });
+});
+
+describe('links', () => {
+  it('links values by their data key', () => {
+    expect(linkFor('email', 'maya@lindqvist.dev')).toEqual({
+      text: 'maya@lindqvist.dev',
+      href: 'mailto:maya@lindqvist.dev',
+    });
+    expect(linkFor('phone', '+44 20 7946 0958')).toEqual({
+      text: '+44 20 7946 0958',
+      href: 'tel:+442079460958',
+    });
+    expect(linkFor('url', 'https://www.github.com/mayalq/')).toEqual({
+      text: 'github.com/mayalq',
+      href: 'https://www.github.com/mayalq/',
+    });
+    expect(linkFor('primaryProfile', 'linkedin.com/in/mayalq')).toEqual({
+      text: 'linkedin.com/in/mayalq',
+      href: 'https://linkedin.com/in/mayalq',
+    });
+  });
+
+  it('leaves other values alone unless the style asks for a link', () => {
+    expect(linkFor('company', 'Northwind Health')).toEqual({ text: 'Northwind Health' });
+    expect(linkFor('website', 'maya.dev', true)).toEqual({
+      text: 'maya.dev',
+      href: 'https://maya.dev',
+    });
+    expect(linkFor('contact', 'maya@lindqvist.dev', true).href).toBe('mailto:maya@lindqvist.dev');
+  });
+
+  it('turns a link off with `link: false`, and ignores empty values', () => {
+    expect(linkFor('email', 'maya@lindqvist.dev', false)).toEqual({ text: 'maya@lindqvist.dev' });
+    expect(linkFor('url', '')).toEqual({ text: '' });
+    expect(linkFor('url', undefined)).toEqual({ text: undefined });
+  });
+});
+
+describe('splitLongLine', () => {
+  const width = (text: string) => text.length * 5;
+
+  it('breaks a URL after a slash rather than a hyphen', () => {
+    expect(splitLongLine('github.com/mayalq/pocket-budget', 120, width)).toEqual([
+      'github.com/mayalq/',
+      'pocket-budget',
+    ]);
   });
 });
