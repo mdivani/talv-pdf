@@ -69,7 +69,7 @@ const jobs = (list: string) =>
           row(
             ['company', 'dateRange'],
             {
-              company: { fontSize: JOB_TITLE, font: 'bold', color: 'secondary' },
+              company: { fontSize: JOB_TITLE, font: 'bold' },
               dateRange: muted,
             },
             { justify: 'split' },
@@ -80,7 +80,11 @@ const jobs = (list: string) =>
           row(
             ['jobTitle', 'client', 'dateRange'],
             // Between a job's title and the text: a role is part of the company above it.
-            { jobTitle: { fontSize: ROLE_TITLE, font: 'semibold' }, dateRange: muted },
+            {
+              jobTitle: { fontSize: ROLE_TITLE, font: 'semibold', color: 'secondary' },
+              client: { color: 'secondary' },
+              dateRange: muted,
+            },
             { justify: 'split', separator: ' · ' },
           ),
           description(),

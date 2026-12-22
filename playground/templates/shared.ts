@@ -159,9 +159,9 @@ export const experienceSections = (
 ];
 
 /**
- * Colour of the first line of a job: the accent in the featured list, so relevant experience stands
- * out, and the text colour everywhere else. The accent is for the name, section titles, the company
- * of a group and featured jobs only.
+ * Colour of a job's title: the accent in the featured list, so relevant experience stands out, and
+ * the text colour everywhere else. On text, the accent is for the name, section titles, the roles of
+ * a group and featured jobs' titles only; companies are always in the text colour.
  */
 export const leadColor = (list: string): Color =>
   list === 'featuredExperience' ? 'secondary' : 'primary';

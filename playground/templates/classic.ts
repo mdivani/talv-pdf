@@ -47,12 +47,12 @@ const jobs = (list: string) =>
     [
       row(
         ['company', 'locationType'],
-        { company: { fontSize: JOB_TITLE, font: 'bold', color: leadColor(list) } },
+        { company: { fontSize: JOB_TITLE, font: 'bold' } },
         { justify: 'between' },
       ),
       row(
         ['jobTitle', 'dateRange'],
-        { jobTitle: { fontSize: JOB_TITLE, font: 'italic' } },
+        { jobTitle: { fontSize: JOB_TITLE, font: 'italic', color: leadColor(list) } },
         { justify: 'between' },
       ),
       description(),
@@ -63,7 +63,7 @@ const jobs = (list: string) =>
         [
           row(
             ['company', 'dateRange'],
-            { company: { fontSize: JOB_TITLE, font: 'bold', color: 'secondary' } },
+            { company: { fontSize: JOB_TITLE, font: 'bold' } },
             { justify: 'between' },
           ),
           description(),
@@ -72,7 +72,10 @@ const jobs = (list: string) =>
           row(
             ['jobTitle', 'client', 'dateRange'],
             // Between a job's title and the text: a role is part of the company above it.
-            { jobTitle: { fontSize: ROLE_TITLE, font: 'italic' } },
+            {
+              jobTitle: { fontSize: ROLE_TITLE, font: 'italic', color: 'secondary' },
+              client: { color: 'secondary' },
+            },
             { justify: 'split', separator: ', ' },
           ),
           description(),

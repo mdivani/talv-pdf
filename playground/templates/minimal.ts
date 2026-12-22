@@ -62,7 +62,7 @@ const jobs = (list: string) =>
     {
       nested: roles(
         [
-          text('company', { fontSize: JOB_TITLE, font: 'bold', color: 'secondary' }),
+          text('company', { fontSize: JOB_TITLE, font: 'bold' }),
           text('dateRange', muted),
           description(),
         ],
@@ -70,7 +70,10 @@ const jobs = (list: string) =>
           // Between a job's title and the text: a role is part of the company above it.
           row(
             ['jobTitle', 'client'],
-            { jobTitle: { fontSize: ROLE_TITLE, font: 'semibold' } },
+            {
+              jobTitle: { fontSize: ROLE_TITLE, font: 'semibold', color: 'secondary' },
+              client: { color: 'secondary' },
+            },
             { separator: ' · ' },
           ),
           dates,

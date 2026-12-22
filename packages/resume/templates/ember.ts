@@ -144,8 +144,7 @@ const experienceFields: Field<ItemStyle>[] = [
             texts: {
               company: {
                 fontSize: 'lg',
-                // The accent sets the company apart from its roles.
-                color: 'secondary',
+                color: 'primary',
                 maxWidth: 200,
                 font: 'semibold',
               },
@@ -175,7 +174,8 @@ const experienceFields: Field<ItemStyle>[] = [
               jobTitle: {
                 // Between a job's title and the text: a role is part of the company above it.
                 fontSize: 11,
-                color: 'primary',
+                // The roles of a group are in the accent; its company is not.
+                color: 'secondary',
                 maxWidth: 200,
                 font: 'semibold',
               },
@@ -197,7 +197,7 @@ const experienceFields: Field<ItemStyle>[] = [
             texts: {
               client: {
                 fontSize: 'md',
-                color: 'primary',
+                color: 'secondary',
                 maxWidth: 200,
                 font: 'regular',
               },

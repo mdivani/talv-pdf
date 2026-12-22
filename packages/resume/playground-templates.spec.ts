@@ -246,42 +246,53 @@ describe.each(allTemplates)('%s accent colour', (_, template) => {
     );
   });
 
-  it('uses the accent for no other text but group companies and featured entries', async () => {
+  it("uses the accent for no other text but the roles of groups and featured jobs' titles", async () => {
     const texts = await render(data);
     const labels = labelTexts(template);
+    const roles = experience.flatMap((entry) => entry.roles ?? []);
     const allowed = new Set([
       data.name,
-      ...experience.filter((entry) => entry.roles?.length).map((entry) => entry.company),
+      ...roles.flatMap((role) => [role.jobTitle, role.client ?? '']),
       ...experience
         .filter((entry) => entry.featured && !entry.roles?.length)
-        .flatMap((entry) => [entry.jobTitle, entry.company]),
+        .map((entry) => entry.jobTitle),
     ]);
+    const shown = (text: string) => text.trim().replace(/^[·,|]\s*/, '');
     const stray = texts
       .filter((t) => isAccent(t.color) && t.text.trim())
-      .map((t) => t.text.trim().replace(/^[·,|]\s*/, ''))
+      .map((t) => shown(t.text))
       .filter((text) => !allowed.has(text) && !isTitleLine(labels, text));
     expect(stray).toEqual([]);
-    // Every group's company is in the accent.
+    // A group's company is in the text colour, like any company; every role's title and client are
+    // in the accent.
     experience
       .filter((entry) => entry.roles?.length)
       .forEach((entry) => {
-        const company = texts.find((t) => t.text.trim() === entry.company)!;
-        expect([entry.company, isAccent(company.color)]).toEqual([entry.company, true]);
+        const company = texts.find((t) => shown(t.text) === entry.company)!;
+        expect([entry.company, isAccent(company.color)]).toEqual([entry.company, false]);
       });
+    roles.forEach((role) =>
+      [role.jobTitle, role.client].filter(Boolean).forEach((value) => {
+        const drawn = texts.find((t) => shown(t.text) === value)!;
+        expect([value, isAccent(drawn.color)]).toEqual([value, true]);
+      }),
+    );
   });
 
-  it("draws a featured job's first line in the accent, and the other jobs' in the text colour", async () => {
-    const featuredJob = {
-      ...fixtures.featured,
-      experience: (fixtures.featured.experience ?? []).map((entry) => entry),
-    };
-    const texts = await render(featuredJob);
-    const jobs = featuredJob.experience ?? [];
-    const lead = (entry: (typeof jobs)[number]) =>
-      texts.filter((t) => [entry.jobTitle, entry.company].includes(t.text.trim()));
-    jobs.forEach((entry) => {
-      const accented = lead(entry).some((t) => isAccent(t.color));
-      expect([entry.jobTitle, accented]).toEqual([entry.jobTitle, Boolean(entry.featured)]);
+  it("draws a featured job's title in the accent, its company and the other jobs in the text colour", async () => {
+    const texts = await render(fixtures.featured);
+    const shown = (text: string) => text.trim().replace(/^[·,|]\s*/, '');
+    (fixtures.featured.experience ?? []).forEach((entry) => {
+      const title = texts.filter((t) => shown(t.text) === entry.jobTitle);
+      const company = texts.filter((t) => shown(t.text) === entry.company);
+      expect([entry.jobTitle, title.some((t) => isAccent(t.color))]).toEqual([
+        entry.jobTitle,
+        Boolean(entry.featured),
+      ]);
+      expect([entry.company, company.some((t) => isAccent(t.color))]).toEqual([
+        entry.company,
+        false,
+      ]);
     });
   });
 });
