@@ -5,6 +5,9 @@ import { PDFIcons } from './pdf.icons';
 
 type TextRun = { text: string; font: FontType };
 
+/** Space between the blocks of a rich-text document, as a share of the line height. */
+const PARAGRAPH_GAP = 0.3;
+
 export class ContentToPdfService extends PDFIcons {
   constructor({ screen, fontSize, leading, color, isPreview = true } = DEFAULT_CONFIG) {
     super({
@@ -61,18 +64,30 @@ export class ContentToPdfService extends PDFIcons {
       );
       const first = filled.indexOf(true);
       const last = filled.lastIndexOf(true);
+      const line = this.lineHeight(this.fontSize(options.fontSize), options.leading);
+      // Blocks (paragraphs and lists) sit a little apart, so a paragraph reads as one: without it,
+      // a new paragraph looks like the previous one's next line.
+      const blockGap = line * PARAGRAPH_GAP;
 
       for (const [index, params] of content.entries()) {
+        const between = index > first && index <= last;
         if (!filled[index]) {
-          if (params.type === 'paragraph' && index > first && index < last) {
-            const gap = this.lineHeight(this.fontSize(options.fontSize), options.leading);
+          if (params.type === 'paragraph' && between) {
             dimensions = {
               ...dimensions,
-              nextY: dimensions.nextY - gap,
-              height: dimensions.height + gap,
+              nextY: dimensions.nextY - line - blockGap,
+              height: dimensions.height + line + blockGap,
             };
           }
           continue;
+        }
+
+        if (between) {
+          dimensions = {
+            ...dimensions,
+            nextY: dimensions.nextY - blockGap,
+            height: dimensions.height + blockGap,
+          };
         }
 
         const d = await this.writeContent(params, {

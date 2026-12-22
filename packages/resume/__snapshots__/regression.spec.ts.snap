@@ -198,29 +198,29 @@ exports[`ember draws as in 0.5.0 multiPage at xl 1`] = `
 
 exports[`ember draws as in 0.5.0 richText at lg 1`] = `
 {
-  "calls": 86,
-  "hash": "2f8056eeb88866664c63aed3c5316c60a5d3d0e9",
+  "calls": 84,
+  "hash": "330d9381f8c1e70c90e4ecab1e28d3ba7e5bba45",
 }
 `;
 
 exports[`ember draws as in 0.5.0 richText at md 1`] = `
 {
   "calls": 83,
-  "hash": "9ec8af036b12b8ace9fc935d13bff75c13bf5301",
+  "hash": "44dc2f74001cd163d102417abdfaddfae3f852a6",
 }
 `;
 
 exports[`ember draws as in 0.5.0 richText at sm 1`] = `
 {
   "calls": 83,
-  "hash": "bea53ba2c7adb2cb48d59b5d0775b70f266ef5a3",
+  "hash": "3f3937d79702a508cfd2696ccdab8c11cf926648",
 }
 `;
 
 exports[`ember draws as in 0.5.0 richText at xl 1`] = `
 {
   "calls": 90,
-  "hash": "44cd09243b58eb2951bdc01a162089f55d1285db",
+  "hash": "471760f21dabe096e553670212b148b665e810e6",
 }
 `;
 
@@ -451,28 +451,28 @@ exports[`mint draws as in 0.5.0 multiPage at xl 1`] = `
 exports[`mint draws as in 0.5.0 richText at lg 1`] = `
 {
   "calls": 76,
-  "hash": "52460fa2aa3b856c9b1d888dcb6a09ef93634415",
+  "hash": "e0153443957e311a1d83cc9ea639abbe9f536e79",
 }
 `;
 
 exports[`mint draws as in 0.5.0 richText at md 1`] = `
 {
   "calls": 76,
-  "hash": "59604e35ca0e09aa90e645cd637cce38306e9506",
+  "hash": "a54c2ed4df6777470340715e934638dc6565af4b",
 }
 `;
 
 exports[`mint draws as in 0.5.0 richText at sm 1`] = `
 {
   "calls": 74,
-  "hash": "2f952ac6b720ed9af69f35327fbcc81ba76650a2",
+  "hash": "62e4f9a4132a0d51f9c213b77a2ccd55043b6a90",
 }
 `;
 
 exports[`mint draws as in 0.5.0 richText at xl 1`] = `
 {
   "calls": 78,
-  "hash": "1c76cd487a343ebb797e623400a473d0a62e7b4d",
+  "hash": "7e0cc77f24a9d28e33c5b420874434c9555019f8",
 }
 `;
 
@@ -703,28 +703,28 @@ exports[`talvio draws as in 0.5.0 multiPage at xl 1`] = `
 exports[`talvio draws as in 0.5.0 richText at lg 1`] = `
 {
   "calls": 77,
-  "hash": "37f0c5bb3a3bd2656df1f9ba8c80eb8fc84c9fa4",
+  "hash": "45e23addc5552068bd01c079d7dd6545302d8d6a",
 }
 `;
 
 exports[`talvio draws as in 0.5.0 richText at md 1`] = `
 {
   "calls": 72,
-  "hash": "75fcd465a42956920950a9c201059a4f0d77d8bd",
+  "hash": "f2d0e382731722b412ae058e84ba1b4d812e3fd3",
 }
 `;
 
 exports[`talvio draws as in 0.5.0 richText at sm 1`] = `
 {
   "calls": 72,
-  "hash": "01e4a5e6ed6284d3d9d31b0bd28c27bc72e91342",
+  "hash": "360e654b65c93ebae021cfb16ae9c187bf1090b8",
 }
 `;
 
 exports[`talvio draws as in 0.5.0 richText at xl 1`] = `
 {
   "calls": 80,
-  "hash": "652ef4635064861481cad4e2d0ff8068fc798c42",
+  "hash": "c02bb01d7445686842437963155a74961c6911e0",
 }
 `;
 

@@ -74,8 +74,9 @@ The package README lists [everything that changed](packages/resume/README.md#upg
    - Executive: the Board and advisory roles section, and Tools and Languages under their own sub-headings.
 4. **The other own templates** (banner, sidebar, technical, timeline) have no playground copy. Give them the same `entryGap` and title margins, and check banner and sidebar, whose coloured bands reach the page edge, with the wider margins.
 5. **Links.** `email`, `phone`, `url`, `primaryProfile` and `formattedUrl` are now clickable, and URLs lose `https://` and `www.` in the engine. `formattedUrl` can go: pass `url` and the engine shortens it. Links inside rich-text descriptions are still plain text.
-6. **Section names.** Applicant tracking systems look for standard headings. Consider "Skills" for "Core strengths" and "Key skills", and "Summary" for "Profile".
-7. **Check before release.** Every PDF changes, and most resumes get longer: a resume that filled one page may now run onto a second. Re-render the template picker previews and the samples on the public pages, and re-check the one-page promise in tailoring and the MCP instructions.
+6. **Paragraph gap.** Paragraphs and lists in a description now sit 0.3 of a line apart. `detailParagraphs` in `lib/models/resume-document.ts` makes one paragraph per line of the details field, so every line a user typed gets that gap. To keep lines together, join them with a `hardBreak` and start a new paragraph only at a blank line.
+7. **Section names.** Applicant tracking systems look for standard headings. Consider "Skills" for "Core strengths" and "Key skills", and "Summary" for "Profile".
+8. **Check before release.** Every PDF changes, and most resumes get longer: a resume that filled one page may now run onto a second. Re-render the template picker previews and the samples on the public pages, and re-check the one-page promise in tailoring and the MCP instructions.
 
 ## Releasing
 

@@ -421,6 +421,49 @@ describe('column gap', () => {
   });
 });
 
+describe('paragraph gap', () => {
+  const p = (value: string): Content => ({
+    type: 'paragraph',
+    content: [{ type: 'text', text: value }],
+  });
+  const data: ResumeData = {
+    name: 'Maya Lindqvist',
+    role: 'Engineer',
+    experience: [
+      {
+        ...exp('Northwind', 'Full-time', 'Lead', '2020 - 2024', []),
+        description: {
+          type: 'doc',
+          content: [
+            p('First paragraph.'),
+            p('Second paragraph.'),
+            {
+              type: 'bulletList',
+              content: [
+                { type: 'listItem', content: [p('First bullet.')] },
+                { type: 'listItem', content: [p('Second bullet.')] },
+              ],
+            },
+            p('Closing paragraph.'),
+          ],
+        },
+      },
+    ],
+  };
+  const template: Template = { groups: [section('experience', [experience()])] };
+
+  it('sets paragraphs and lists apart, and leaves the bullets of a list together', async () => {
+    const { texts } = await record(template, data);
+    const y = (value: string) => texts.find((t) => t.text.trim() === value)!.y;
+    const line = 10 * 1.2;
+    const gap = line * 0.3;
+    expect(y('First paragraph.') - y('Second paragraph.')).toBeCloseTo(line + gap);
+    expect(y('Second paragraph.') - y('First bullet.')).toBeCloseTo(line + gap);
+    expect(y('First bullet.') - y('Second bullet.')).toBeCloseTo(line);
+    expect(y('Second bullet.') - y('Closing paragraph.')).toBeCloseTo(line + gap);
+  });
+});
+
 describe('font families', () => {
   const template = (family?: Template['family']): Template => ({
     family,
