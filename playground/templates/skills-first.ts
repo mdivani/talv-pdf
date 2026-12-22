@@ -54,7 +54,12 @@ const jobs = (list: string) =>
         [
           row(
             ['jobTitle', 'client', 'dateRange'],
-            { jobTitle: { font: 'semibold' }, dateRange: muted },
+            // One size below a job's title: a role is part of the company above it.
+            {
+              jobTitle: { fontSize: 'sm', font: 'semibold' },
+              client: { fontSize: 'sm' },
+              dateRange: muted,
+            },
             { justify: 'split', separator: ' · ' },
           ),
           description(),

@@ -122,12 +122,15 @@ function orphanHeadings(boxes: Box[], fixture: string, pageCount: number) {
   // Only entries with something after the heading can be split from it.
   const headings = [
     ...(data.experience ?? []).map((entry) => entry.jobTitle),
-    // A group's heading and its roles' titles must not end a page either.
+    // A group's heading and its roles' titles must not end a page either. A role with a title and
+    // dates only has nothing to be split from.
     ...(data.experience ?? [])
       .filter((entry) => entry.roles?.length)
       .flatMap((entry) => [
         entry.company,
-        ...(entry.roles ?? []).flatMap((role) => [role.jobTitle, role.client ?? '']),
+        ...(entry.roles ?? [])
+          .filter((role) => role.description)
+          .flatMap((role) => [role.jobTitle, role.client ?? '']),
       ]),
     ...(data.projects ?? []).map((entry) => entry.projectName),
     ...(data.recommendations ?? []).map((entry) => entry.recommendeeName),

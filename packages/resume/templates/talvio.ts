@@ -55,6 +55,8 @@ const experienceFields: Field<ItemStyle>[] = [
     // A group: the company with its whole period, then each role without the company.
     nested: {
       name: 'roles',
+      // Roles sit slightly to the right of the company they belong to.
+      indent: 'md',
       // The title and the client line stay with the first lines of the description.
       headingItems: 2,
       heading: [
@@ -94,7 +96,8 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               jobTitle: {
-                fontSize: 'md',
+                // One size below a job's title: a role is part of the company above it.
+                fontSize: 'sm',
                 color: 'primary',
                 maxWidth: 200,
                 font: 'semibold',
@@ -116,7 +119,7 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               client: {
-                fontSize: 'md',
+                fontSize: 'sm',
                 color: 'primary',
                 maxWidth: 200,
                 font: 'regular',
