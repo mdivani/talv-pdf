@@ -2,6 +2,7 @@
 import { RGB, ColorTypes } from 'pdf-lib';
 import {
   Size,
+  TextSize,
   JustifyLineParams,
   AlignLineParams,
   FontType,
@@ -26,8 +27,18 @@ import {
 } from './types';
 import { fontSizeMap, fontScaleMap, leadingMap, mapSeparator, SpacingMap, svg } from './constants';
 
-export const getFontSize = (fontSize: Size, fontScale: Size = 'md') => {
-  return fontSizeMap[fontSize] * fontScaleMap[fontScale];
+export const getFontSize = (fontSize: TextSize, fontScale: Size = 'md') => {
+  const points = typeof fontSize === 'number' ? fontSize : fontSizeMap[fontSize];
+  return points * fontScaleMap[fontScale];
+};
+
+/** The named size closest to a font size, for what is sized by name: icons and their spacing. */
+export const nearestSize = (fontSize: TextSize): Size => {
+  if (typeof fontSize !== 'number') return fontSize;
+  const names = Object.keys(fontSizeMap) as Size[];
+  return names.reduce((best, name) =>
+    Math.abs(fontSizeMap[name] - fontSize) < Math.abs(fontSizeMap[best] - fontSize) ? name : best,
+  );
 };
 
 export const getLineHeight = (fontSize: number, leading: Size = 'md') => {

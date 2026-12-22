@@ -3,12 +3,15 @@ import {
   description,
   entries,
   experienceSections,
+  JOB_TITLE,
   joined,
   page,
+  ROLE_TITLE,
   roles,
   root,
   row,
   section as baseSection,
+  SECTION_TITLE,
   text,
 } from './shared';
 
@@ -17,11 +20,12 @@ import {
  * on the left and a hairline above it. Board 3 on the design canvas.
  */
 
-const LABEL_COLUMN = 108;
+// Wide enough for "Recommendations" at the section title size, up to the `lg` font size.
+const LABEL_COLUMN = 152;
 
 const heading = (value: string): LabelItem => ({
-  text: value.toUpperCase(),
-  fontSize: 'md',
+  text: value,
+  fontSize: SECTION_TITLE,
   font: 'semibold',
   color: 'secondary',
   column: LABEL_COLUMN,
@@ -46,22 +50,26 @@ const jobs = (list: string) =>
   entries(
     list,
     [
-      row(['jobTitle', 'company'], { jobTitle: { font: 'semibold' } }, { separator: ' · ' }),
+      row(
+        ['jobTitle', 'company'],
+        { jobTitle: { fontSize: JOB_TITLE, font: 'semibold' } },
+        { separator: ' · ' },
+      ),
       dates,
       description(),
     ],
     {
       nested: roles(
         [
-          text('company', { font: 'bold', color: 'secondary' }),
+          text('company', { fontSize: JOB_TITLE, font: 'bold', color: 'secondary' }),
           text('dateRange', muted),
           description(),
         ],
         [
-          // One size below a job's title: a role is part of the company above it.
+          // Between a job's title and the text: a role is part of the company above it.
           row(
             ['jobTitle', 'client'],
-            { jobTitle: { fontSize: 'sm', font: 'semibold' }, client: { fontSize: 'sm' } },
+            { jobTitle: { fontSize: ROLE_TITLE, font: 'semibold' } },
             { separator: ' · ' },
           ),
           dates,

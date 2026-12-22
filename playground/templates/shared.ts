@@ -19,6 +19,13 @@ import type {
  * relative path, so the package's tests can load these templates too.
  */
 
+/** Font sizes in points, at the `md` font size: section titles, then job titles, then role titles. */
+export const SECTION_TITLE = 13;
+/** The title of a job, and the company of a group of roles. */
+export const JOB_TITLE = 12;
+/** The title of a role under a company: between a job's title and the 10 point text. */
+export const ROLE_TITLE = 11;
+
 export const style = (overrides: Partial<LineParamStyles> = {}): LineParamStyles => ({
   fontSize: 'md',
   color: 'primary',

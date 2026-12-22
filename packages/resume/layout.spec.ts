@@ -136,11 +136,18 @@ function orphanHeadings(boxes: Box[], fixture: string, pageCount: number) {
     ...(data.recommendations ?? []).map((entry) => entry.recommendeeName),
     ...(data.education ?? []).filter((entry) => entry.description).map((entry) => entry.degree),
   ];
+  // A long URL wraps over several lines and may cross a page; a piece of one is not a heading, even
+  // when the entry's name has the same word in it.
+  const urls = [
+    ...(data.projects ?? []).map((entry) => entry.url ?? ''),
+    ...(data.recommendations ?? []).map((entry) => entry.url),
+  ];
   const isHeading = (text: string) =>
     text.length >= 3 &&
     text !== data.name &&
     text !== data.role &&
-    headings.some((heading) => heading.includes(text));
+    headings.some((heading) => heading.includes(text)) &&
+    !urls.some((url) => url.includes(text));
   return boxes
     .filter(
       (box) =>

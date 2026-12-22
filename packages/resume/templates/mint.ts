@@ -132,6 +132,8 @@ const experienceFields: Field<ItemStyle>[] = [
     name: 'experience',
     source: 'objects',
     entryGap: 'lg',
+    // The title and the company stay with the first lines of the description.
+    headingItems: 2,
     // A group: the company with its whole period, then each role without the company.
     nested: {
       name: 'roles',
@@ -146,7 +148,7 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               company: {
-                fontSize: 'md',
+                fontSize: 'lg',
                 // The accent sets the company apart from its roles.
                 color: 'secondary',
                 maxWidth: 200,
@@ -176,8 +178,8 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               jobTitle: {
-                // One size below a job's title: a role is part of the company above it.
-                fontSize: 'sm',
+                // Between a job's title and the text: a role is part of the company above it.
+                fontSize: 11,
                 color: 'primary',
                 maxWidth: 200,
                 font: 'semibold',
@@ -199,7 +201,7 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               client: {
-                fontSize: 'sm',
+                fontSize: 'md',
                 color: 'primary',
                 maxWidth: 200,
                 font: 'regular',
@@ -229,7 +231,7 @@ const experienceFields: Field<ItemStyle>[] = [
         item: {
           texts: {
             jobTitle: {
-              fontSize: 'md',
+              fontSize: 'lg',
               color: 'secondary',
               maxWidth: 200,
               font: 'semibold',
@@ -547,7 +549,7 @@ export const mint: Template = {
       gap: 'md',
       label: {
         text: 'Experience',
-        fontSize: 'lg',
+        fontSize: 13,
         color: 'primary',
         font: 'semibold',
         margins: { bottom: 'lg' },
@@ -560,7 +562,7 @@ export const mint: Template = {
       separator: 'secondary',
       label: {
         text: 'Education',
-        fontSize: 'lg',
+        fontSize: 13,
         color: 'primary',
         font: 'semibold',
         margins: { bottom: 'lg' },
@@ -574,7 +576,7 @@ export const mint: Template = {
       separator: 'secondary',
       label: {
         text: 'Personal Projects',
-        fontSize: 'lg',
+        fontSize: 13,
         color: 'primary',
         font: 'semibold',
         margins: { bottom: 'lg' },
@@ -588,7 +590,7 @@ export const mint: Template = {
       separator: 'secondary',
       label: {
         text: 'Recommendations',
-        fontSize: 'lg',
+        fontSize: 13,
         color: 'primary',
         font: 'semibold',
         margins: { bottom: 'lg' },

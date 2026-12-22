@@ -728,6 +728,34 @@ describe('a label beside its content', () => {
   });
 });
 
+describe('font sizes in points', () => {
+  const template: Template = {
+    groups: [
+      section('header', [
+        {
+          name: 'header',
+          source: 'root',
+          gap: 'sm',
+          items: [text('name', { fontSize: 14 }), text('role', { fontSize: 11 }), text('email')],
+        },
+      ]),
+    ],
+  };
+  const data: ResumeData = { name: 'Maya', role: 'Engineer', email: 'maya@lindqvist.dev' };
+
+  it('draws a size given in points, between the named sizes', async () => {
+    const { texts } = await record(template, data, { fontSize: 'md' });
+    expect(texts.map((t) => t.size)).toEqual([14, 11, 10]);
+    // Lines are spaced by their own size: 1.2 times it, plus the gap.
+    expect(texts[0].y - texts[1].y).toBeCloseTo(11 * 1.2 + 2);
+  });
+
+  it('scales it with the font size setting, like the named sizes', async () => {
+    const { texts } = await record(template, data, { fontSize: 'lg' });
+    expect(texts.map((t) => Math.round(t.size * 10) / 10)).toEqual([16.8, 13.2, 12]);
+  });
+});
+
 describe('font families', () => {
   const template = (family?: Template['family']): Template => ({
     family,

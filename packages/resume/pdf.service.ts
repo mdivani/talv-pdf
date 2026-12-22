@@ -34,6 +34,7 @@ import {
   DrawLineParams,
   FontType,
   Size,
+  TextSize,
   WriteLineParams,
   WriteLineResponse,
   WriteRowParams,
@@ -52,7 +53,14 @@ import {
   IconTypes,
   Justify,
 } from './types';
-import { getFontSize, getLineHeight, getSeparatorSize, getSpacing, justifyLine } from './utils';
+import {
+  getFontSize,
+  getLineHeight,
+  getSeparatorSize,
+  getSpacing,
+  justifyLine,
+  nearestSize,
+} from './utils';
 import { iconScaleMap } from './constants';
 
 /** Hex colors (for example `'#00549F'`) for any of the template color slots. */
@@ -308,7 +316,7 @@ export class BasePDFService {
     return font;
   }
 
-  fontSize(size: Size) {
+  fontSize(size: TextSize) {
     return getFontSize(size, this.$fontScale);
   }
 
@@ -328,7 +336,7 @@ export class BasePDFService {
    * How far letters reach below the baseline, roughly. Text sits on its baseline, so a box around
    * text leaves this much room under the last line for descenders (g, p, y).
    */
-  descent(size: Size) {
+  descent(size: TextSize) {
     return this.fontSize(size) * 0.22;
   }
 
@@ -931,8 +939,8 @@ export class BasePDFService {
   }
 
   /** Width of an icon as drawn by `drawIcon`. Icon sets with their own sizes override this. */
-  iconWidth(_icon: IconTypes, size: Size) {
-    return this.fontSize(size) * iconScaleMap[size];
+  iconWidth(_icon: IconTypes, size: TextSize) {
+    return this.fontSize(size) * iconScaleMap[nearestSize(size)];
   }
 
   /** Width of what `writeLine` draws before the text: a bullet's indent and an icon. */
@@ -1313,7 +1321,9 @@ export class BasePDFService {
    * first line. Only the drawn edge moves: the text keeps its place.
    */
   boxInset(
-    style: { fontSize?: Size; font?: FontType; family?: FontFamily; leading?: Size } | undefined,
+    style:
+      | { fontSize?: TextSize; font?: FontType; family?: FontFamily; leading?: Size }
+      | undefined,
     below: number,
   ) {
     if (!style) return 0;
@@ -1329,7 +1339,7 @@ export class BasePDFService {
     const color = this.color(colorType);
     const fontSize = this.fontSize(size);
 
-    const iconScale = (fontSize / 10) * iconScaleMap[size];
+    const iconScale = (fontSize / 10) * iconScaleMap[nearestSize(size)];
     page.drawSvgPath(path, {
       x,
       y: y - translateY,

@@ -52,6 +52,8 @@ const experienceFields: Field<ItemStyle>[] = [
     name: 'experience',
     source: 'objects',
     entryGap: 'lg',
+    // The title and the company stay with the first lines of the description.
+    headingItems: 2,
     // A group: the company with its whole period, then each role without the company.
     nested: {
       name: 'roles',
@@ -66,7 +68,7 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               company: {
-                fontSize: 'md',
+                fontSize: 'lg',
                 // The accent sets the company apart from its roles.
                 color: 'secondary',
                 maxWidth: 200,
@@ -96,8 +98,8 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               jobTitle: {
-                // One size below a job's title: a role is part of the company above it.
-                fontSize: 'sm',
+                // Between a job's title and the text: a role is part of the company above it.
+                fontSize: 11,
                 color: 'primary',
                 maxWidth: 200,
                 font: 'semibold',
@@ -119,7 +121,7 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               client: {
-                fontSize: 'sm',
+                fontSize: 'md',
                 color: 'primary',
                 maxWidth: 200,
                 font: 'regular',
@@ -149,7 +151,7 @@ const experienceFields: Field<ItemStyle>[] = [
         item: {
           texts: {
             jobTitle: {
-              fontSize: 'md',
+              fontSize: 'lg',
               color: 'primary',
               maxWidth: 200,
               font: 'semibold',
@@ -369,7 +371,7 @@ export const talvio: Template = {
               width: 'full',
               section: 'experience',
               label: {
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 maxWidth: 200,
                 text: 'Experience',
@@ -383,7 +385,7 @@ export const talvio: Template = {
               width: 'full',
               section: 'projects',
               label: {
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 maxWidth: 200,
                 text: 'Projects',
@@ -397,7 +399,7 @@ export const talvio: Template = {
               width: 'full',
               section: 'recommendations',
               label: {
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 maxWidth: 200,
                 text: 'Recommendations',
@@ -417,7 +419,7 @@ export const talvio: Template = {
               width: 'full',
               label: {
                 text: 'Contact',
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 font: 'semibold',
                 margins: { bottom: 'lg' },
@@ -505,7 +507,7 @@ export const talvio: Template = {
                   name: 'skills',
                   source: 'strings',
                   label: {
-                    fontSize: 'lg',
+                    fontSize: 13,
                     color: 'secondary',
                     maxWidth: 200,
                     text: 'Skills',
@@ -537,7 +539,7 @@ export const talvio: Template = {
                   name: 'languages',
                   source: 'strings',
                   label: {
-                    fontSize: 'lg',
+                    fontSize: 13,
                     color: 'secondary',
                     maxWidth: 200,
                     text: 'Languages',
@@ -565,7 +567,7 @@ export const talvio: Template = {
               width: 'full',
               section: 'education',
               label: {
-                fontSize: 'lg',
+                fontSize: 13,
                 color: 'secondary',
                 maxWidth: 200,
                 text: 'Education',

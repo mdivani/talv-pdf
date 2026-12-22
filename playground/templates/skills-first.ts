@@ -3,12 +3,15 @@ import {
   description,
   entries,
   experienceSections,
+  JOB_TITLE,
   joined,
   page,
+  ROLE_TITLE,
   roles,
   root,
   row,
   section,
+  SECTION_TITLE,
   text,
 } from './shared';
 
@@ -19,7 +22,7 @@ import {
 
 const heading = (value: string): LabelItem => ({
   text: value.toUpperCase(),
-  fontSize: 'lg',
+  fontSize: SECTION_TITLE,
   font: 'bold',
   color: 'primary',
   padding: { y: 'sm' },
@@ -36,7 +39,7 @@ const jobs = (list: string) =>
     [
       row(
         ['jobTitle', 'company', 'dateRange'],
-        { jobTitle: { font: 'semibold' }, dateRange: muted },
+        { jobTitle: { fontSize: JOB_TITLE, font: 'semibold' }, dateRange: muted },
         { justify: 'split', separator: ' · ' },
       ),
       description(),
@@ -46,7 +49,10 @@ const jobs = (list: string) =>
         [
           row(
             ['company', 'dateRange'],
-            { company: { font: 'bold', color: 'secondary' }, dateRange: muted },
+            {
+              company: { fontSize: JOB_TITLE, font: 'bold', color: 'secondary' },
+              dateRange: muted,
+            },
             { justify: 'split' },
           ),
           description(),
@@ -54,12 +60,8 @@ const jobs = (list: string) =>
         [
           row(
             ['jobTitle', 'client', 'dateRange'],
-            // One size below a job's title: a role is part of the company above it.
-            {
-              jobTitle: { fontSize: 'sm', font: 'semibold' },
-              client: { fontSize: 'sm' },
-              dateRange: muted,
-            },
+            // Between a job's title and the text: a role is part of the company above it.
+            { jobTitle: { fontSize: ROLE_TITLE, font: 'semibold' }, dateRange: muted },
             { justify: 'split', separator: ' · ' },
           ),
           description(),

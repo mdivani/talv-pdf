@@ -458,7 +458,9 @@ Fields reading a list (`source: 'objects'`) can also take:
 | `content` | A rich text document from the data. Its optional `item` sets the `color`, `fontSize`, `family` and `leading` of the text.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `list`    | A list of strings inside an entry, such as the `stack` of a job. `output: 'text'` joins the values with `separator` (`', '` by default); `output: 'row'` lays them out as a row, and `chip` draws each in a small box. An empty list takes no space.                                                                                                                                                                                                                                                            |
 
-Text styles take a required `fontSize`, `font` and `color`, and these optional settings:
+Text styles take a required `fontSize`, `font` and `color`. `fontSize` is a named size (`'sm'` 9, `'md'` 10, `'lg'` 12 or `'xl'` 24 points) or a number of points for a size between them, such as `13`; both are multiplied by the font size scale the resume is rendered at. The built-in templates use 13 points for section titles, 12 for job titles and 11 for the roles of a group.
+
+They also take these optional settings:
 
 - **`font`** is one of `'regular'`, `'semibold'`, `'bold'`, `'italic'` or `'bold-italic'`.
 - **`color`** is one of `'primary'` for body text, `'secondary'` for the brand color, `'neutral'` for gray, or one of the derived `'onSecondary'`, `'secondaryTint'` and `'white'`. See [Colors](#colors).
@@ -507,24 +509,25 @@ Groups are written to the PDF in the order they are drawn, which is the order te
 
 0.5.0 changes how every resume looks. The defaults now follow common resume formatting guidance, and the built-in templates were adjusted with them.
 
-| What                              | 0.4                             | 0.5                                                       | To keep the 0.4 look                 |
-| --------------------------------- | ------------------------------- | --------------------------------------------------------- | ------------------------------------ |
-| Line height (`leading`)           | `'md'`, 1.1 × the font size     | `'xl'`, 1.2 ×                                             | `leading: 'md'`                      |
-| Side margins (`screen.paddingX`)  | 20 points                       | 36 points (half an inch)                                  | `screen: { ..., paddingX: 20 }`      |
-| Top margin (`screen.paddingY`)    | 20 points                       | 36 points                                                 | `screen: { ..., paddingY: 20 }`      |
-| Wrapped bullet lines              | Start under the bullet          | Start under the bullet's text                             | `hangingIndent: false`               |
-| Bullets                           | Above the middle of the line    | Centred on the lowercase letters                          | Not optional                         |
-| Size `sm`                         | 8 points                        | 9 points                                                  | Not optional                         |
-| Boxes around text                 | More space above than below     | Top edge lowered so the text looks centred                | Not optional                         |
-| Underlines                        | 1 point, through the descenders | The font's own position and thickness, lighter, with gaps | Not optional                         |
-| `email`, `phone` and URL values   | Plain text                      | Clickable links; URLs shown without `https://` and `www.` | `link: false` on the item            |
-| Long URLs                         | Wrap after `-`, `/`, `.`…       | Wrap after a `/` when there is one                        | Not optional                         |
-| Paragraphs and lists in rich text | No space between them           | 0.3 of a line apart                                       | Not optional                         |
-| Built-in templates                | 6 points between entries        | 12 points between entries and under section titles        | Copy the 0.4 template into your code |
+| What                              | 0.4                                     | 0.5                                                                                                | To keep the 0.4 look                 |
+| --------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Line height (`leading`)           | `'md'`, 1.1 × the font size             | `'xl'`, 1.2 ×                                                                                      | `leading: 'md'`                      |
+| Side margins (`screen.paddingX`)  | 20 points                               | 36 points (half an inch)                                                                           | `screen: { ..., paddingX: 20 }`      |
+| Top margin (`screen.paddingY`)    | 20 points                               | 36 points                                                                                          | `screen: { ..., paddingY: 20 }`      |
+| Wrapped bullet lines              | Start under the bullet                  | Start under the bullet's text                                                                      | `hangingIndent: false`               |
+| Bullets                           | Above the middle of the line            | Centred on the lowercase letters                                                                   | Not optional                         |
+| Size `sm`                         | 8 points                                | 9 points                                                                                           | Not optional                         |
+| Built-in templates: title sizes   | Section titles 12 points, job titles 10 | Section titles 13, job titles 12, roles of a group 11; ember's label column is 140 points, not 120 | Copy the 0.4 template into your code |
+| Boxes around text                 | More space above than below             | Top edge lowered so the text looks centred                                                         | Not optional                         |
+| Underlines                        | 1 point, through the descenders         | The font's own position and thickness, lighter, with gaps                                          | Not optional                         |
+| `email`, `phone` and URL values   | Plain text                              | Clickable links; URLs shown without `https://` and `www.`                                          | `link: false` on the item            |
+| Long URLs                         | Wrap after `-`, `/`, `.`…               | Wrap after a `/` when there is one                                                                 | Not optional                         |
+| Paragraphs and lists in rich text | No space between them                   | 0.3 of a line apart                                                                                | Not optional                         |
+| Built-in templates                | 6 points between entries                | 12 points between entries and under section titles                                                 | Copy the 0.4 template into your code |
 
 If you pass `leading` or `screen` to `create()`, you keep your own values: remove them to get the new defaults.
 
-New options: `hangingIndent` on `create()`; `entryGap` and `nested` on fields; `columnGap` on groups; `link` and `underlineColor` on text. New data: `boardRoles`, and on experience entries `roles`, `groupKind` and `featured` ([experience groups and featured experience](#experience-groups-and-featured-experience)). A resume without them is drawn as before.
+New options: `hangingIndent` on `create()`; `entryGap` and `nested` on fields; `columnGap` on groups; `link` and `underlineColor` on text; `fontSize` also takes a number of points. New data: `boardRoles`, and on experience entries `roles`, `groupKind` and `featured` ([experience groups and featured experience](#experience-groups-and-featured-experience)). A resume without them is drawn as before.
 
 A missing list (`source: 'objects'` with no array in the data) now draws nothing. Before, its items were filled from the top-level data.
 

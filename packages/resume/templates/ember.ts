@@ -102,11 +102,11 @@ const summaryFields: Field<ItemStyle>[] = [
     separator: 'primary',
     label: {
       text: 'Summary',
-      fontSize: 'lg',
+      fontSize: 13,
       color: 'primary',
       font: 'semibold',
       direction: 'horizontal',
-      maxWidth: 120,
+      maxWidth: 140,
     },
     items: [
       {
@@ -127,6 +127,8 @@ const experienceFields: Field<ItemStyle>[] = [
     name: 'experience',
     source: 'objects',
     entryGap: 'lg',
+    // The title and the company stay with the first lines of the description.
+    headingItems: 2,
     // A group: the company with its whole period, then each role without the company.
     nested: {
       name: 'roles',
@@ -141,7 +143,7 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               company: {
-                fontSize: 'md',
+                fontSize: 'lg',
                 // The accent sets the company apart from its roles.
                 color: 'secondary',
                 maxWidth: 200,
@@ -171,8 +173,8 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               jobTitle: {
-                // One size below a job's title: a role is part of the company above it.
-                fontSize: 'sm',
+                // Between a job's title and the text: a role is part of the company above it.
+                fontSize: 11,
                 color: 'primary',
                 maxWidth: 200,
                 font: 'semibold',
@@ -194,7 +196,7 @@ const experienceFields: Field<ItemStyle>[] = [
           item: {
             texts: {
               client: {
-                fontSize: 'sm',
+                fontSize: 'md',
                 color: 'primary',
                 maxWidth: 200,
                 font: 'regular',
@@ -224,7 +226,7 @@ const experienceFields: Field<ItemStyle>[] = [
         item: {
           texts: {
             jobTitle: {
-              fontSize: 'md',
+              fontSize: 'lg',
               color: 'secondary',
               maxWidth: 200,
               font: 'semibold',
@@ -468,7 +470,7 @@ export const ember: Template = {
             fontSize: 'md',
             color: 'primary',
             font: 'semibold',
-            maxWidth: 120,
+            maxWidth: 140,
             direction: 'horizontal',
           },
           join: {
@@ -493,7 +495,7 @@ export const ember: Template = {
             fontSize: 'md',
             color: 'primary',
             font: 'semibold',
-            maxWidth: 120,
+            maxWidth: 140,
             direction: 'horizontal',
           },
           join: {
@@ -519,7 +521,7 @@ export const ember: Template = {
             color: 'primary',
             font: 'semibold',
             direction: 'horizontal',
-            maxWidth: 120,
+            maxWidth: 140,
           },
           join: {
             type: 'join',
@@ -544,11 +546,11 @@ export const ember: Template = {
       gap: 'md',
       label: {
         text: 'Experience',
-        fontSize: 'lg',
+        fontSize: 13,
         color: 'primary',
         font: 'semibold',
         direction: 'horizontal',
-        maxWidth: 120,
+        maxWidth: 140,
       },
       fields: [],
     }),
@@ -558,11 +560,11 @@ export const ember: Template = {
       separator: 'primary',
       label: {
         text: 'Education',
-        fontSize: 'lg',
+        fontSize: 13,
         color: 'primary',
         font: 'semibold',
         direction: 'horizontal',
-        maxWidth: 120,
+        maxWidth: 140,
       },
       gap: 'md',
       fields: educationFields,
@@ -573,11 +575,11 @@ export const ember: Template = {
       separator: 'primary',
       label: {
         text: 'Projects',
-        fontSize: 'lg',
+        fontSize: 13,
         color: 'primary',
         font: 'semibold',
         direction: 'horizontal',
-        maxWidth: 120,
+        maxWidth: 140,
       },
       fields: projectsFields,
     },
@@ -587,11 +589,11 @@ export const ember: Template = {
       separator: 'primary',
       label: {
         text: 'References',
-        fontSize: 'lg',
+        fontSize: 13,
         color: 'primary',
         font: 'semibold',
         direction: 'horizontal',
-        maxWidth: 120,
+        maxWidth: 140,
       },
       fields: recommendationsFields,
     },

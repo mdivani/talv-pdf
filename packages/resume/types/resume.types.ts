@@ -1,5 +1,6 @@
 import {
   Size,
+  TextSize,
   Color,
   Justify,
   IconTypes,
@@ -16,7 +17,7 @@ import { Content } from './content.types';
 export type SeparatorVariant = 'primary' | 'secondary' | 'tertiary';
 
 export interface LineParamStyles {
-  fontSize: Size;
+  fontSize: TextSize;
   font: FontType;
   /** Typeface role. Defaults to the template's `family`, or `body`. */
   family?: FontFamily;

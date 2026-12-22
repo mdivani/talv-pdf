@@ -2,6 +2,12 @@ import { svg } from '../constants';
 
 // Config Types
 export type Size = 'xl' | 'lg' | 'md' | 'sm';
+/**
+ * A font size: one of the named sizes (`sm` 9, `md` 10, `lg` 12, `xl` 24 points), or a number of
+ * points for a size between them, such as `14`. Either way it is multiplied by the font size scale
+ * the resume is rendered at.
+ */
+export type TextSize = Size | number;
 export type FontSize = number;
 export type Width = 'full' | '1/2' | '1/3' | '2/3' | '2/5' | '3/5';
 export type SizeMap = Record<Size, number>;
