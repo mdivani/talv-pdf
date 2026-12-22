@@ -58,7 +58,7 @@ To add a template to the package, create it in `packages/resume/templates/` and 
 | `minimal`                | Only `name` and `role`, so every optional section is empty.                                                                                                                                                             |
 | `longText`               | Long names, titles, URLs and an unbroken word, to catch text that runs past its column.                                                                                                                                 |
 | `multiPage`              | Enough experience to break across pages.                                                                                                                                                                                |
-| `richText`               | Bold and italic runs, empty paragraphs and lists in rich-text descriptions.                                                                                                                                             |
+| `richText`               | Bold and italic runs, empty paragraphs and lists in the rich-text descriptions of experience, education, projects and recommendations.                                                                                  |
 | `international`          | Accented Latin, Greek and Cyrillic, plus Georgian, which the default font does not cover.                                                                                                                               |
 
 ## Upgrading the Talvio web app to 0.5.0
