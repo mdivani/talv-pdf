@@ -1029,7 +1029,7 @@ export class BasePDFService {
           x: atX,
           y: result.nextY - pad.y - descents[i],
           width: Math.min(widthOf(i, startsLine), maxWidth),
-          height: result.height + 2 * pad.y + descents[i],
+          height: result.height + 2 * pad.y + descents[i] - this.boxInset(values[i], descents[i]),
           background: chip.background,
         });
       }
@@ -1162,18 +1162,41 @@ export class BasePDFService {
     return this.fontMetric(font, 'xHeight', 0.5) * fontSize;
   }
 
+  /** Height of the font's capital letters at `fontSize`. */
+  protected capHeight(font: PDFFont, fontSize: number) {
+    return this.fontMetric(font, 'capHeight', 0.7) * fontSize;
+  }
+
   /**
    * A height from the font's own metrics, as a share of the font size: the AFM value of a standard
-   * font (`XHeight`, in thousandths) or the fontkit value of an embedded one (in font
+   * font (`XHeight`, `CapHeight`, in thousandths) or the fontkit value of an embedded one (in font
    * units). `fallback` when the font has none.
    */
-  private fontMetric(font: PDFFont, name: 'xHeight', fallback: number) {
+  private fontMetric(font: PDFFont, name: 'xHeight' | 'capHeight', fallback: number) {
     const metrics = (font as unknown as { embedder?: { font?: Record<string, number> } }).embedder
       ?.font;
     const afm = metrics?.[name[0].toUpperCase() + name.slice(1)];
     if (afm) return afm / 1000;
     if (metrics?.[name] && metrics.unitsPerEm) return metrics[name] / metrics.unitsPerEm;
     return fallback;
+  }
+
+  /**
+   * How far to lower the top edge of a box drawn around text so the text looks centred in it. A
+   * line puts all its extra line height above the capitals, while a box ends `below` points under
+   * its last baseline, so without this the space above the text is the larger. `style` is the box's
+   * first line. Only the drawn edge moves: the text keeps its place.
+   */
+  boxInset(
+    style: { fontSize?: Size; font?: FontType; family?: FontFamily; leading?: Size } | undefined,
+    below: number,
+  ) {
+    if (!style) return 0;
+    const font = this.getFont(style.font ?? 'regular', style.family);
+    if (!font) return 0;
+    const size = this.fontSize(style.fontSize ?? 'md');
+    const above = this.lineHeight(size, style.leading) - this.capHeight(font, size);
+    return Math.max(above - below, 0);
   }
 
   drawIcon({ x, y, color: colorType, icon, page, size }: DrawIconParams) {

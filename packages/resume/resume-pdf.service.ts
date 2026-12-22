@@ -358,10 +358,15 @@ export class ResumePDFService extends ContentToPdfService {
       // The box ends its padding below the content, and the group's gap follows the box.
       const bottom = currentY + trailing - pad.y - this.descent('md');
       if (filled && background) {
+        // A band at the page edge or a full-height column stays where it starts.
+        const inset =
+          background.bleed || background.fullHeight || separator
+            ? 0
+            : this.boxInset(this.groupFirstLine(group), this.descent('md'));
         this.addBackgroundSpan({
           from: top.pageIndex,
           to: currentPageIndex,
-          top: top.y,
+          top: top.y - inset,
           bottom,
           x,
           width: outerWidth,
@@ -447,12 +452,20 @@ export class ResumePDFService extends ContentToPdfService {
         if (isFurther(reached, end)) end = reached;
       }
 
+      // One inset for the row, so the boxes' tops stay level.
+      const inset = Math.min(
+        ...row.map((entry) =>
+          entry.background?.bleed || entry.separator
+            ? 0
+            : this.boxInset(this.firstLine(entry.items), this.descent('md')),
+        ),
+      );
       for (const [column, entry] of row.entries()) {
         if (!entry.background) continue;
         this.addBackgroundSpan({
           from: top.pageIndex,
           to: end.pageIndex,
-          top: top.y,
+          top: top.y - inset,
           bottom: end.y,
           x: x + column * (columnWidth + space),
           width: columnWidth,
@@ -713,10 +726,14 @@ export class ResumePDFService extends ContentToPdfService {
       // The box's padding takes the place of the gap after the last item.
       const bottom = currentY + (wroteItems ? space : 0) - pad.y - this.descent('md');
       if (background && drawBackground) {
+        const inset =
+          background.bleed || separator
+            ? 0
+            : this.boxInset(this.firstLine(field.items), this.descent('md'));
         this.addBackgroundSpan({
           from: top.pageIndex,
           to: currentPageIndex,
-          top: top.y,
+          top: top.y - inset,
           bottom,
           x,
           width: maxWidth,
@@ -728,6 +745,25 @@ export class ResumePDFService extends ContentToPdfService {
     }
 
     return { currentY, currentX: x, pageIndex: currentPageIndex, marker };
+  }
+
+  /** Style of the first line drawn for `items`: the first with text, the largest value of a row. */
+  protected firstLine(items: Item[]) {
+    const item = items.find(hasText);
+    if (!item) return undefined;
+    if (item.type === 'text') return item.item;
+    if (item.type === 'content') return { fontSize: 'md' as Size, ...item.item };
+    const texts = item.item.texts.filter((txt) => !!txt.text);
+    return texts.reduce((a, b) => (this.fontSize(b.fontSize) > this.fontSize(a.fontSize) ? b : a));
+  }
+
+  /** Style of the first line a group draws: its label, else its first field or sub-group with content. */
+  protected groupFirstLine(group: Group<Item>): Parameters<typeof this.boxInset>[0] {
+    if (group.label?.text) return { ...group.label, font: group.label.font || 'semibold' };
+    const field = group.fields?.find((f) => hasContent({ fields: [f] }));
+    if (field) return this.firstLine(field.items);
+    const sub = group.groups?.find((g) => hasContent(g));
+    return sub ? this.groupFirstLine(sub) : undefined;
   }
 
   /**
@@ -941,10 +977,11 @@ export class ResumePDFService extends ContentToPdfService {
     const boxBottom = result.nextY - pad.y - this.descent(label.fontSize);
 
     if (label.background) {
+      const below = this.descent(label.fontSize);
       this.addBackgroundSpan({
         from: result.pageIndex,
         to: result.pageIndex,
-        top: boxTop,
+        top: boxTop - this.boxInset({ ...label, font: label.font || 'semibold' }, below),
         bottom: boxBottom,
         x: currentX,
         width: width - columnGap,
