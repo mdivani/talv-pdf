@@ -367,6 +367,9 @@ export class BasePDFService {
     // Half a point of slack: a value given exactly its own measured width (as rows do) must not wrap
     // because of floating-point rounding.
     const limit = maxWidth + 0.5;
+    // A text that fits as a whole is one line. Checking it word by word can say otherwise: a font
+    // kerns across spaces ("- Aug" in Times), so the words add up to more than the whole.
+    if (!/[\n\r]/.test(text) && getTextWidth(text) <= limit) return [text];
     const lines = breakTextIntoLines(text, wordBreaks, limit, getTextWidth);
 
     // A single word wider than the line (a URL, an email address) is broken by characters.

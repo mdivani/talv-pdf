@@ -756,6 +756,53 @@ describe('font sizes in points', () => {
   });
 });
 
+describe('a value that fits its line', () => {
+  // In Times, the space before a capital A is kerned, so "- Aug" is narrower as a whole than word
+  // by word. A date measured as a whole must not then wrap when it is checked word by word.
+  const template: Template = {
+    family: 'serif',
+    groups: [
+      section('experience', [
+        {
+          name: 'experience',
+          source: 'objects',
+          items: [
+            {
+              type: 'row',
+              keys: ['company', 'dateRange'],
+              item: {
+                justify: 'between',
+                containerWidth: 0,
+                texts: { company: style({ font: 'bold' }), dateRange: style() },
+              },
+            },
+          ],
+        },
+      ]),
+    ],
+  };
+
+  it.each(['Jun 2014 - Aug 2018', 'Jun 2014 - Apr 2015', 'Feb 2017 - Aug 2018'])(
+    'draws "%s" on one line beside the company',
+    async (dateRange) => {
+      for (const fontSize of ['sm', 'md', 'lg', 'xl'] as const) {
+        const experience = [exp('Fjord Talent', 'Contract', 'Developer', dateRange, [])];
+        const { texts } = await record(
+          template,
+          { name: 'Maya', role: 'Engineer', experience },
+          {
+            fontSize,
+          },
+        );
+        expect([fontSize, texts.map((t) => t.text.trim())]).toEqual([
+          fontSize,
+          ['Fjord Talent', dateRange],
+        ]);
+      }
+    },
+  );
+});
+
 describe('font families', () => {
   const template = (family?: Template['family']): Template => ({
     family,
