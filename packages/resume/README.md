@@ -242,13 +242,14 @@ Templates can also use three colors worked out from those:
 | `skillGroups`                  | `{ name, skills }[]`        | Skills in named groups, such as `{ name: 'Architecture', skills: ['Microservices'] }`. Keep `skills` filled as well.                              |
 | `headlineAchievements`         | `{ value, label }[]`        | Up to three results to lead with, such as `{ value: '1.2 million', label: 'patients on the platform' }`.                                          |
 | `experience`                   | `FormattedExperience[]`     | `jobTitle`, `company`, `companyWithEmploymentType`, `dateRange`, optional `employmentType`, `locationType`, `stack` (string[]) and `description`. |
+| `boardRoles`                   | `FormattedBoardRole[]`      | Board and advisory roles: `role`, `organisation`, `dateRange`, optional `organisationDescription` and `note`.                                     |
 | `education`                    | `FormattedEducation[]`      | `degree`, `school`, `dateRange`, optional `dateRangeShort` and `description`.                                                                     |
 | `projects`                     | `FormattedProject[]`        | `projectName`, `description`, optional `url`.                                                                                                     |
 | `recommendations`              | `FormattedRecommendation[]` | `recommendeeName`, `url`, `description`.                                                                                                          |
 
-Each entry in `experience`, `education`, `projects` and `recommendations` also needs a `kind` field that matches its section: `'experience'`, `'education'`, `'project'` or `'recommendation'`.
+Each entry in `experience`, `boardRoles`, `education`, `projects` and `recommendations` also needs a `kind` field that matches its section: `'experience'`, `'boardRole'`, `'education'`, `'project'` or `'recommendation'`.
 
-The built-in templates don't use `skillGroups`, `headlineAchievements` or `stack`; they are for templates built on top of the package.
+The built-in templates don't use `skillGroups`, `headlineAchievements`, `boardRoles` or `stack`; they are for templates built on top of the package.
 
 The built-in templates show `locationType` on an experience entry, such as `'Remote'`, next to the company. They show `dateRangeShort` on an education entry, such as `'2017 - 2021'`, under or beside the degree. If `dateRangeShort` is missing, no date is shown for that entry. An education entry's `description` is shown below it when there is one.
 
@@ -400,7 +401,7 @@ A label takes these extra settings:
 A field's `source` decides where its data comes from:
 
 - `'root'` reads top-level values of `ResumeData`, such as `name` or `email`. Each item's `name` is the key to read.
-- `'objects'` reads the array named by the field's `name`, such as `experience`. The items are repeated for every entry, and each item reads a key of that entry.
+- `'objects'` reads the array named by the field's `name`, such as `experience`. The items are repeated for every entry, and each item reads a key of that entry. A missing or empty array draws no entries.
 - `'strings'` reads a string array such as `skills`, and draws its single item once per string.
 
 A field can also take its own `label`, `separator` and `gap`, which work as they do on groups. A field label with `column` puts the label beside the field's values; the next field starts below whichever is longer.

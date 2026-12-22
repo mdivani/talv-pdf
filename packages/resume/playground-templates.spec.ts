@@ -85,3 +85,32 @@ describe.each(templates)('%s', (_, template) => {
     expect(shown.map((s) => s.section)).toEqual(['experience']);
   });
 });
+
+describe('executive board and advisory roles', () => {
+  const { executive } = playgroundTemplates;
+  const at = (texts: Array<{ text: string }>, value: string) =>
+    texts.findIndex((t) => t.text.trim() === value);
+
+  it('draws every board role after Experience and before Education', async () => {
+    const { texts } = await record(executive, fixtures.executive);
+    const joinedText = texts.map((t) => t.text).join(' ');
+    const heading = at(texts, 'Board and advisory roles');
+    expect(heading).toBeGreaterThan(at(texts, 'Experience'));
+    expect(heading).toBeLessThan(at(texts, 'Education'));
+    (fixtures.executive.boardRoles ?? []).forEach((entry) => {
+      // Long values wrap, so look for their first word after the heading.
+      const first = texts.findIndex(
+        (t, i) => i > heading && t.text.includes(entry.role.split(' ')[0]),
+      );
+      expect(first).toBeGreaterThan(heading);
+      expect(joinedText).toContain(entry.dateRange);
+    });
+    expect(joinedText).toContain('Quill Robotics');
+  });
+
+  it('draws nothing for the section when there are no board roles', async () => {
+    const { boardRoles: _, ...withoutBoard } = fixtures.executive;
+    const { texts } = await record(executive, withoutBoard);
+    expect(at(texts, 'Board and advisory roles')).toBe(-1);
+  });
+});

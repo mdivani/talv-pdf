@@ -5,4 +5,5 @@ export { compact } from './compact';
 export { minimal } from './minimal';
 export { skillsFirst } from './skills-first';
 export { graduate } from './graduate';
+export { executive } from './executive';
 export { engineDemo } from './engine-demo';

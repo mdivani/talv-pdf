@@ -1,5 +1,6 @@
 import type {
   Content,
+  FormattedBoardRole,
   FormattedEducation,
   FormattedExperience,
   FormattedProject,
@@ -85,4 +86,19 @@ export const rec = (
   url,
   description: para(text),
   kind: 'recommendation',
+});
+
+export const board = (
+  role: string,
+  organisation: string,
+  dateRange: string,
+  organisationDescription?: string,
+  note?: string,
+): FormattedBoardRole => ({
+  role,
+  organisation,
+  organisationDescription,
+  dateRange,
+  note,
+  kind: 'boardRole',
 });

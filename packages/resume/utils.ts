@@ -225,6 +225,10 @@ function mapFieldItems(field: Field<ItemStyle>, data: Record<string, string | an
     return subFields;
   }
 
+  // A missing list has no entries, like an empty one. Mapping the items against the top-level data
+  // instead would draw top-level values that share a key, such as `role`, as an entry.
+  if (source === 'objects') return [];
+
   if (Array.isArray(dataField) && field.source === 'strings') {
     return [
       {

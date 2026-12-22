@@ -269,6 +269,22 @@ export type FormattedProject = {
   kind: 'project';
 };
 
+/**
+ * A board seat or advisory role, such as a directorship, a committee chair, an advisory board seat or
+ * a board observer role. Kept apart from `experience`, where these roles would read as jobs.
+ */
+export type FormattedBoardRole = {
+  /** The seat held, for example `'Board member'`, `'Chair of the audit committee'` or `'Advisor'`. */
+  role: string;
+  organisation: string;
+  /** One line about the organisation, for example `'Series B fintech, 120 people'`. */
+  organisationDescription?: string;
+  dateRange: string;
+  /** An optional line about the role, for example what the committee oversaw. */
+  note?: string;
+  kind: 'boardRole';
+};
+
 export type ResumeData = {
   name: string;
   role: string;
@@ -279,6 +295,8 @@ export type ResumeData = {
   primaryProfile?: string;
   languages?: Array<string>;
   experience?: Array<FormattedExperience>;
+  /** Board and advisory roles. Templates that print them show them after `experience`. */
+  boardRoles?: Array<FormattedBoardRole>;
   education?: Array<FormattedEducation>;
   recommendations?: Array<FormattedRecommendation>;
   projects?: Array<FormattedProject>;

@@ -1,7 +1,7 @@
 import type { ResumeData } from '../types';
 import { formatUrl } from '../utils';
 
-/** Contact details shared by the entry, mid and senior fixtures. */
+/** Contact details shared by the entry, mid, senior and executive fixtures. */
 export const base: Omit<ResumeData, 'name' | 'role'> = {
   email: 'maya@lindqvist.dev',
   phone: '+44 20 7946 0958',

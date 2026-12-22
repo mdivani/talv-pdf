@@ -184,6 +184,32 @@ describe('when and unless', () => {
   });
 });
 
+describe('lists of objects', () => {
+  // `role` is also a top-level value, so a missing list must not fall back to the top-level data.
+  const template: Template = {
+    groups: [
+      section('boardRoles', [
+        { name: 'boardRoles', source: 'objects', items: [text('role'), text('organisation')] },
+      ]),
+    ],
+  };
+
+  it('draws one entry per object', async () => {
+    const boardRoles = [
+      { role: 'Advisor', organisation: 'Quill', dateRange: '2020', kind: 'boardRole' as const },
+    ];
+    const { texts } = await record(template, { ...mid, boardRoles });
+    expect(texts.map((t) => t.text)).toEqual(['Advisor', 'Quill']);
+  });
+
+  it('draws nothing when the list is missing or empty', async () => {
+    for (const boardRoles of [undefined, []]) {
+      const { texts } = await record(template, { ...mid, boardRoles });
+      expect(texts).toEqual([]);
+    }
+  });
+});
+
 describe('font families', () => {
   const template = (family?: Template['family']): Template => ({
     family,

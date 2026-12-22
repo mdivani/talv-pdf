@@ -28,6 +28,34 @@ exports[`ember draws as in 0.3.0 entry at xl 1`] = `
 }
 `;
 
+exports[`ember draws as in 0.3.0 executive at lg 1`] = `
+{
+  "calls": 71,
+  "hash": "8c3ba3a44d51ce9656a0f1785f50d416fd24e519",
+}
+`;
+
+exports[`ember draws as in 0.3.0 executive at md 1`] = `
+{
+  "calls": 64,
+  "hash": "b93483d9e92dc88a787b17749278961eea2c5425",
+}
+`;
+
+exports[`ember draws as in 0.3.0 executive at sm 1`] = `
+{
+  "calls": 63,
+  "hash": "e1556c3d3c72d36782564ea6c291b61a451c500a",
+}
+`;
+
+exports[`ember draws as in 0.3.0 executive at xl 1`] = `
+{
+  "calls": 73,
+  "hash": "1c1f9c7369e9548254c93a949ac9ac18ef10beab",
+}
+`;
+
 exports[`ember draws as in 0.3.0 international at lg 1`] = `
 {
   "calls": 37,
@@ -252,6 +280,34 @@ exports[`mint draws as in 0.3.0 entry at xl 1`] = `
 }
 `;
 
+exports[`mint draws as in 0.3.0 executive at lg 1`] = `
+{
+  "calls": 57,
+  "hash": "913723ff662d7c0173e2e22de6d10b82d0c828dc",
+}
+`;
+
+exports[`mint draws as in 0.3.0 executive at md 1`] = `
+{
+  "calls": 56,
+  "hash": "6ee47ab1e3a2bd9d411b0f62ff9a5ba25e428cfe",
+}
+`;
+
+exports[`mint draws as in 0.3.0 executive at sm 1`] = `
+{
+  "calls": 55,
+  "hash": "6f984348fe0851e5969d619a424e27b7f392ea2f",
+}
+`;
+
+exports[`mint draws as in 0.3.0 executive at xl 1`] = `
+{
+  "calls": 61,
+  "hash": "b3b14f6c2caf238aa7ef5bdb29c9f76ce35cdf8f",
+}
+`;
+
 exports[`mint draws as in 0.3.0 international at lg 1`] = `
 {
   "calls": 28,
@@ -473,6 +529,34 @@ exports[`talvio draws as in 0.3.0 entry at xl 1`] = `
 {
   "calls": 118,
   "hash": "71cf9115d7247331212d809bffee5d381e1845a8",
+}
+`;
+
+exports[`talvio draws as in 0.3.0 executive at lg 1`] = `
+{
+  "calls": 86,
+  "hash": "8b9b361972c9fd6036216c38ab9aaf03deb93d91",
+}
+`;
+
+exports[`talvio draws as in 0.3.0 executive at md 1`] = `
+{
+  "calls": 83,
+  "hash": "ea4add0f2437200fb304a2bf5537a43e001e24ac",
+}
+`;
+
+exports[`talvio draws as in 0.3.0 executive at sm 1`] = `
+{
+  "calls": 77,
+  "hash": "1d7045bd2aa5b75724f11a5071c5a97a0cbe3577",
+}
+`;
+
+exports[`talvio draws as in 0.3.0 executive at xl 1`] = `
+{
+  "calls": 89,
+  "hash": "a80e5ab769327d27394142b343bc42cb53b63568",
 }
 `;
 
