@@ -217,6 +217,28 @@ export interface Aside {
   rule?: { color?: Color; marker?: Color };
 }
 
+/**
+ * How to draw the entries of a list inside each entry, such as the roles of a job. An entry that has
+ * them is drawn as `heading`, then one sub-entry per object with `items`. An entry without them is
+ * drawn with the field's own `items`.
+ */
+export interface NestedEntries {
+  /** Key of the list inside the entry, such as `'roles'`. */
+  name: string;
+  /** Items for the group's heading, read from the entry: company, overall dates, description. */
+  heading: ItemStyle[];
+  /** Items for each sub-entry, read from the sub-entry. */
+  items: ItemStyle[];
+  /** Space between the lines of a sub-entry. Defaults to the field's `gap`. */
+  gap?: Size;
+  /** Space between sub-entries. Defaults to `'md'`: half of what separates two jobs. */
+  entryGap?: Size;
+  /** How many of `items` form a sub-entry's heading, as `headingItems` does for entries. */
+  headingItems?: number;
+  /** Indent of the sub-entries under the heading. None by default. */
+  indent?: Size;
+}
+
 export interface Field<T extends TemplateItem> extends Condition {
   name: string;
   gap?: Size;
@@ -240,6 +262,13 @@ export interface Field<T extends TemplateItem> extends Condition {
    * page. Defaults to 1.
    */
   headingItems?: number;
+  /**
+   * How to draw a list inside each entry, such as the roles of a job. Without it, an entry with
+   * roles is drawn as one ordinary entry per role. Not used with `columns`.
+   */
+  nested?: NestedEntries;
+  /** Set by the engine for an entry that has nested entries. Templates don't set it. */
+  subEntries?: Field<T>[];
   /** A box behind each entry. */
   background?: Background;
   /** Space between each entry's box and its content. */
@@ -258,7 +287,31 @@ export type FormattedExperience = {
   dateRange: string;
   /** Technologies or tools used in the role, such as `['TypeScript', 'Postgres']`. */
   stack?: Array<string>;
+  /**
+   * Roles held at this company, or projects done through this agency. With roles, the entry is a
+   * group: `company` and `dateRange` (the whole period) are its heading, `description` is an
+   * optional line about the company or the engagement, and `jobTitle` is empty.
+   */
+  roles?: Array<FormattedExperienceRole>;
+  /** What a group is: roles at one company (the default), or projects through an agency. */
+  groupKind?: 'company' | 'agency';
+  /** Lead with this entry, under "Relevant experience". */
+  featured?: boolean;
   kind: 'experience';
+};
+
+/** One role of an experience group: a job at the group's company, or a project through its agency. */
+export type FormattedExperienceRole = {
+  /** The person's job title in this role or on this project. */
+  jobTitle: string;
+  /** The client or project, for work done through an agency. */
+  client?: string;
+  dateRange: string;
+  employmentType?: string;
+  locationType?: string;
+  description?: Content;
+  stack?: Array<string>;
+  kind: 'experienceRole';
 };
 
 export type FormattedEducation = {
@@ -316,6 +369,8 @@ export type ResumeData = {
   primaryProfile?: string;
   languages?: Array<string>;
   experience?: Array<FormattedExperience>;
+  /** Set by the engine from the `featured` entries of `experience`. Callers don't pass it. */
+  featuredExperience?: Array<FormattedExperience>;
   /** Board and advisory roles. Templates that print them show them after `experience`. */
   boardRoles?: Array<FormattedBoardRole>;
   education?: Array<FormattedEducation>;

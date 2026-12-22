@@ -200,8 +200,39 @@ function mapTemplateGroups(
     }));
 }
 
+/** Key of the list of roles inside an experience entry. */
+const NESTED_KEY = 'roles';
+
+/**
+ * Turns an entry that holds a list of roles into one ordinary entry per role, for a template with no
+ * layout for roles. Each keeps the group's company; a role with a client names it first, so the job
+ * title stays where a job title goes. The group's own description has no place in a flat entry.
+ */
+export function expandNested(
+  entry: Record<string, any>,
+  key: string = NESTED_KEY,
+): Record<string, any>[] {
+  const nested = entry?.[key];
+  if (!Array.isArray(nested) || !nested.length) return [entry];
+
+  const { [key]: _, description: __, ...group } = entry;
+  return nested.map((role) => {
+    const company = role.client ? `${role.client} (via ${group.company})` : group.company;
+    const employmentType = role.employmentType ?? group.employmentType;
+    return {
+      ...group,
+      ...role,
+      company,
+      companyWithEmploymentType: employmentType ? `${company} • ${employmentType}` : company,
+      kind: 'experience',
+    };
+  });
+}
+
 function mapFieldItems(field: Field<ItemStyle>, data: Record<string, string | any>): Field<Item>[] {
-  const { items, join, source, name } = field;
+  // `subEntries` is the engine's own: a template's value for it is ignored.
+  const { subEntries: _, ...template } = field;
+  const { items, join, source, name } = template;
 
   const dataField = data[name];
 
@@ -212,15 +243,18 @@ function mapFieldItems(field: Field<ItemStyle>, data: Record<string, string | an
 
     return [
       {
-        ...field,
+        ...template,
         items: [joinedItem],
       },
     ];
   }
 
   if (Array.isArray(dataField) && source === 'objects') {
-    const subFields = dataField.map((dataItem) => {
-      return { ...field, items: mapTextItems(items, dataItem) };
+    // Without a layout for nested entries, each of them is drawn as an entry of its own.
+    const flat = !field.nested || (field.columns ?? 1) > 1;
+    const entries = flat ? dataField.flatMap((dataItem) => expandNested(dataItem)) : dataField;
+    const subFields = entries.map((dataItem) => {
+      return { ...template, items: mapTextItems(items, dataItem) };
     });
 
     return subFields;
@@ -233,13 +267,13 @@ function mapFieldItems(field: Field<ItemStyle>, data: Record<string, string | an
   if (Array.isArray(dataField) && field.source === 'strings') {
     return [
       {
-        ...field,
+        ...template,
         items: dataField.reduce((acc, data) => [...acc, ...mapTextItems(items, data)], []),
       },
     ];
   }
 
-  return [{ ...field, items: mapTextItems(items, data) }];
+  return [{ ...template, items: mapTextItems(items, data) }];
 }
 
 function mapTemplateFields(

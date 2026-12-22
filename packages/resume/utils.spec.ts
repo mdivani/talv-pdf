@@ -1,5 +1,7 @@
 import { splitLongLine } from './pdf.service';
+import { para } from './fixtures/helpers';
 import {
+  expandNested,
   linkFor,
   getFontSize,
   getLineHeight,
@@ -227,5 +229,68 @@ describe('splitLongLine', () => {
       'github.com/mayalq/',
       'pocket-budget',
     ]);
+  });
+});
+
+describe('expandNested', () => {
+  const group = {
+    company: 'Northwind',
+    companyWithEmploymentType: 'Northwind • Full-time',
+    employmentType: 'Full-time',
+    jobTitle: '',
+    dateRange: '2020 - Present',
+    description: para('About Northwind.'),
+    featured: true,
+    kind: 'experience',
+    roles: [
+      {
+        jobTitle: 'Staff Engineer',
+        dateRange: '2024 - Present',
+        description: para('A'),
+        kind: 'experienceRole',
+      },
+      {
+        jobTitle: 'Lead',
+        dateRange: '2020 - 2023',
+        employmentType: 'Contract',
+        kind: 'experienceRole',
+      },
+    ],
+  };
+
+  it('makes one ordinary entry per role, with the company repeated', () => {
+    const [first, second] = expandNested(group);
+    expect(first).toMatchObject({
+      company: 'Northwind',
+      jobTitle: 'Staff Engineer',
+      dateRange: '2024 - Present',
+      description: para('A'),
+      featured: true,
+      kind: 'experience',
+    });
+    expect(first.roles).toBeUndefined();
+    expect(second).toMatchObject({
+      jobTitle: 'Lead',
+      employmentType: 'Contract',
+      companyWithEmploymentType: 'Northwind • Contract',
+    });
+    // The group's own description has no place in a flat entry.
+    expect(second.description).toBeUndefined();
+  });
+
+  it('names the client before the agency', () => {
+    const [entry] = expandNested({
+      ...group,
+      groupKind: 'agency',
+      roles: [{ ...group.roles[0], client: 'Acme' }],
+    });
+    expect(entry.company).toBe('Acme (via Northwind)');
+    expect(entry.companyWithEmploymentType).toBe('Acme (via Northwind) • Full-time');
+  });
+
+  it('returns an entry without roles, or with none, as it is', () => {
+    const plain = { company: 'Brightline', jobTitle: 'Developer', kind: 'experience' };
+    expect(expandNested(plain)).toEqual([plain]);
+    expect(expandNested({ ...plain, roles: [] })).toEqual([{ ...plain, roles: [] }]);
   });
 });
