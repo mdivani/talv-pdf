@@ -1,7 +1,8 @@
 import { splitLongLine } from './pdf.service';
-import { para } from './fixtures/helpers';
+import { exp, para } from './fixtures/helpers';
 import {
   expandNested,
+  splitFeatured,
   linkFor,
   getFontSize,
   getLineHeight,
@@ -292,5 +293,64 @@ describe('expandNested', () => {
     const plain = { company: 'Brightline', jobTitle: 'Developer', kind: 'experience' };
     expect(expandNested(plain)).toEqual([plain]);
     expect(expandNested({ ...plain, roles: [] })).toEqual([{ ...plain, roles: [] }]);
+  });
+});
+
+describe('splitFeatured', () => {
+  const a = exp('A', 'Full-time', 'Job A', '2024', []);
+  const b = { ...exp('B', 'Full-time', 'Job B', '2020', []), featured: true };
+  const c = exp('C', 'Full-time', 'Job C', '2016', []);
+  const d: ResumeData = { name: 'Maya', role: 'Engineer' };
+  const field = (name: string) => ({ name, source: 'objects' as const, items: [] });
+  const plain: Template = { groups: [{ width: 'full', fields: [field('experience')] }] };
+  const both: Template = {
+    groups: [
+      {
+        width: 'full',
+        // Found at any depth.
+        groups: [{ width: 'full', fields: [field('featuredExperience')] }],
+      },
+      { width: 'full', fields: [field('experience')] },
+    ],
+  };
+
+  it('moves the featured entries into their own list, each list in the given order', () => {
+    const result = splitFeatured({ ...d, experience: [a, b, c] }, both);
+    expect(result.featuredExperience).toEqual([b]);
+    expect(result.experience).toEqual([a, c]);
+  });
+
+  it('leaves one list for a template without a featured section', () => {
+    const result = splitFeatured({ ...d, experience: [a, b, c] }, plain);
+    expect(result.experience).toEqual([a, b, c]);
+    expect(result.featuredExperience).toBeUndefined();
+  });
+
+  it('leaves one list when every entry is featured, or none', () => {
+    const all = [a, b, c].map((entry) => ({ ...entry, featured: true }));
+    expect(splitFeatured({ ...d, experience: all }, both)).toMatchObject({
+      experience: all,
+      featuredExperience: undefined,
+    });
+    expect(splitFeatured({ ...d, experience: [a, c] }, both)).toMatchObject({
+      experience: [a, c],
+      featuredExperience: undefined,
+    });
+  });
+
+  it("ignores a caller's own featured list", () => {
+    const passed = { ...d, experience: [a, b, c], featuredExperience: [a] };
+    expect(splitFeatured(passed, plain).featuredExperience).toBeUndefined();
+    expect(splitFeatured(passed, plain).experience).toEqual([a, b, c]);
+    expect(splitFeatured(passed, both).featuredExperience).toEqual([b]);
+  });
+
+  it('does not change what it is given', () => {
+    const experience = [a, b, c];
+    const data = { ...d, experience };
+    splitFeatured(data, both);
+    expect(data.experience).toBe(experience);
+    expect(experience).toEqual([a, b, c]);
+    expect(data).not.toHaveProperty('featuredExperience');
   });
 });

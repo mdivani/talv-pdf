@@ -626,6 +626,17 @@ describe('nested entries across pages', () => {
   });
 });
 
+describe('featured experience', () => {
+  const titles = (fixtures.featured.experience ?? []).map((entry) => entry.jobTitle);
+
+  it('draws every entry once, in the given order, in a template with one experience section', async () => {
+    const template: Template = { groups: [section('experience', [experience()])] };
+    const { texts } = await record(template, fixtures.featured);
+    const drawn = texts.map((t) => t.text).filter((value) => titles.includes(value));
+    expect(drawn).toEqual(titles);
+  });
+});
+
 describe('font families', () => {
   const template = (family?: Template['family']): Template => ({
     family,

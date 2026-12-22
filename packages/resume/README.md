@@ -232,27 +232,50 @@ Templates can also use three colors worked out from those:
 
 `ResumeData` holds the resume content. Only `name` and `role` are required. Sections with no data are skipped.
 
-| Field                          | Type                        | Notes                                                                                                                                             |
-| ------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`, `role`                 | string                      | Required.                                                                                                                                         |
-| `description`                  | string                      | Summary paragraph.                                                                                                                                |
-| `email`, `phone`, `location`   | string                      | Contact details.                                                                                                                                  |
-| `primaryProfile`               | string                      | Main profile link. A LinkedIn URL gets the LinkedIn icon automatically.                                                                           |
-| `links`                        | `{ url, label? }[]`         | Extra links.                                                                                                                                      |
-| `skills`, `tools`, `languages` | string[]                    | Simple lists.                                                                                                                                     |
-| `skillGroups`                  | `{ name, skills }[]`        | Skills in named groups, such as `{ name: 'Architecture', skills: ['Microservices'] }`. Keep `skills` filled as well.                              |
-| `headlineAchievements`         | `{ value, label }[]`        | Up to three results to lead with, such as `{ value: '1.2 million', label: 'patients on the platform' }`.                                          |
-| `experience`                   | `FormattedExperience[]`     | `jobTitle`, `company`, `companyWithEmploymentType`, `dateRange`, optional `employmentType`, `locationType`, `stack` (string[]) and `description`. |
-| `boardRoles`                   | `FormattedBoardRole[]`      | Board and advisory roles: `role`, `organisation`, `dateRange`, optional `organisationDescription` and `note`.                                     |
-| `education`                    | `FormattedEducation[]`      | `degree`, `school`, `dateRange`, optional `dateRangeShort` and `description`.                                                                     |
-| `projects`                     | `FormattedProject[]`        | `projectName`, `description`, optional `url`.                                                                                                     |
-| `recommendations`              | `FormattedRecommendation[]` | `recommendeeName`, `url`, `description`.                                                                                                          |
+| Field                          | Type                        | Notes                                                                                                                                                                                                                                                                                        |
+| ------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`, `role`                 | string                      | Required.                                                                                                                                                                                                                                                                                    |
+| `description`                  | string                      | Summary paragraph.                                                                                                                                                                                                                                                                           |
+| `email`, `phone`, `location`   | string                      | Contact details.                                                                                                                                                                                                                                                                             |
+| `primaryProfile`               | string                      | Main profile link. A LinkedIn URL gets the LinkedIn icon automatically.                                                                                                                                                                                                                      |
+| `links`                        | `{ url, label? }[]`         | Extra links.                                                                                                                                                                                                                                                                                 |
+| `skills`, `tools`, `languages` | string[]                    | Simple lists.                                                                                                                                                                                                                                                                                |
+| `skillGroups`                  | `{ name, skills }[]`        | Skills in named groups, such as `{ name: 'Architecture', skills: ['Microservices'] }`. Keep `skills` filled as well.                                                                                                                                                                         |
+| `headlineAchievements`         | `{ value, label }[]`        | Up to three results to lead with, such as `{ value: '1.2 million', label: 'patients on the platform' }`.                                                                                                                                                                                     |
+| `experience`                   | `FormattedExperience[]`     | `jobTitle`, `company`, `companyWithEmploymentType`, `dateRange`, optional `employmentType`, `locationType`, `stack` (string[]) and `description`. Optional `roles`, `groupKind` and `featured`: see [Experience groups and featured experience](#experience-groups-and-featured-experience). |
+| `featuredExperience`           | set by the engine           | The `featured` entries of `experience`, for templates with a section for them. Don't pass it.                                                                                                                                                                                                |
+| `boardRoles`                   | `FormattedBoardRole[]`      | Board and advisory roles: `role`, `organisation`, `dateRange`, optional `organisationDescription` and `note`.                                                                                                                                                                                |
+| `education`                    | `FormattedEducation[]`      | `degree`, `school`, `dateRange`, optional `dateRangeShort` and `description`.                                                                                                                                                                                                                |
+| `projects`                     | `FormattedProject[]`        | `projectName`, `description`, optional `url`.                                                                                                                                                                                                                                                |
+| `recommendations`              | `FormattedRecommendation[]` | `recommendeeName`, `url`, `description`.                                                                                                                                                                                                                                                     |
 
 Each entry in `experience`, `boardRoles`, `education`, `projects` and `recommendations` also needs a `kind` field that matches its section: `'experience'`, `'boardRole'`, `'education'`, `'project'` or `'recommendation'`.
 
 The built-in templates don't use `skillGroups`, `headlineAchievements`, `boardRoles` or `stack`; they are for templates built on top of the package.
 
 The built-in templates show `locationType` on an experience entry, such as `'Remote'`, next to the company. They show `dateRangeShort` on an education entry, such as `'2017 - 2021'`, under or beside the degree. If `dateRangeShort` is missing, no date is shown for that entry. An education entry's `description` is shown below it when there is one.
+
+### Experience groups and featured experience
+
+An experience entry with `roles` is a group: several roles at one company, or several projects through one agency (`groupKind: 'agency'`). Its `company` and `dateRange` (the whole period) are the heading, its `description` is an optional line about the company, and its `jobTitle` is empty. Each role has a `jobTitle`, a `dateRange`, `kind: 'experienceRole'`, and optionally a `client` (the client or project, for agency work), `employmentType`, `locationType`, `description` and `stack`.
+
+```ts
+{
+  kind: 'experience',
+  company: 'Northwind Health',
+  companyWithEmploymentType: 'Northwind Health',
+  jobTitle: '',
+  dateRange: 'Mar 2020 - Present',
+  roles: [
+    { kind: 'experienceRole', jobTitle: 'Staff Software Engineer', dateRange: 'Jan 2024 - Present', description },
+    { kind: 'experienceRole', jobTitle: 'Engineering Lead', dateRange: 'Mar 2020 - Dec 2023', description },
+  ],
+}
+```
+
+A template draws roles with the [`nested`](#fields) option of its experience field. A template without it draws one ordinary entry per role, with the company repeated; a role with a client reads "client (via agency)".
+
+Set `featured: true` on the entries to lead with. When some but not all entries are featured, and the template has a field named `featuredExperience`, the engine moves the featured entries into that list and leaves the rest in `experience`; each keeps its order. The built-in templates print them as "Relevant experience" and "Additional experience". In every other case the one list is drawn as given.
 
 ### Rich text
 

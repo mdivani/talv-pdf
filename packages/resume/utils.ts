@@ -123,7 +123,38 @@ export function mapDataToTemplate(
     template.groups && orderSections(template.groups, sectionOrder, template.defaultSectionOrder);
 
   return {
-    groups: groups && mapTemplateGroups(groups, data),
+    groups: groups && mapTemplateGroups(groups, splitFeatured(data, template)),
+  };
+}
+
+/** Key of the list the engine fills with the featured entries of `experience`. */
+const FEATURED_KEY = 'featuredExperience';
+
+/** True when a field of the template, at any depth, reads the list `name`. */
+function hasField(groups: Group<ItemStyle>[] = [], name: string): boolean {
+  return groups.some(
+    (group) => group.fields?.some((field) => field.name === name) || hasField(group.groups, name),
+  );
+}
+
+/**
+ * Moves the `featured` entries of `experience` into `featuredExperience`, for a template that has a
+ * section for them, when some but not all entries are featured. In every other case the one list
+ * stays as given: a template without the section draws every entry, and when everything is
+ * featured, nothing is. A `featuredExperience` the caller passed is ignored.
+ */
+export function splitFeatured(data: ResumeData, template: Template): ResumeData {
+  const experience = data.experience ?? [];
+  const featured = experience.filter((entry) => entry.featured);
+  const split =
+    featured.length > 0 &&
+    featured.length < experience.length &&
+    hasField(template.groups, FEATURED_KEY);
+
+  return {
+    ...data,
+    experience: split ? experience.filter((entry) => !entry.featured) : data.experience,
+    [FEATURED_KEY]: split ? featured : undefined,
   };
 }
 
