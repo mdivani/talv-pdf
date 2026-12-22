@@ -41,7 +41,7 @@ The playground renders templates in the browser straight from the package source
 yarn playground
 ```
 
-This opens `http://localhost:5173`. Pick a template, a fixture, fonts, an accent color and a type scale in the sidebar. The accent swatches are the colors offered in the Talvio web app. The fonts are either the built-in Helvetica, Times and Courier, Inter, or Inter with Source Serif 4 and IBM Plex Mono, downloaded from their publishers' releases. Your choices are kept in the URL, so you can bookmark or share a view. There are three views:
+This opens `http://localhost:5173`. The **Watermark** switch draws the Talvio logo (`playground/logo-horizontal.svg`) on every page, as the `watermark.svg` option does. Pick a template, a fixture, fonts, an accent color and a type scale in the sidebar. The accent swatches are the colors offered in the Talvio web app. The fonts are either the built-in Helvetica, Times and Courier, Inter, or Inter with Source Serif 4 and IBM Plex Mono, downloaded from their publishers' releases. Your choices are kept in the URL, so you can bookmark or share a view. There are three views:
 
 | View                     | Shows                                                                            |
 | ------------------------ | -------------------------------------------------------------------------------- |

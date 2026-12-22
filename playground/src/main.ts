@@ -8,6 +8,8 @@ import workerSrc from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import type { ResumeData, Size, Template } from '@resume/types';
 import * as initialRegistry from './registry';
 import { FONT_CHOICES, type Font } from './fonts';
+// The logo drawn as the watermark when the sidebar's switch is on.
+import logo from '../logo-horizontal.svg?raw';
 
 GlobalWorkerOptions.workerSrc = workerSrc;
 
@@ -35,6 +37,8 @@ type State = {
   leading: Size;
   /** Starts a bullet's wrapped lines under its text. */
   hangingIndent: boolean;
+  /** Draws the Talvio logo (`playground/logo-horizontal.svg`) as the watermark on every page. */
+  watermark: boolean;
   /** The page's top and bottom margin in points, on every page. */
   marginY: number;
   zoomSingle: number;
@@ -83,6 +87,7 @@ const DEFAULT_STATE: State = {
   color: SWATCHES.Talvio,
   fontSize: 'md',
   ...(PRESETS.defaults as Pick<State, 'leading' | 'hangingIndent' | 'marginY'>),
+  watermark: false,
   zoomSingle: 1,
   zoomGrid: 0.45,
 };
@@ -111,6 +116,7 @@ const el = {
   fontSize: $<HTMLSelectElement>('fontSize'),
   leading: $<HTMLSelectElement>('leading'),
   hangingIndent: $<HTMLInputElement>('hangingIndent'),
+  watermark: $<HTMLInputElement>('watermark'),
   marginY: $<HTMLSelectElement>('marginY'),
   presetBefore: $<HTMLButtonElement>('preset-before'),
   presetDefaults: $<HTMLButtonElement>('preset-defaults'),
@@ -158,6 +164,7 @@ function syncControls() {
   el.fontSize.value = state.fontSize;
   el.leading.value = state.leading;
   el.hangingIndent.checked = state.hangingIndent;
+  el.watermark.checked = state.watermark;
   el.marginY.value = String(state.marginY);
   const preset = (p: Partial<State>) =>
     (Object.keys(p) as Array<keyof State>).every((key) => state[key] === p[key]);
@@ -209,6 +216,7 @@ const renderKey = () =>
     state.fontSize,
     state.leading,
     state.hangingIndent,
+    state.watermark,
     state.marginY,
   ]);
 
@@ -223,6 +231,7 @@ function getService() {
         leading: state.leading,
         isPreview: false,
         hangingIndent: state.hangingIndent,
+        watermark: state.watermark ? { svg: logo } : undefined,
         screen: { ...DEFAULT_SCREEN, paddingY: state.marginY },
       });
       return next;
@@ -380,6 +389,7 @@ function update(patch: Partial<State>, redrawOnly = false) {
   // The indent and margins are set when the service is created, so a change needs a new one.
   if (
     (patch.hangingIndent !== undefined && patch.hangingIndent !== state.hangingIndent) ||
+    (patch.watermark !== undefined && patch.watermark !== state.watermark) ||
     (patch.marginY !== undefined && patch.marginY !== state.marginY)
   ) {
     service = null;
@@ -398,6 +408,7 @@ el.font.addEventListener('change', () => update({ font: el.font.value as Font })
 el.color.addEventListener('input', () => update({ color: el.color.value }));
 el.fontSize.addEventListener('change', () => update({ fontSize: el.fontSize.value as Size }));
 el.leading.addEventListener('change', () => update({ leading: el.leading.value as Size }));
+el.watermark.addEventListener('change', () => update({ watermark: el.watermark.checked }));
 el.hangingIndent.addEventListener('change', () =>
   update({ hangingIndent: el.hangingIndent.checked }),
 );

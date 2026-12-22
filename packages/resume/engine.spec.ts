@@ -6,6 +6,7 @@ import {
   PDFPage,
   PDFRawStream,
   PDFString,
+  RGB,
   StandardFonts,
   decodePDFRawStream,
 } from 'pdf-lib';
@@ -801,6 +802,95 @@ describe('a value that fits its line', () => {
       }
     },
   );
+});
+
+describe('svg watermark', () => {
+  // Two shapes: one in a group that scales and moves it, one as drawn. 200 by 50 units.
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50">' +
+    '<g transform="translate(10 0) scale(0.5)"><path fill="#0B7A5E" d="M0,0 L100,0 L100,100 Z"></path></g>' +
+    '<path fill="#0d0d0d" d="M100 0 H200 V50 H100 Z"/>' +
+    '<path fill="none" d="M0 0 H10"/>' +
+    '</svg>';
+  type Call = { path: string; x: number; y: number; scale: number; color: string; page: number };
+
+  const render = async (watermark: object, data: ResumeData = mid) => {
+    const calls: Call[] = [];
+    const pages = new Map<PDFPage, number>();
+    const { drawSvgPath } = PDFPage.prototype;
+    const spy = jest.spyOn(PDFPage.prototype, 'drawSvgPath').mockImplementation(function (
+      this: PDFPage,
+      path,
+      options = {},
+    ) {
+      if (!pages.has(this)) pages.set(this, pages.size);
+      const { red = 0, green = 0, blue = 0 } = (options.color ?? {}) as RGB;
+      calls.push({
+        path,
+        x: options.x ?? 0,
+        y: options.y ?? 0,
+        scale: options.scale ?? 1,
+        color: [red, green, blue].map((c) => Math.round(c * 255)).join(','),
+        page: pages.get(this) as number,
+      });
+      return drawSvgPath.call(this, path, options);
+    });
+    try {
+      const service = new ResumePDFService();
+      await service.create({ isPreview: false, watermark } as never);
+      await service.generate({ data, template: talvio });
+    } finally {
+      spy.mockRestore();
+    }
+    return calls.filter((call) => call.path.startsWith('M0,0') || call.path.startsWith('M100 0'));
+  };
+
+  it('draws each filled shape of the svg, 14 points tall at its own proportions, bottom left', async () => {
+    const calls = await render({ svg });
+    const [group, plain, ...rest] = calls.filter((call) => call.page === 0);
+    expect(rest).toEqual([]);
+    // 14 points for 50 units: 0.28 a unit. The group's shape is scaled by half and moved 10 units.
+    expect(plain).toMatchObject({ x: 10, color: '13,13,13' });
+    expect(plain.scale).toBeCloseTo(0.28);
+    expect(plain.y).toBeCloseTo(5 + 14);
+    expect(group.scale).toBeCloseTo(0.14);
+    expect(group.x).toBeCloseTo(10 + 10 * 0.28);
+    expect(group.y).toBeCloseTo(5 + 14);
+    expect(group.color).toBe('11,122,94');
+  });
+
+  it('draws it on every page', async () => {
+    const calls = await render({ svg }, multiPage);
+    const pages = new Set(calls.map((call) => call.page));
+    expect(pages.size).toBeGreaterThan(1);
+    expect(calls).toHaveLength(2 * pages.size);
+  });
+
+  it('puts a text watermark after the logo', async () => {
+    const xs: number[] = [];
+    const { drawText } = PDFPage.prototype;
+    const spy = jest.spyOn(PDFPage.prototype, 'drawText').mockImplementation(function (
+      this: PDFPage,
+      text,
+      options = {},
+    ) {
+      if (text === 'Made with Talvio') xs.push(options.x ?? 0);
+      return drawText.call(this, text, options);
+    });
+    try {
+      const service = new ResumePDFService();
+      await service.create({
+        isPreview: false,
+        watermark: { svg, text: 'Made with Talvio' },
+      } as never);
+      await service.generate({ data: mid, template: talvio });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(xs.length).toBeGreaterThan(0);
+    // The logo is 56 points wide: 200 units at 0.28, from x = 10.
+    xs.forEach((x) => expect(x).toBeGreaterThan(10 + 56));
+  });
 });
 
 describe('font families', () => {

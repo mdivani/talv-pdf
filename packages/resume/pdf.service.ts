@@ -23,7 +23,17 @@ import {
   stroke,
 } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { contrastRatio, fromHexStr, getIconPath, getLinkIconType, mixColors } from './utils';
+import {
+  contrastRatio,
+  fromHexStr,
+  getIconPath,
+  getLinkIconType,
+  mixColors,
+  parseSvg,
+} from './utils';
+
+/** How tall an SVG watermark is drawn, in points. */
+const WATERMARK_HEIGHT = 14;
 
 /** Characters that reach below the underline in the standard fonts, which carry no glyph boxes. */
 const DESCENDERS = 'gjpqyQ,;()[]{}|@$';
@@ -655,6 +665,23 @@ export class BasePDFService {
     const page = await this.$document.addPage([this.$width, this.$height]);
 
     if (this.$watermark) {
+      // The text goes after the mark: a logo, an image, or nothing.
+      let textX = 28;
+
+      if (this.$watermark.svg) {
+        const { width, height, shapes } = parseSvg(this.$watermark.svg);
+        const size = height ? WATERMARK_HEIGHT / height : 0;
+        for (const shape of shapes) {
+          page.drawSvgPath(shape.d, {
+            x: 10 + size * shape.x,
+            y: 5 + WATERMARK_HEIGHT - size * shape.y,
+            scale: size * shape.scale,
+            color: fromHexStr(shape.fill),
+          });
+        }
+        textX = 10 + size * width + 6;
+      }
+
       if (this.$watermark.url) {
         const logoBytes = await fetchImage(this.$watermark.url);
         const logo = await this.$document.embedPng(logoBytes as unknown as Uint8Array);
@@ -672,7 +699,7 @@ export class BasePDFService {
           ? fromHexStr(this.$watermark.color)
           : this.$colors.primary;
         page.drawText(this.encodable(this.$watermark.text), {
-          x: 28,
+          x: textX,
           y: 10,
           size: this.fontSize('sm'),
           color,

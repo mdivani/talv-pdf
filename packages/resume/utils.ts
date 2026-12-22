@@ -27,6 +27,69 @@ import {
 } from './types';
 import { fontSizeMap, fontScaleMap, leadingMap, mapSeparator, SpacingMap, svg } from './constants';
 
+/** A filled shape of an SVG, with where its path's units land: `scale` units per unit, moved by `x`, `y`. */
+export type SvgShape = { d: string; fill: string; scale: number; x: number; y: number };
+
+/** `p => scale * p + (x, y)`: the transforms an SVG watermark supports, composed. */
+type Placement = { scale: number; x: number; y: number };
+
+const compose = (outer: Placement, inner: Placement): Placement => ({
+  scale: outer.scale * inner.scale,
+  x: outer.scale * inner.x + outer.x,
+  y: outer.scale * inner.y + outer.y,
+});
+
+/** The placement of an SVG `transform`: translate and even scale, applied right to left. */
+function parseTransform(transform = ''): Placement {
+  const steps = [...transform.matchAll(/(translate|scale)\(([^)]*)\)/g)];
+  return steps.reduce<Placement>(
+    (placement, [, name, args]) => {
+      const [a = 0, b] = args
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map(Number);
+      const step = name === 'translate' ? { scale: 1, x: a, y: b ?? 0 } : { scale: a, x: 0, y: 0 };
+      return compose(placement, step);
+    },
+    { scale: 1, x: 0, y: 0 },
+  );
+}
+
+/**
+ * The size of an SVG (its `viewBox`) and its filled paths, each placed by the transforms of the
+ * groups around it and its own, relative to the top left of the view box. Fills are inherited from
+ * groups; a path without one is black, and one with `fill="none"` is left out.
+ */
+export function parseSvg(svg: string): { width: number; height: number; shapes: SvgShape[] } {
+  const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+  const [minX = 0, minY = 0, width = 0, height = 0] = (
+    attr(svg.match(/<svg[^>]*>/)?.[0] ?? '', 'viewBox') ?? ''
+  )
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map(Number);
+  const root: Placement = { scale: 1, x: -minX, y: -minY };
+  const stack: Array<{ placement: Placement; fill?: string }> = [{ placement: root }];
+  const shapes: SvgShape[] = [];
+
+  for (const [tag] of svg.matchAll(/<\/?(?:g|path)\b[^>]*>/g)) {
+    const top = stack[stack.length - 1];
+    if (tag.startsWith('</g')) {
+      if (stack.length > 1) stack.pop();
+      continue;
+    }
+    const placement = compose(top.placement, parseTransform(attr(tag, 'transform')));
+    const fill = attr(tag, 'fill') ?? top.fill;
+    if (tag.startsWith('<g')) {
+      if (!tag.endsWith('/>')) stack.push({ placement, fill });
+      continue;
+    }
+    const d = attr(tag, 'd');
+    if (d && fill !== 'none') shapes.push({ d, fill: fill ?? '#000000', ...placement });
+  }
+  return { width, height, shapes };
+}
+
 export const getFontSize = (fontSize: TextSize, fontScale: Size = 'md') => {
   const points = typeof fontSize === 'number' ? fontSize : fontSizeMap[fontSize];
   return points * fontScaleMap[fontScale];

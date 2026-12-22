@@ -79,7 +79,13 @@ export type CustomFont = {
 
 export type Watermark = {
   text?: string;
+  /** A PNG, drawn 14 by 16 points. */
   url?: string;
+  /**
+   * An SVG document, drawn 14 points tall at its own proportions. Its filled `path` elements are
+   * drawn, with the transforms of their groups (translate and an even scale); other elements are not.
+   */
+  svg?: string;
   color?: string;
 };
 
