@@ -192,8 +192,25 @@ export class ResumePDFService extends ContentToPdfService {
       height += this.itemHeight(item, inner);
       count++;
     }
+    height += Math.max(count - 1, 0) * space;
 
-    return height + Math.max(count - 1, 0) * space;
+    // A group's sub-entries follow its heading, each a gap below the last.
+    for (const entry of field.subEntries ?? []) {
+      height += (count++ ? space : 0) + this.entryHeight(entry, inner);
+    }
+
+    return height;
+  }
+
+  /**
+   * Room the start of an entry needs: its first line, and what `entryHeadHeight` keeps with it.
+   * Nothing for no entry.
+   */
+  protected entryStartHeight(entry: Field<Item> | undefined, width: number) {
+    const first = entry?.items.find(hasText);
+    if (!first) return 0;
+    const size = first.type === 'text' ? first.item.fontSize : 'md';
+    return this.lineHeight(this.fontSize(size)) + this.entryHeadHeight(first, width);
   }
 
   /**
@@ -657,12 +674,22 @@ export class ResumePDFService extends ContentToPdfService {
       // content: its first line only goes on this page if the rest of it and a little of what
       // follows fit too.
       const rest = asideItem ? items.filter((item) => item !== asideItem) : items;
-      const head = field.source === 'objects' && rest.length > 1 ? rest.findIndex(hasText) : -1;
-      // With `headingItems`, the items after the first that belong to the heading come along too.
-      const headingItems = Math.max((field.headingItems ?? 1) - 1, 0);
+      const head =
+        field.source === 'objects' && (rest.length > 1 || subEntries)
+          ? rest.findIndex(hasText)
+          : -1;
       const after = head < 0 ? [] : rest.slice(head + 1).filter(hasText);
-      // The space above the content that follows the heading belongs to the look-ahead too.
-      const contentTop = this.spacing(after[headingItems]?.margins?.top);
+      // With `headingItems`, the items after the first that belong to the heading come along too.
+      // All of a group's items are its heading.
+      const headingItems = subEntries ? after.length : Math.max((field.headingItems ?? 1) - 1, 0);
+      // The space above the content that follows the heading belongs to the look-ahead too. For a
+      // group, what follows is its first sub-entry: that one's first line, and what it keeps with it.
+      const contentTop = subEntries
+        ? this.entryStartHeight(
+            subEntries.find((entry) => hasContent({ fields: [entry] })),
+            itemWidth,
+          )
+        : this.spacing(after[headingItems]?.margins?.top);
       const headingRest =
         head < 0
           ? 0
@@ -719,7 +746,12 @@ export class ResumePDFService extends ContentToPdfService {
           x: itemX,
           pageIndex: currentPageIndex,
           maxWidth: itemWidth,
-          keepWithNext: index === head ? this.entryHeadHeight(item, itemWidth) + headingRest : 0,
+          // A group's heading has no content of its own after it: its first sub-entry is counted
+          // in `headingRest`.
+          keepWithNext:
+            index === head
+              ? (subEntries ? 0 : this.entryHeadHeight(item, itemWidth)) + headingRest
+              : 0,
         });
 
         currentY = result.currentY - this.spacing(bottom) - space;

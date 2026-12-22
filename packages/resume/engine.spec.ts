@@ -557,6 +557,75 @@ describe('nested entries', () => {
   });
 });
 
+describe('nested entries across pages', () => {
+  const template: Template = {
+    groups: [
+      section('experience', [
+        {
+          name: 'experience',
+          source: 'objects',
+          gap: 'sm',
+          entryGap: 'lg',
+          items: [text('jobTitle'), text('company')],
+          nested: {
+            name: 'roles',
+            heading: [text('company'), text('dateRange')],
+            items: [
+              text('jobTitle'),
+              text('dateRange'),
+              { type: 'content', name: 'description', margins: { top: 'sm' } },
+            ],
+          },
+        },
+      ]),
+    ],
+  };
+  const job = (index: number) => ({
+    ...exp(`Company ${index}`, 'Full-time', `Job ${index}`, '2010 - 2011', []),
+    description: undefined,
+  });
+  const pageOf = (texts: DrawnText[], value: string) => texts.find((t) => t.text === value)!.page;
+
+  it('moves a group heading to the next page with its first role', async () => {
+    // Enough jobs before the group to push its heading to every position near a page's end.
+    for (let before = 15; before <= 32; before++) {
+      const experience = [
+        ...Array.from({ length: before }, (_, index) => job(index)),
+        group('Northwind', '2020 - Present', [
+          role('Staff Engineer', '2024 - Present', ['First bullet.', 'Second bullet.']),
+        ]),
+      ];
+      const { texts } = await record(template, { name: 'Maya', role: 'Engineer', experience });
+      expect([before, pageOf(texts, 'Northwind')]).toEqual([
+        before,
+        pageOf(texts, 'First bullet.'),
+      ]);
+    }
+  });
+
+  it('draws every role once across two page breaks', async () => {
+    const bulletsOf = (index: number) =>
+      Array.from({ length: 8 }, (_, bullet) => `Role ${index} bullet ${bullet}.`);
+    const roles = Array.from({ length: 12 }, (_, index) =>
+      role(`Role ${index}`, '2020 - 2021', bulletsOf(index)),
+    );
+    const { texts } = await record(template, {
+      name: 'Maya',
+      role: 'Engineer',
+      experience: [group('Northwind', '2010 - Present', roles)],
+    });
+    expect(Math.max(...texts.map((t) => t.page))).toBeGreaterThanOrEqual(2);
+    expect(texts.filter((t) => t.text === 'Northwind')).toHaveLength(1);
+    roles.forEach((entry) =>
+      expect(texts.filter((t) => t.text === entry.jobTitle)).toHaveLength(1),
+    );
+    // No role title ends a page: its first bullet is on the same page.
+    roles.forEach((entry, index) =>
+      expect(pageOf(texts, entry.jobTitle)).toBe(pageOf(texts, `Role ${index} bullet 0.`)),
+    );
+  });
+});
+
 describe('font families', () => {
   const template = (family?: Template['family']): Template => ({
     family,
