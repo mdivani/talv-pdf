@@ -1,4 +1,6 @@
 import type {
+  Condition,
+  NestedEntries,
   Field,
   Group,
   ItemStyle,
@@ -122,3 +124,28 @@ export const page = (
   padding,
   groups,
 });
+
+/** The layout of the roles of an experience group: its heading, then each role. */
+export const roles = (
+  heading: ItemStyle[],
+  items: ItemStyle[],
+  extra: Partial<NestedEntries> = {},
+): NestedEntries => ({ name: 'roles', heading, items, ...extra });
+
+/**
+ * The experience section in its three forms, which stay together when sections are reordered:
+ * featured entries under "Relevant experience" and the rest under "Additional experience", or every
+ * entry under "Experience" when none is featured. `make` builds one of them from its heading, the
+ * list it draws and when it shows.
+ */
+export const experienceSections = (
+  make: (
+    label: string,
+    list: 'experience' | 'featuredExperience',
+    condition: Condition,
+  ) => Group<ItemStyle>,
+): Group<ItemStyle>[] => [
+  make('Relevant experience', 'featuredExperience', { when: 'featuredExperience' }),
+  make('Additional experience', 'experience', { when: 'featuredExperience' }),
+  make('Experience', 'experience', { unless: 'featuredExperience' }),
+];

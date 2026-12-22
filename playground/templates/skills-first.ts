@@ -1,5 +1,16 @@
 import type { LabelItem, Template } from '../../packages/resume/types';
-import { description, entries, joined, page, root, row, section, text } from './shared';
+import {
+  description,
+  entries,
+  experienceSections,
+  joined,
+  page,
+  roles,
+  root,
+  row,
+  section,
+  text,
+} from './shared';
 
 /**
  * Skills first: grouped skills in boxes above the work history, for career changers. Without skill
@@ -17,6 +28,40 @@ const heading = (value: string): LabelItem => ({
 });
 
 const muted = { color: 'neutral' as const };
+
+/** A job, or a group: the company with its whole period, then each role without the company. */
+const jobs = (list: string) =>
+  entries(
+    list,
+    [
+      row(
+        ['jobTitle', 'company', 'dateRange'],
+        { jobTitle: { font: 'semibold' }, dateRange: muted },
+        { justify: 'split', separator: ' · ' },
+      ),
+      description(),
+    ],
+    {
+      nested: roles(
+        [
+          row(
+            ['company', 'dateRange'],
+            { company: { font: 'bold' }, dateRange: muted },
+            { justify: 'split' },
+          ),
+          description(),
+        ],
+        [
+          row(
+            ['jobTitle', 'client', 'dateRange'],
+            { jobTitle: { font: 'semibold' }, dateRange: muted },
+            { justify: 'split', separator: ' · ' },
+          ),
+          description(),
+        ],
+      ),
+    },
+  );
 
 export const skillsFirst: Template = {
   defaultSectionOrder: [
@@ -66,16 +111,9 @@ export const skillsFirst: Template = {
         { when: 'skillGroups' },
       ),
       section('skills', heading('Key skills'), [joined('skills')], { unless: 'skillGroups' }),
-      section('experience', heading('Experience'), [
-        entries('experience', [
-          row(
-            ['jobTitle', 'company', 'dateRange'],
-            { jobTitle: { font: 'semibold' }, dateRange: muted },
-            { justify: 'split', separator: ' · ' },
-          ),
-          description(),
-        ]),
-      ]),
+      ...experienceSections((label, list, condition) =>
+        section('experience', heading(label), [jobs(list)], condition),
+      ),
       section('education', heading('Education'), [
         entries('education', [
           row(

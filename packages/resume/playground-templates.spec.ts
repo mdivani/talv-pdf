@@ -86,6 +86,56 @@ describe.each(templates)('%s', (_, template) => {
   });
 });
 
+describe.each(templates)('%s experience groups and featured experience', (_, template) => {
+  const sections = headings(template);
+  const indexOf = (texts: Array<{ text: string }>, pattern: RegExp | string) =>
+    texts.findIndex((t) =>
+      typeof pattern === 'string' ? t.text.includes(pattern) : pattern.test(t.text.trim()),
+    );
+
+  it('draws a group heading once and every role', async () => {
+    const { texts } = await record(template, fixtures.grouped);
+    // A value of a row is drawn with its separator in front, such as " · Fjord Talent".
+    const count = (value: string) =>
+      texts.filter((t) => t.text.trim().replace(/^[·,|]\s*/, '') === value).length;
+    expect(count('Northwind Health')).toBe(1);
+    expect(count('Fjord Talent')).toBe(1);
+    (fixtures.grouped.experience ?? [])
+      .flatMap((entry) => entry.roles ?? [])
+      .forEach((entry) => {
+        expect([entry.jobTitle, count(entry.jobTitle)]).toEqual([entry.jobTitle, 1]);
+        if (entry.client) expect([entry.client, count(entry.client)]).toEqual([entry.client, 1]);
+      });
+  });
+
+  it('puts featured experience under its own heading, before the rest', async () => {
+    const { texts } = await record(template, fixtures.featured);
+    const order = [
+      indexOf(texts, /^relevant/i),
+      indexOf(texts, 'Senior Frontend Developer'),
+      indexOf(texts, /^additional/i),
+      indexOf(texts, 'Engineering Lead, Scheduling'),
+    ];
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('keeps the two experience sections together when sections are reordered', async () => {
+    const order = [...(template.defaultSectionOrder ?? [])].reverse();
+    const { texts } = await record(template, fixtures.featured, { sectionOrder: order });
+    const relevant = indexOf(texts, /^relevant/i);
+    const additional = indexOf(texts, /^additional/i);
+    expect(relevant).toBeGreaterThanOrEqual(0);
+    expect(additional).toBeGreaterThan(relevant);
+    // No other section's heading is drawn between the two.
+    const others = sections
+      .filter((s) => s.section !== 'experience')
+      .map((s) => texts.findIndex((t) => t.text.trim() === s.text))
+      .filter((index) => index > relevant && index < additional);
+    expect(others).toEqual([]);
+  });
+});
+
 describe('executive board and advisory roles', () => {
   const { executive } = playgroundTemplates;
   const at = (texts: Array<{ text: string }>, value: string) =>

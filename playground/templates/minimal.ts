@@ -2,8 +2,10 @@ import type { Group, ItemStyle, LabelItem, Template } from '../../packages/resum
 import {
   description,
   entries,
+  experienceSections,
   joined,
   page,
+  roles,
   root,
   row,
   section as baseSection,
@@ -33,6 +35,33 @@ const section = (
 
 const muted = { fontSize: 'sm' as const, color: 'neutral' as const };
 
+const dates = row(
+  ['dateRange', 'locationType'],
+  { dateRange: muted, locationType: muted },
+  { separator: ' · ' },
+);
+
+/** A job, or a group: the company with its whole period, then each role without the company. */
+const jobs = (list: string) =>
+  entries(
+    list,
+    [
+      row(['jobTitle', 'company'], { jobTitle: { font: 'semibold' } }, { separator: ' · ' }),
+      dates,
+      description(),
+    ],
+    {
+      nested: roles(
+        [text('company', { font: 'bold' }), text('dateRange', muted), description()],
+        [
+          row(['jobTitle', 'client'], { jobTitle: { font: 'semibold' } }, { separator: ' · ' }),
+          dates,
+          description(),
+        ],
+      ),
+    },
+  );
+
 export const minimal: Template = {
   defaultSectionOrder: [
     'summary',
@@ -59,17 +88,10 @@ export const minimal: Template = {
         ],
       },
       section('summary', 'Profile', [root([text('description')])]),
-      section('experience', 'Experience', [
-        entries('experience', [
-          row(['jobTitle', 'company'], { jobTitle: { font: 'semibold' } }, { separator: ' · ' }),
-          row(
-            ['dateRange', 'locationType'],
-            { dateRange: muted, locationType: muted },
-            { separator: ' · ' },
-          ),
-          description(),
-        ]),
-      ]),
+      ...experienceSections((label, list, condition) => ({
+        ...section('experience', label, [jobs(list)]),
+        ...condition,
+      })),
       section('education', 'Education', [
         entries('education', [
           text('degree', { font: 'semibold' }),

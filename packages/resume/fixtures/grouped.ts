@@ -9,7 +9,7 @@ import { edu, exp, group, role } from './helpers';
 export const grouped: ResumeData = {
   ...base,
   name: 'Maya Lindqvist',
-  role: 'Staff Software Engineer',
+  role: 'Staff Engineer',
   description:
     'Staff engineer with twelve years of experience, eight of them at one company, after four years of contract work for product teams through an agency.',
   skills: ['Distributed systems', 'TypeScript', 'Go', 'PostgreSQL', 'Kafka', 'AWS', 'Mentoring'],

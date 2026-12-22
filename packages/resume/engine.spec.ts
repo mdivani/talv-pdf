@@ -635,6 +635,17 @@ describe('featured experience', () => {
     const drawn = texts.map((t) => t.text).filter((value) => titles.includes(value));
     expect(drawn).toEqual(titles);
   });
+
+  it('leads with the featured entry in a template with a featured section', async () => {
+    const { texts } = await record(talvio, fixtures.featured);
+    // The header draws the resume's role first, which is also the newest job's title.
+    const [role, ...drawn] = texts.map((t) => t.text).filter((value) => titles.includes(value));
+    expect(role).toBe(fixtures.featured.role);
+    expect(drawn).toEqual([titles[2], titles[0], titles[1], titles[3]]);
+    const names = ['Relevant experience', 'Additional experience', 'Experience'];
+    const headings = texts.map((t) => t.text).filter((value) => names.includes(value));
+    expect(headings).toEqual(['Relevant experience', 'Additional experience']);
+  });
 });
 
 describe('font families', () => {

@@ -99,6 +99,8 @@ Their sections can be reordered with [`sectionOrder`](#section-order). Each temp
 | `ember`, `mint` | `summary`, `skills` (with tools and languages), `experience`, `education`, `projects`, `recommendations`.                                             |
 | `talvio`        | Main column: `experience`, `projects`, `recommendations`. Side column: `skills` (skills and languages), `education`. The summary stays in the header. |
 
+The `experience` section has three forms that move together: featured entries under "Relevant experience" and the rest under "Additional experience", or every entry under "Experience" when none is featured. All three templates draw [experience groups](#experience-groups-and-featured-experience): the company with its whole period, then each role with its title, its dates and, for agency work, the client.
+
 ## API
 
 ### `new ResumePDFService()`
@@ -522,7 +524,7 @@ Groups are written to the PDF in the order they are drawn, which is the order te
 
 If you pass `leading` or `screen` to `create()`, you keep your own values: remove them to get the new defaults.
 
-New options: `hangingIndent` on `create()`; `entryGap` on fields; `columnGap` on groups; `link` and `underlineColor` on text. New data: `boardRoles`.
+New options: `hangingIndent` on `create()`; `entryGap` and `nested` on fields; `columnGap` on groups; `link` and `underlineColor` on text. New data: `boardRoles`, and on experience entries `roles`, `groupKind` and `featured` ([experience groups and featured experience](#experience-groups-and-featured-experience)). A resume without them is drawn as before.
 
 A missing list (`source: 'objects'` with no array in the data) now draws nothing. Before, its items were filled from the top-level data.
 

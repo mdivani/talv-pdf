@@ -1,5 +1,16 @@
 import type { LabelItem, Template } from '../../packages/resume/types';
-import { description, entries, joined, page, root, row, section, text } from './shared';
+import {
+  description,
+  entries,
+  experienceSections,
+  joined,
+  page,
+  roles,
+  root,
+  row,
+  section,
+  text,
+} from './shared';
 
 /**
  * Executive (board 4): a serif name, the role in the accent, an accent rule under the header, then a
@@ -32,6 +43,40 @@ const subheading = (value: string): LabelItem => ({
   color: 'primary',
   margins: { top: 'sm', bottom: 'sm' },
 });
+
+/** A job, or a group: the company with its whole period, then each role without the company. */
+const jobs = (list: string) =>
+  entries(
+    list,
+    [
+      row(
+        ['jobTitle', 'company', 'dateRange'],
+        { jobTitle: { font: 'semibold' }, dateRange: muted },
+        { justify: 'split', separator: ' · ' },
+      ),
+      description(),
+    ],
+    {
+      nested: roles(
+        [
+          row(
+            ['company', 'dateRange'],
+            { company: { font: 'bold' }, dateRange: muted },
+            { justify: 'split' },
+          ),
+          description(),
+        ],
+        [
+          row(
+            ['jobTitle', 'client', 'dateRange'],
+            { jobTitle: { font: 'semibold' }, dateRange: muted },
+            { justify: 'split', separator: ' · ' },
+          ),
+          description(),
+        ],
+      ),
+    },
+  );
 
 export const executive: Template = {
   defaultSectionOrder: [
@@ -82,16 +127,9 @@ export const executive: Template = {
           ),
         ],
       },
-      section('experience', heading('Experience'), [
-        entries('experience', [
-          row(
-            ['jobTitle', 'company', 'dateRange'],
-            { jobTitle: { font: 'semibold' }, dateRange: muted },
-            { justify: 'split', separator: ' · ' },
-          ),
-          description(),
-        ]),
-      ]),
+      ...experienceSections((label, list, condition) =>
+        section('experience', heading(label), [jobs(list)], condition),
+      ),
       section('boardRoles', heading('Board and advisory roles'), [
         entries(
           'boardRoles',

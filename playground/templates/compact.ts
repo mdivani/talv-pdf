@@ -3,8 +3,10 @@ import type { Field, ItemStyle } from '../../packages/resume/types';
 import {
   description,
   entries as spacedEntries,
+  experienceSections,
   joined,
   page,
+  roles,
   root,
   row,
   section,
@@ -31,6 +33,40 @@ const heading = (value: string): LabelItem => ({
 
 const small = { fontSize: 'sm' as const };
 const muted = { fontSize: 'sm' as const, color: 'neutral' as const };
+
+/** A job, or a group: the company with its whole period, then each role without the company. */
+const jobs = (list: string) =>
+  entries(
+    list,
+    [
+      row(
+        ['jobTitle', 'company', 'dateRange'],
+        { jobTitle: { ...small, font: 'semibold' }, company: small, dateRange: muted },
+        { justify: 'split', separator: ', ' },
+      ),
+      description(small, 'sm'),
+    ],
+    {
+      nested: roles(
+        [
+          row(
+            ['company', 'dateRange'],
+            { company: { ...small, font: 'bold' }, dateRange: muted },
+            { justify: 'split' },
+          ),
+          description(small, 'sm'),
+        ],
+        [
+          row(
+            ['jobTitle', 'client', 'dateRange'],
+            { jobTitle: { ...small, font: 'semibold' }, client: small, dateRange: muted },
+            { justify: 'split', separator: ', ' },
+          ),
+          description(small, 'sm'),
+        ],
+      ),
+    },
+  );
 
 export const compact: Template = {
   defaultSectionOrder: [
@@ -84,20 +120,8 @@ export const compact: Template = {
           ],
         },
         section('summary', heading('Summary'), [root([text('description', small)])]),
-        section(
-          'experience',
-          heading('Experience'),
-          [
-            entries('experience', [
-              row(
-                ['jobTitle', 'company', 'dateRange'],
-                { jobTitle: { ...small, font: 'semibold' }, company: small, dateRange: muted },
-                { justify: 'split', separator: ', ' },
-              ),
-              description(small, 'sm'),
-            ]),
-          ],
-          { gap: 'sm' },
+        ...experienceSections((label, list, condition) =>
+          section('experience', heading(label), [jobs(list)], { gap: 'sm', ...condition }),
         ),
         {
           width: 'full',

@@ -1,4 +1,4 @@
-import { Field, ItemStyle, Template } from '../types';
+import { Field, Group, ItemStyle, Template } from '../types';
 
 const headerFields: Field<ItemStyle>[] = [
   {
@@ -127,6 +127,92 @@ const experienceFields: Field<ItemStyle>[] = [
     name: 'experience',
     source: 'objects',
     entryGap: 'lg',
+    // A group: the company with its whole period, then each role without the company.
+    nested: {
+      name: 'roles',
+      // The title and the client line stay with the first lines of the description.
+      headingItems: 2,
+      heading: [
+        {
+          type: 'row',
+          keys: ['company', 'dateRange'],
+          item: {
+            texts: {
+              company: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'semibold',
+              },
+              dateRange: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'regular',
+              },
+            },
+            justify: 'between',
+            containerWidth: 400,
+          },
+        },
+        {
+          name: 'description',
+          margins: { top: 'sm' },
+          type: 'content',
+        },
+      ],
+      items: [
+        {
+          type: 'row',
+          keys: ['jobTitle', 'dateRange'],
+          item: {
+            texts: {
+              jobTitle: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'semibold',
+              },
+              dateRange: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'regular',
+              },
+            },
+            justify: 'between',
+            containerWidth: 400,
+          },
+        },
+        {
+          type: 'row',
+          keys: ['client', 'locationType'],
+          item: {
+            texts: {
+              client: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'regular',
+              },
+              locationType: {
+                fontSize: 'md',
+                color: 'primary',
+                maxWidth: 200,
+                font: 'regular',
+              },
+            },
+            justify: 'between',
+            containerWidth: 400,
+          },
+        },
+        {
+          name: 'description',
+          margins: { top: 'sm' },
+          type: 'content',
+        },
+      ],
+    },
     items: [
       {
         type: 'row',
@@ -180,6 +266,33 @@ const experienceFields: Field<ItemStyle>[] = [
     ],
   },
 ];
+
+/** The experience field for the list `name`: `experience`, or `featuredExperience`. */
+const experienceField = (name: string): Field<ItemStyle> => ({ ...experienceFields[0], name });
+
+/**
+ * The experience section in its three forms, which stay together when sections are reordered:
+ * featured entries under "Relevant experience" and the rest under "Additional experience", or every
+ * entry under "Experience" when none is featured.
+ */
+const experienceSections = (group: Group<ItemStyle>): Group<ItemStyle>[] => {
+  const label = (text: string) => group.label && { ...group.label, text };
+  return [
+    {
+      ...group,
+      label: label('Relevant experience'),
+      when: 'featuredExperience',
+      fields: [experienceField('featuredExperience')],
+    },
+    {
+      ...group,
+      label: label('Additional experience'),
+      when: 'featuredExperience',
+      fields: [experienceField('experience')],
+    },
+    { ...group, unless: 'featuredExperience', fields: [experienceField('experience')] },
+  ];
+};
 
 const educationFields: Field<ItemStyle>[] = [
   {
@@ -420,7 +533,7 @@ export const ember: Template = {
         },
       ],
     },
-    {
+    ...experienceSections({
       width: 'full',
       section: 'experience',
       separator: 'primary',
@@ -433,8 +546,8 @@ export const ember: Template = {
         direction: 'horizontal',
         maxWidth: 120,
       },
-      fields: experienceFields,
-    },
+      fields: [],
+    }),
     {
       width: 'full',
       section: 'education',
