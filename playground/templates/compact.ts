@@ -51,7 +51,7 @@ const jobs = (list: string) =>
         [
           row(
             ['company', 'dateRange'],
-            { company: { ...small, font: 'bold' }, dateRange: muted },
+            { company: { ...small, font: 'bold', color: 'secondary' }, dateRange: muted },
             { justify: 'split' },
           ),
           description(small, 'sm'),

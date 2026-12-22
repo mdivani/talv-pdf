@@ -125,12 +125,12 @@ export const page = (
   groups,
 });
 
-/** The layout of the roles of an experience group: its heading, then each role, indented under it. */
+/** The layout of the roles of an experience group: its heading, then each role. */
 export const roles = (
   heading: ItemStyle[],
   items: ItemStyle[],
   extra: Partial<NestedEntries> = {},
-): NestedEntries => ({ name: 'roles', indent: 'lg', heading, items, ...extra });
+): NestedEntries => ({ name: 'roles', heading, items, ...extra });
 
 /**
  * The experience section in its three forms, which stay together when sections are reordered:

@@ -52,7 +52,11 @@ const jobs = (list: string) =>
     ],
     {
       nested: roles(
-        [text('company', { font: 'bold' }), text('dateRange', muted), description()],
+        [
+          text('company', { font: 'bold', color: 'secondary' }),
+          text('dateRange', muted),
+          description(),
+        ],
         [
           row(['jobTitle', 'client'], { jobTitle: { font: 'semibold' } }, { separator: ' · ' }),
           dates,
