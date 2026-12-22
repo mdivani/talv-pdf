@@ -5,6 +5,7 @@ import { senior } from './senior';
 import { executive } from './executive';
 import { grouped } from './grouped';
 import { featured } from './featured';
+import { groupedFeatured } from './grouped-featured';
 import { minimal } from './minimal';
 import { longText } from './long-text';
 import { multiPage } from './multi-page';
@@ -18,6 +19,7 @@ export {
   executive,
   grouped,
   featured,
+  groupedFeatured,
   minimal,
   longText,
   multiPage,
@@ -33,6 +35,7 @@ export const fixtures: Record<string, ResumeData> = {
   executive,
   grouped,
   featured,
+  groupedFeatured,
   minimal,
   longText,
   multiPage,

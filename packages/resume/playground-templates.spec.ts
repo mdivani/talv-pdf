@@ -120,6 +120,21 @@ describe.each(templates)('%s experience groups and featured experience', (_, tem
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
+  it('leads with a whole featured group, its roles under it', async () => {
+    const { texts } = await record(template, fixtures.groupedFeatured);
+    const order = [
+      indexOf(texts, /^relevant/i),
+      indexOf(texts, 'Fjord Talent'),
+      indexOf(texts, 'Lead Frontend Developer'),
+      indexOf(texts, 'Larder & Co'),
+      indexOf(texts, /^additional/i),
+      indexOf(texts, 'Northwind Health'),
+      indexOf(texts, 'Software Engineering Intern'),
+    ];
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((x, y) => x - y));
+  });
+
   it('keeps the two experience sections together when sections are reordered', async () => {
     const order = [...(template.defaultSectionOrder ?? [])].reverse();
     const { texts } = await record(template, fixtures.featured, { sectionOrder: order });
