@@ -4,7 +4,7 @@ import * as builtInTemplates from './templates';
 // Templates built in the playground and not released with the package get the same checks.
 import * as playgroundTemplates from '../../playground/templates';
 import { fixtures } from './fixtures';
-import type { Content, Size, Template } from './types';
+import type { Content, Field, ItemStyle, Size, Template } from './types';
 
 /**
  * Layout checks over every built-in template, fixture and font size. Each render records where
@@ -164,6 +164,31 @@ function orphanHeadings(boxes: Box[], fixture: string, pageCount: number) {
     .map((box) => `page ${box.page + 1} ends with "${box.text}"`);
 }
 
+/**
+ * Section headings left as the last line of a page, with their section on the next. A short section
+ * may now keep less than the usual room below its heading, so this guards that it still never ends
+ * a page alone. Headings beside their content (horizontal or in a column) are not checked.
+ */
+function orphanLabels(boxes: Box[], template: Template, pageCount: number) {
+  const labels = new Set<string>();
+  const visit = (groups: Template['groups']) =>
+    groups.forEach((group) => {
+      const { label } = group;
+      if (label?.text && label.direction !== 'horizontal' && !label.column)
+        labels.add(label.text.trim());
+      visit(group.groups ?? []);
+    });
+  visit(template.groups);
+  return boxes
+    .filter(
+      (box) =>
+        box.page < pageCount - 1 &&
+        labels.has(box.text.trim()) &&
+        !boxes.some((other) => other.page === box.page && other.y0 < box.y0 - 1),
+    )
+    .map((box) => `page ${box.page + 1} ends with the heading "${box.text}"`);
+}
+
 /** Text of every text node in a rich-text document, in order. */
 function richTextRuns(content?: Content): string[] {
   if (!content) return [];
@@ -173,36 +198,45 @@ function richTextRuns(content?: Content): string[] {
   ];
 }
 
-/**
- * Words of rich-text descriptions that never get drawn. Lines are joined in drawing order without
- * spaces, so a word broken across lines still counts. Words the standard fonts can't encode (drawn
- * as `?`) are skipped.
- */
-/** Names of the lists whose entries a template draws a rich-text `description` for. */
-function listsWithDescriptions(template: Template) {
+/** Names of the lists in a template whose field passes `test`. */
+function listsWhere(template: Template, test: (field: Field<ItemStyle>) => boolean) {
   const names = new Set<string>();
   const walk = (groups: Template['groups']) =>
     groups.forEach((group) => {
-      for (const field of group.fields ?? []) {
-        if (field.items.some((item) => item.type === 'content' && item.name === 'description'))
-          names.add(field.name);
-      }
+      for (const field of group.fields ?? []) if (test(field)) names.add(field.name);
       walk(group.groups ?? []);
     });
   walk(template.groups);
   return names;
 }
 
+/**
+ * Words of rich-text descriptions that never get drawn. Lines are joined in drawing order without
+ * spaces, so a word broken across lines still counts. Words the standard fonts can't encode (drawn
+ * as `?`) are skipped.
+ */
 function missingRichTextWords(boxes: Box[], fixture: string, template: Template) {
   const data = fixtures[fixture];
   const drawn = boxes.map((box) => box.text.replace(/\s+/g, '')).join('');
-  const lists = listsWithDescriptions(template);
+  const lists = listsWhere(template, (field) =>
+    field.items.some((item) => item.type === 'content' && item.name === 'description'),
+  );
+  // Lists drawn with a layout for nested entries: a group heading.
+  const nested = listsWhere(template, (field) => Boolean(field.nested));
   const descriptions = (['experience', 'education', 'projects', 'recommendations'] as const)
     .filter((name) => lists.has(name))
-    .flatMap((name) => (data[name] ?? []) as Array<{ description?: Content; roles?: unknown }>)
+    .flatMap((name) =>
+      ((data[name] ?? []) as Array<{ description?: Content; roles?: unknown }>).map((entry) => ({
+        entry,
+        // Without a group heading, roles are drawn one by one and the group's own line has no place.
+        grouped: nested.has(name),
+      })),
+    )
     // The roles of a group have descriptions of their own.
-    .flatMap((entry) => [
-      entry,
+    .flatMap(({ entry, grouped }) => [
+      Array.isArray(entry.roles) && entry.roles.length && !grouped
+        ? { description: undefined }
+        : entry,
       ...((Array.isArray(entry.roles) ? entry.roles : []) as Array<{ description?: Content }>),
     ])
     .flatMap((entry) => richTextRuns(entry.description));
@@ -283,6 +317,10 @@ describe.each([...cases, ...pageBreakCases])(
 
     it('keeps entry headings with their content', () => {
       expect(orphanHeadings(result.boxes, fixture, result.pageCount)).toEqual([]);
+    });
+
+    it('keeps section headings with their content', () => {
+      expect(orphanLabels(result.boxes, template, result.pageCount)).toEqual([]);
     });
 
     it('draws every icon next to its text', () => {

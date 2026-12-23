@@ -6,7 +6,7 @@ import { PDFIcons } from './pdf.icons';
 type TextRun = { text: string; font: FontType };
 
 /** Space between the blocks of a rich-text document, as a share of the line height. */
-const PARAGRAPH_GAP = 0.3;
+export const PARAGRAPH_GAP = 0.3;
 
 export class ContentToPdfService extends PDFIcons {
   constructor({ screen, fontSize, leading, color, isPreview = true } = DEFAULT_CONFIG) {

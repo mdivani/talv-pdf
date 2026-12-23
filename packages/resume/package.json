@@ -1,6 +1,6 @@
 {
   "name": "@pdf-tlv/resume",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A TypeScript module for generating PDF resumes using pdf-lib and @pdf-lib/fontkit.",
   "keywords": [
     "resume",

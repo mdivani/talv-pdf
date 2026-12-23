@@ -358,15 +358,20 @@ function mapFieldItems(field: Field<ItemStyle>, data: Record<string, string | an
     // Without a layout for nested entries, each of them is drawn as an entry of its own.
     const flat = !field.nested || (field.columns ?? 1) > 1;
     const entries = flat ? dataField.flatMap((dataItem) => expandNested(dataItem)) : dataField;
+    // A column of the sub-entries' own replaces the field's: neither a group's heading nor an
+    // entry without nested entries gets a column then.
+    const own = !flat && field.nested?.aside ? { ...template, aside: undefined } : template;
     const subFields = entries.map((dataItem): Field<Item> => {
       const nested = flat ? undefined : field.nested;
       const inner = nested && dataItem?.[nested.name];
       if (!nested || !Array.isArray(inner) || !inner.length) {
-        return { ...template, items: mapTextItems(items, dataItem) };
+        return { ...own, items: mapTextItems(items, dataItem) };
       }
-      // A group: its heading, then one sub-entry per nested object, drawn like an entry.
+      // A group: its heading, then one sub-entry per nested object, drawn like an entry. A column of
+      // the sub-entries' own lines its dates up with the titles beside them unless it says otherwise.
+      const aside = nested.aside ? { align: 'baseline' as const, ...nested.aside } : template.aside;
       return {
-        ...template,
+        ...own,
         items: mapTextItems(nested.heading, dataItem),
         subEntries: inner.map((entry) => ({
           name: nested.name,
@@ -374,7 +379,7 @@ function mapFieldItems(field: Field<ItemStyle>, data: Record<string, string | an
           gap: nested.gap ?? template.gap,
           entryGap: nested.entryGap ?? 'md',
           headingItems: nested.headingItems,
-          aside: template.aside,
+          aside,
           items: mapTextItems(nested.items, entry),
         })),
       };
