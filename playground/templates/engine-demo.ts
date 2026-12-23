@@ -41,6 +41,8 @@ const experience: Field<ItemStyle> = {
   source: 'objects',
   gap: 'sm',
   aside: { name: 'dateRange', width: 80, rule: { color: 'neutral', marker: 'secondary' } },
+  // The title and the company line stay with what follows. The date in the aside doesn't count.
+  headingItems: 2,
   items: [
     text('dateRange', { color: 'neutral', fontSize: 'sm', family: 'mono' }),
     text('jobTitle', { font: 'semibold' }),

@@ -1,5 +1,6 @@
 import type { LabelItem, Template } from '../../packages/resume/types';
 import {
+  credential,
   description,
   entries,
   experienceSections,
@@ -99,6 +100,8 @@ export const executive: Template = {
     'boardRoles',
     'education',
     'skills',
+    // Education and skills share a row, so certifications come after both.
+    'certifications',
     'projects',
     'recommendations',
   ],
@@ -160,7 +163,11 @@ export const executive: Template = {
         ),
       ]),
       {
+        // Named so the row moves as one section. Unnamed, it would stay in place while the sections
+        // around it are reordered, and could land between "Relevant" and "Additional experience".
+        // Education and skills still reorder inside it.
         width: 'full',
+        section: 'education',
         direction: 'horizontal',
         gap: 'lg',
         groups: [
@@ -198,6 +205,17 @@ export const executive: Template = {
           ),
         ],
       },
+      section('certifications', heading('Certifications'), [
+        entries('certifications', [
+          row(
+            ['name', 'issuer', 'date'],
+            { name: { font: 'semibold' }, date: muted },
+            { justify: 'split', separator: ' · ' },
+          ),
+          credential(muted),
+          description(),
+        ]),
+      ]),
       section('projects', heading('Projects'), [
         entries('projects', [
           row(

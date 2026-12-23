@@ -274,6 +274,42 @@ const educationFields: Field<ItemStyle>[] = [
   },
 ];
 
+// Stacked like education: the section lives in the narrow sidebar.
+const certificationsFields: Field<ItemStyle>[] = [
+  {
+    name: 'certifications',
+    source: 'objects',
+    entryGap: 'lg',
+    gap: 'sm',
+    items: [
+      { type: 'text', name: 'name', item: { fontSize: 'md', color: 'primary', font: 'bold' } },
+      { type: 'text', name: 'date', item: { fontSize: 'sm', color: 'primary', font: 'regular' } },
+      {
+        type: 'text',
+        name: 'issuer',
+        item: { fontSize: 'md', color: 'primary', maxWidth: 150, font: 'regular' },
+      },
+      {
+        type: 'text',
+        name: 'credentialId',
+        item: {
+          fontSize: 'sm',
+          color: 'neutral',
+          maxWidth: 150,
+          font: 'regular',
+          prefix: 'Credential ID: ',
+        },
+      },
+      {
+        type: 'text',
+        name: 'url',
+        item: { fontSize: 'sm', color: 'neutral', maxWidth: 150, font: 'regular' },
+      },
+      { name: 'description', margins: { top: 'sm' }, type: 'content' },
+    ],
+  },
+];
+
 const recommendationsFields: Field<ItemStyle>[] = [
   {
     name: 'recommendations',
@@ -351,7 +387,14 @@ const projectsFields: Field<ItemStyle>[] = [
 ];
 
 export const talvio: Template = {
-  defaultSectionOrder: ['experience', 'projects', 'recommendations', 'skills', 'education'],
+  defaultSectionOrder: [
+    'experience',
+    'projects',
+    'recommendations',
+    'skills',
+    'education',
+    'certifications',
+  ],
   groups: [
     {
       width: 'full',
@@ -576,6 +619,20 @@ export const talvio: Template = {
               },
               gap: 'md',
               fields: educationFields,
+            },
+            {
+              width: 'full',
+              section: 'certifications',
+              label: {
+                fontSize: 13,
+                color: 'secondary',
+                maxWidth: 200,
+                text: 'Certifications',
+                font: 'semibold',
+                margins: { bottom: 'lg' },
+              },
+              gap: 'md',
+              fields: certificationsFields,
             },
           ],
         },

@@ -1,5 +1,6 @@
 import type { Group, ItemStyle, LabelItem, Template } from '../../packages/resume/types';
 import {
+  credential,
   description,
   entries,
   experienceSections,
@@ -87,6 +88,7 @@ export const minimal: Template = {
     'summary',
     'experience',
     'education',
+    'certifications',
     'skills',
     'projects',
     'recommendations',
@@ -120,6 +122,14 @@ export const minimal: Template = {
             { school: muted, dateRangeShort: muted },
             { separator: ' · ' },
           ),
+          description(),
+        ]),
+      ]),
+      section('certifications', 'Certifications', [
+        entries('certifications', [
+          text('name', { font: 'semibold' }),
+          row(['issuer', 'date'], { issuer: muted, date: muted }, { separator: ' · ' }),
+          credential(muted),
           description(),
         ]),
       ]),

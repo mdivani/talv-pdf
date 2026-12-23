@@ -359,6 +359,50 @@ const educationFields: Field<ItemStyle>[] = [
   },
 ];
 
+const certificationsFields: Field<ItemStyle>[] = [
+  {
+    name: 'certifications',
+    source: 'objects',
+    entryGap: 'lg',
+    items: [
+      {
+        type: 'row',
+        keys: ['name', 'issuer', 'date'],
+        item: {
+          texts: {
+            name: { fontSize: 'md', color: 'primary', maxWidth: 200, font: 'semibold' },
+            issuer: { fontSize: 'md', color: 'primary', maxWidth: 200, font: 'regular' },
+            date: { fontSize: 'md', color: 'primary', maxWidth: 200, font: 'regular' },
+          },
+          justify: 'start',
+          separator: ' | ',
+          containerWidth: 400,
+        },
+      },
+      {
+        type: 'row',
+        keys: ['credentialId', 'url'],
+        item: {
+          texts: {
+            credentialId: {
+              fontSize: 'md',
+              color: 'neutral',
+              maxWidth: 200,
+              font: 'regular',
+              prefix: 'Credential ID: ',
+            },
+            url: { fontSize: 'md', color: 'neutral', maxWidth: 200, font: 'regular' },
+          },
+          justify: 'start',
+          separator: ' · ',
+          containerWidth: 400,
+        },
+      },
+      { name: 'description', margins: { top: 'sm' }, type: 'content' },
+    ],
+  },
+];
+
 const recommendationsFields: Field<ItemStyle>[] = [
   {
     name: 'recommendations',
@@ -441,6 +485,7 @@ export const mint: Template = {
     'skills',
     'experience',
     'education',
+    'certifications',
     'projects',
     'recommendations',
   ],
@@ -569,6 +614,20 @@ export const mint: Template = {
       },
       gap: 'md',
       fields: educationFields,
+    },
+    {
+      width: 'full',
+      section: 'certifications',
+      separator: 'secondary',
+      label: {
+        text: 'Certifications',
+        fontSize: 13,
+        color: 'secondary',
+        font: 'semibold',
+        margins: { bottom: 'lg' },
+      },
+      gap: 'md',
+      fields: certificationsFields,
     },
     {
       width: 'full',

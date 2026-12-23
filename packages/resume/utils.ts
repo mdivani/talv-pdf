@@ -433,7 +433,7 @@ function convertItem<T extends Record<string, string | any> | string>(
         ...item,
         item: {
           ...item.item,
-          ...linkFor(item.name, data[item.name], item.item.link),
+          ...withPrefix(linkFor(item.name, data[item.name], item.item.link), item.item.prefix),
           icon: data?.icon || item.item.icon,
         },
       } as Item;
@@ -521,6 +521,12 @@ export function linkFor(
   return { text };
 }
 
+/** Puts `prefix` in front of a value that has text. An empty value stays empty, so it takes no space. */
+function withPrefix<T extends { text: unknown }>(value: T, prefix?: string): T {
+  if (!prefix || typeof value.text !== 'string' || !value.text.trim()) return value;
+  return { ...value, text: `${prefix}${value.text}` };
+}
+
 function mapTextItems(items: ItemStyle[], data: Record<string, string | any>) {
   return items.map<Item>((item) => convertItem(item, data));
 }
@@ -536,7 +542,10 @@ function mapRowItems(
       texts: item.keys.map((key) => {
         return {
           ...item.item.texts[key],
-          ...linkFor(key, data[key], item.item.texts[key]?.link),
+          ...withPrefix(
+            linkFor(key, data[key], item.item.texts[key]?.link),
+            item.item.texts[key]?.prefix,
+          ),
         } as LineParams;
       }),
     },

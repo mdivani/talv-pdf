@@ -27,50 +27,45 @@ export const grouped: ResumeData = {
       ]),
       role('Senior Software Engineer', 'Sep 2018 - Feb 2020', []),
     ]),
-    group(
-      'Fjord Talent',
-      'Jun 2014 - Aug 2018',
-      [
-        role(
-          'Lead Frontend Developer',
-          'Feb 2017 - Aug 2018',
-          [
-            'Shipped the self-serve billing flow that moved 70% of invoices off manual processing.',
-            'Built the design system used by four product teams and 30 engineers.',
-            'Introduced trunk-based development and feature flags; deploys went from weekly to daily.',
-          ],
-          'Brightline Studio',
-        ),
-        role(
-          'Frontend Developer',
-          'Mar 2016 - Jan 2017',
-          [
-            'Rebuilt the booking widget embedded on 900 partner sites, halving its load time.',
-            'Raised Lighthouse accessibility scores from 61 to 97 across the marketing site.',
-          ],
-          'Harbourline Travel',
-        ),
-        role(
-          'Full-stack Developer',
-          'May 2015 - Feb 2016',
-          [
-            'Built real-time reporting for 200 enterprise customers in Node.js and Postgres.',
-            'Led the migration from MySQL to Postgres with no customer-visible downtime.',
-          ],
-          'Quill Analytics',
-        ),
-        role(
-          'Developer',
-          'Jun 2014 - Apr 2015',
-          [
-            'Delivered the first mobile checkout for a regional grocery chain.',
-            'Set up continuous integration and automated visual tests for the storefront.',
-          ],
-          'Larder & Co',
-        ),
-      ],
-      'agency',
-    ),
+    group('Fjord Talent', 'Jun 2014 - Aug 2018', [
+      role(
+        'Lead Frontend Developer',
+        'Feb 2017 - Aug 2018',
+        [
+          'Shipped the self-serve billing flow that moved 70% of invoices off manual processing.',
+          'Built the design system used by four product teams and 30 engineers.',
+          'Introduced trunk-based development and feature flags; deploys went from weekly to daily.',
+        ],
+        'Brightline Studio',
+      ),
+      role(
+        'Frontend Developer',
+        'Mar 2016 - Jan 2017',
+        [
+          'Rebuilt the booking widget embedded on 900 partner sites, halving its load time.',
+          'Raised Lighthouse accessibility scores from 61 to 97 across the marketing site.',
+        ],
+        'Harbourline Travel',
+      ),
+      role(
+        'Full-stack Developer',
+        'May 2015 - Feb 2016',
+        [
+          'Built real-time reporting for 200 enterprise customers in Node.js and Postgres.',
+          'Led the migration from MySQL to Postgres with no customer-visible downtime.',
+        ],
+        'Quill Analytics',
+      ),
+      role(
+        'Developer',
+        'Jun 2014 - Apr 2015',
+        [
+          'Delivered the first mobile checkout for a regional grocery chain.',
+          'Set up continuous integration and automated visual tests for the storefront.',
+        ],
+        'Larder & Co',
+      ),
+    ]),
     exp('Edinburgh Data Lab', 'Internship', 'Software Engineering Intern', 'Jun 2013 - May 2014', [
       'Wrote the data import pipeline for a public transport dataset used in two published studies.',
       'Added property-based tests that found three long-standing parsing bugs.',

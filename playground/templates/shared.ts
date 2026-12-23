@@ -156,3 +156,17 @@ export const experienceSections = (
   make('Additional experience', 'experience', { when: 'featuredExperience' }),
   make('Experience', 'experience', { unless: 'featuredExperience' }),
 ];
+
+/**
+ * The credential line of a certification: its ID and its link, when it has them. A certification
+ * with neither draws nothing here.
+ */
+export const credential = (
+  overrides: Partial<LineParamStyles> = {},
+  margins?: RowItem<RowParamStyles>['margins'],
+): RowItem<RowParamStyles> =>
+  row(
+    ['credentialId', 'url'],
+    { credentialId: { prefix: 'Credential ID: ', ...overrides }, url: overrides },
+    { separator: ' · ', margins },
+  );
