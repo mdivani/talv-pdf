@@ -311,3 +311,27 @@ describe.each(allTemplates)('%s icons', (_, template) => {
     expect(colors.filter((color) => color !== '155,44,44')).toEqual([]);
   });
 });
+
+describe.each(allTemplates)('%s a group of roles and projects', (_, template) => {
+  // A value of a row is drawn with its separator in front, such as " · Brightline Studio".
+  const shown = (texts: Array<{ text: string }>) =>
+    texts.map((t) => t.text.trim().replace(/^[·,|]\s*/, ''));
+  const nested = fixtures.groupedMixed.experience?.[0].roles ?? [];
+
+  it('draws the company once, then every role and project once, in their order', async () => {
+    const lines = shown((await record(template, fixtures.groupedMixed)).texts);
+    expect(lines.filter((line) => line === 'Fjord Talent')).toHaveLength(1);
+    const at = nested.map((entry) => {
+      expect([entry.jobTitle, lines.filter((l) => l === entry.jobTitle).length]).toEqual([
+        entry.jobTitle,
+        1,
+      ]);
+      return lines.indexOf(entry.jobTitle);
+    });
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(lines.indexOf('Fjord Talent')).toBeLessThan(at[0]);
+    nested
+      .filter((entry) => entry.client)
+      .forEach((entry) => expect(lines).toContain(entry.client));
+  });
+});

@@ -6,6 +6,7 @@ import { executive } from './executive';
 import { grouped } from './grouped';
 import { featured } from './featured';
 import { groupedFeatured } from './grouped-featured';
+import { groupedMixed } from './grouped-mixed';
 import { careerChange } from './career-change';
 import { minimal } from './minimal';
 import { longText } from './long-text';
@@ -21,6 +22,7 @@ export {
   grouped,
   featured,
   groupedFeatured,
+  groupedMixed,
   careerChange,
   minimal,
   longText,
@@ -38,6 +40,7 @@ export const fixtures: Record<string, ResumeData> = {
   grouped,
   featured,
   groupedFeatured,
+  groupedMixed,
   careerChange,
   minimal,
   longText,

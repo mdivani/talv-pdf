@@ -693,19 +693,9 @@ describe('nested entries across pages', () => {
               ...job(100 + index),
               company: '',
             })),
-            group(
-              'Northwind',
-              '2020 - Present',
-              [
-                role(
-                  'Staff Engineer',
-                  '2024 - Present',
-                  ['First bullet.', 'Second bullet.'],
-                  'Acme',
-                ),
-              ],
-              'agency',
-            ),
+            group('Northwind', '2020 - Present', [
+              role('Staff Engineer', '2024 - Present', ['First bullet.', 'Second bullet.'], 'Acme'),
+            ]),
           ];
           const { texts } = await record(variant, { name: 'Maya', role: 'Engineer', experience });
           if (pageOf(texts, 'Northwind') !== pageOf(texts, 'Staff Engineer')) {

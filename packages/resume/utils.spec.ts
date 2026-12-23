@@ -279,14 +279,15 @@ describe('expandNested', () => {
     expect(second.description).toBeUndefined();
   });
 
-  it('names the client before the agency', () => {
-    const [entry] = expandNested({
+  it('names the client of a project before the company, and keeps a role at the company', () => {
+    // One group can hold both: a role (no client) and a project (with one).
+    const [project, job] = expandNested({
       ...group,
-      groupKind: 'agency',
-      roles: [{ ...group.roles[0], client: 'Acme' }],
+      roles: [{ ...group.roles[0], client: 'Acme' }, group.roles[1]],
     });
-    expect(entry.company).toBe('Acme (via Northwind)');
-    expect(entry.companyWithEmploymentType).toBe('Acme (via Northwind) • Full-time');
+    expect(project.company).toBe('Acme (via Northwind)');
+    expect(project.companyWithEmploymentType).toBe('Acme (via Northwind) • Full-time');
+    expect(job.company).toBe('Northwind');
   });
 
   it('returns an entry without roles, or with none, as it is', () => {

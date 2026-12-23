@@ -294,23 +294,24 @@ export type FormattedExperience = {
   /** Technologies or tools used in the role, such as `['TypeScript', 'Postgres']`. */
   stack?: Array<string>;
   /**
-   * Roles held at this company, or projects done through this agency. With roles, the entry is a
-   * group: `company` and `dateRange` (the whole period) are its heading, `description` is an
+   * Roles held at this company, projects done there, or both, in one list. With roles, the entry is
+   * a group: `company` and `dateRange` (the whole period) are its heading, `description` is an
    * optional line about the company or the engagement, and `jobTitle` is empty.
    */
   roles?: Array<FormattedExperienceRole>;
-  /** What a group is: roles at one company (the default), or projects through an agency. */
-  groupKind?: 'company' | 'agency';
   /** Lead with this entry, under "Relevant experience". */
   featured?: boolean;
   kind: 'experience';
 };
 
-/** One role of an experience group: a job at the group's company, or a project through its agency. */
+/**
+ * One entry of an experience group: a role (a job at the group's company) or a project done there.
+ * An entry with a `client` is a project; one without is a role. A group can hold both.
+ */
 export type FormattedExperienceRole = {
-  /** The person's job title in this role or on this project. */
+  /** The person's job title in this role, or their role on this project. */
   jobTitle: string;
-  /** The client or project, for work done through an agency. */
+  /** The client or project. Set for a project, left out for a role. */
   client?: string;
   dateRange: string;
   employmentType?: string;

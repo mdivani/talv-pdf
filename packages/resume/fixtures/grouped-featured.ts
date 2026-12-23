@@ -10,6 +10,6 @@ import { grouped } from './grouped';
 export const groupedFeatured: ResumeData = {
   ...grouped,
   experience: grouped.experience?.map((entry) =>
-    entry.groupKind === 'agency' ? { ...entry, featured: true } : entry,
+    entry.company === 'Fjord Talent' ? { ...entry, featured: true } : entry,
   ),
 };

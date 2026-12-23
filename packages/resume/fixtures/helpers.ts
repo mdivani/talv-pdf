@@ -139,18 +139,16 @@ export const role = (
   kind: 'experienceRole',
 });
 
-/** An experience group: roles at one company, or projects through an agency. */
+/** An experience group: roles at one company, projects done there (each with a client), or both. */
 export const group = (
   company: string,
   dateRange: string,
   roles: FormattedExperienceRole[],
-  groupKind?: 'company' | 'agency',
 ): FormattedExperience => ({
   company,
   companyWithEmploymentType: company,
   jobTitle: '',
   dateRange,
   roles,
-  groupKind,
   kind: 'experience',
 });

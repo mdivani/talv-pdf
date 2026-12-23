@@ -168,6 +168,34 @@ exports[`ember draws as in 0.5.0 groupedFeatured at xl 1`] = `
 }
 `;
 
+exports[`ember draws as in 0.5.0 groupedMixed at lg 1`] = `
+{
+  "calls": 68,
+  "hash": "d7839c33fa69cedf75bc0736c989e4e96175954a",
+}
+`;
+
+exports[`ember draws as in 0.5.0 groupedMixed at md 1`] = `
+{
+  "calls": 62,
+  "hash": "47ac8979e12cae07344dff251d678c0e77e3ef53",
+}
+`;
+
+exports[`ember draws as in 0.5.0 groupedMixed at sm 1`] = `
+{
+  "calls": 62,
+  "hash": "c4e33047fa80496e3d369eaeda671c73625ed486",
+}
+`;
+
+exports[`ember draws as in 0.5.0 groupedMixed at xl 1`] = `
+{
+  "calls": 70,
+  "hash": "d6043fea3dedcde8a9863708e295da490413f356",
+}
+`;
+
 exports[`ember draws as in 0.5.0 international at lg 1`] = `
 {
   "calls": 38,
@@ -532,6 +560,34 @@ exports[`mint draws as in 0.5.0 groupedFeatured at xl 1`] = `
 }
 `;
 
+exports[`mint draws as in 0.5.0 groupedMixed at lg 1`] = `
+{
+  "calls": 56,
+  "hash": "588c1d54a4cf6c84f03a80e403999a9e35256b30",
+}
+`;
+
+exports[`mint draws as in 0.5.0 groupedMixed at md 1`] = `
+{
+  "calls": 56,
+  "hash": "15e8a282ce3f84eeaf68b043a227393a910c288e",
+}
+`;
+
+exports[`mint draws as in 0.5.0 groupedMixed at sm 1`] = `
+{
+  "calls": 55,
+  "hash": "3e37334019bc017e3af162a4cb8241b2beb71bdb",
+}
+`;
+
+exports[`mint draws as in 0.5.0 groupedMixed at xl 1`] = `
+{
+  "calls": 56,
+  "hash": "66227d42c37a0fc08b32ed3c701725b35104f44c",
+}
+`;
+
 exports[`mint draws as in 0.5.0 international at lg 1`] = `
 {
   "calls": 28,
@@ -893,6 +949,34 @@ exports[`talvio draws as in 0.5.0 groupedFeatured at xl 1`] = `
 {
   "calls": 134,
   "hash": "1da53bc61ca324aed93add324e7b0a112ae5ee9f",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 groupedMixed at lg 1`] = `
+{
+  "calls": 82,
+  "hash": "20bcc5a090829961ba0f108b5878e8498330de0e",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 groupedMixed at md 1`] = `
+{
+  "calls": 78,
+  "hash": "7bdb8da39bba915a4e1d18e1448f4fec365c05df",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 groupedMixed at sm 1`] = `
+{
+  "calls": 73,
+  "hash": "e2068cf2aba8fc2f431e09b9997e1017973d4e2a",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 groupedMixed at xl 1`] = `
+{
+  "calls": 85,
+  "hash": "91ad26d67129c4f4b8f7bd9903f1232386c4200d",
 }
 `;
 
