@@ -13,8 +13,10 @@ import {
   LineParams,
   FontType,
   Aside,
+  Content,
+  ContentItem,
 } from './types';
-import { ContentToPdfService } from './content-to-pdf.service';
+import { ContentToPdfService, PARAGRAPH_GAP } from './content-to-pdf.service';
 import { Config, DEFAULT_CONFIG, RenderOptions } from './pdf.service';
 import { getWidth, mapDataToTemplate, hasContent, hasText, templateFamilies } from './utils';
 export { formatTextWithAffixes, getWidth, mapDataToTemplate } from './utils';
@@ -185,7 +187,11 @@ export class ResumePDFService extends ContentToPdfService {
    * Height of one entry of a list drawn at `width`, padding included. Text items are measured; rich
    * text counts as two lines. Used to keep small boxes (a row of achievements, a skill group) whole.
    */
-  protected entryHeight(field: Field<Item>, width: number) {
+  protected entryHeight(
+    field: Field<Item>,
+    width: number,
+    measure: (item: Item, width: number) => number = (item, w) => this.itemHeight(item, w),
+  ): number {
     const pad = this.padding(field.padding);
     const space = this.spacing(field.gap);
     const inner = width - 2 * pad.x;
@@ -194,14 +200,14 @@ export class ResumePDFService extends ContentToPdfService {
 
     for (const item of field.items ?? []) {
       if (!hasText(item)) continue;
-      height += this.itemHeight(item, inner);
+      height += measure(item, inner);
       count++;
     }
     height += Math.max(count - 1, 0) * space;
 
     // A group's sub-entries follow its heading, each a gap below the last.
     for (const entry of field.subEntries ?? []) {
-      height += (count++ ? space : 0) + this.entryHeight(entry, inner);
+      height += (count++ ? space : 0) + this.entryHeight(entry, inner, measure);
     }
 
     return height;
@@ -250,16 +256,163 @@ export class ResumePDFService extends ContentToPdfService {
     // With `headingItems`, the items after the first that belong to the heading come along too, and
     // so does the space above the content that follows them.
     const headingItems = Math.max((field.headingItems ?? 1) - 1, 0);
+    // The content is kept by its first two lines, or all of it when it is shorter. Its top margin
+    // is in `below` and again in the sum below: drawn, it counts twice.
+    const content = after.slice(headingItems);
+    const following = content.length ? below(content) : 0;
     return (
-      this.entryHeadHeight(rest[head], width) +
+      this.entryHeadHeight(rest[head], width, following) +
       below(after.slice(0, headingItems)) +
       this.spacing(after[headingItems]?.margins?.top)
     );
   }
 
   /**
+   * Room a section's heading keeps free below it: 70 points, the start of most sections, or the
+   * whole section when it is shorter, so a short section such as one project is not sent to the
+   * next page while it fits in the room left. Only a section of plain fields under its heading is
+   * measured (no sub-groups, columns or field labels); any other keeps 70 points. The measure errs on the tall side: a
+   * column narrows the text, nested entries are counted, and top margins count twice, as drawn.
+   */
+  protected sectionKeep(group: Group<Item>, width: number) {
+    const KEEP = 70;
+    const { fields, groups, label } = group;
+    // The content starts below the heading's bottom margin, and a heading in a box also below its
+    // padding and the descent of its text, as `writeLabelBlock` ends it.
+    const boxed = Boolean(label && (label.background || label.padding));
+    const below =
+      this.spacing(label?.margins?.bottom) +
+      (boxed && label ? this.padding(label.padding).y + this.descent(label.fontSize) : 0);
+    const shown = groups?.length
+      ? []
+      : (fields ?? []).filter((field) => hasContent({ fields: [field] }));
+    if (!shown.length) return KEEP;
+    // Never less than the first entry needs to start below the heading: with less, the heading
+    // stays and the entry moves, and the heading ends the page alone.
+    const start = below + this.entryStart(shown[0], width);
+
+    // A field's own label keeps 70 points below it in turn, so a section with one is not measured.
+    const measurable = (field: Field<Item>): boolean =>
+      !field.label &&
+      !(field.columns && field.columns > 1) &&
+      (field.subEntries ?? []).every(measurable);
+    if (!shown.every(measurable)) return Math.max(KEEP, start);
+
+    // Rich text is measured line by line here: counted as two lines, a one-line description would
+    // send a section that fits to the next page.
+    const measure = (item: Item, w: number) =>
+      item.type === 'content'
+        ? this.spacing(item.margins?.top) +
+          this.spacing(item.margins?.bottom) +
+          this.richTextHeight(item, w)
+        : this.itemHeight(item, w);
+    let height = below;
+    for (const [index, field] of shown.entries()) {
+      const inner = field.aside ? this.asideLayout(field.aside, width).itemWidth : width;
+      height += this.entryHeight(field, inner, measure);
+      // `writeItem` takes a top margin off once more than `itemHeight` counts.
+      height += field.items
+        .filter(hasText)
+        .reduce((sum, item) => sum + this.spacing(item.margins?.top), 0);
+      if (index > 0) height += this.spacing(field.entryGap ?? field.gap) + this.spacing(group.gap);
+      if (height >= KEEP) break;
+    }
+    return Math.max(Math.min(height, KEEP), start);
+  }
+
+  /**
+   * Room an entry needs to start on a page, as `writeField` decides it: a label of its own takes its
+   * line and the 70 points it keeps below it; otherwise the first line of the first item beside any
+   * date column, and what that item keeps with it.
+   */
+  protected entryStart(field: Field<Item>, width: number) {
+    if (field.label) {
+      const { fontSize, leading, margins } = field.label;
+      return this.spacing(margins?.top) + this.lineHeight(this.fontSize(fontSize), leading) + 70;
+    }
+    const { aside } = field;
+    const inner = aside ? this.asideLayout(aside, width).itemWidth : width;
+    const rest = aside ? field.items.filter((item) => !isAsideItem(item, aside)) : field.items;
+    const first = rest.find(hasText);
+    if (!first) return 0;
+    // The first line only: `headingKeep` counts the rest of the heading.
+    const style = this.firstLine([first]);
+    const firstLine = style ? this.lineMetrics(style).lineHeight : 0;
+    // Drawn, a top margin counts twice.
+    return 2 * this.spacing(first.margins?.top) + firstLine + this.headingKeep(field, rest, inner);
+  }
+
+  /**
+   * Height of rich text drawn at `width`, as `writeContent` lays it out: each paragraph wrapped in
+   * the regular font (a bullet's text beside its bullet, a nested list indented), blocks a little
+   * apart, and an empty paragraph between two others as a blank line. Bold runs are measured as
+   * regular, so a line may wrap a little later than drawn.
+   */
+  protected richTextHeight(item: ContentItem, width: number) {
+    const fontSize = item.item?.fontSize ?? 'md';
+    const leading = item.item?.leading;
+    const line = this.lineHeight(this.fontSize(fontSize), leading);
+    const font = this.getFont('regular', item.item?.family);
+    if (!font || !item.content) return 2 * line;
+
+    const textOf = (node: Content): string =>
+      node.text ?? (node.content ?? []).map(textOf).join('');
+    const wrap = (text: string, w: number, bullet: boolean) =>
+      this.getTextLines({
+        text,
+        font,
+        size: fontSize,
+        leading: leading ?? this.$leading,
+        maxWidth: Math.max(w - this.prefixWidth({ text, bullet, fontSize }), 1),
+      }).length;
+    const lines = (node: Content, w: number, bullet: boolean): number => {
+      if (node.type === 'paragraph') {
+        // Hard breaks start new lines; an empty line between them still takes one.
+        const parts = [''];
+        for (const run of node.content ?? []) {
+          if (run.type === 'hardBreak' || run.type === 'hardbreak') parts.push('');
+          else parts[parts.length - 1] += run.text ?? '';
+        }
+        return parts.reduce((sum, part) => sum + (part ? wrap(part, w, bullet) : 1), 0);
+      }
+      if (node.type === 'text') return node.text ? wrap(node.text, w, bullet) : 0;
+      return (node.content ?? []).reduce(
+        (sum, child) =>
+          sum +
+          lines(
+            child,
+            node.type === 'listItem' && child.type === 'bulletList' ? w - 12 : w,
+            bullet || node.type === 'bulletList',
+          ),
+        0,
+      );
+    };
+
+    const root = item.content;
+    if (root.type === 'paragraph' || root.type === 'bulletList' || root.type === 'text')
+      return lines(root, width, false) * line;
+
+    const blocks = root.content ?? [];
+    const filled = blocks.map((block) => Boolean(textOf(block).trim()));
+    const first = filled.indexOf(true);
+    const last = filled.lastIndexOf(true);
+    const gap = line * PARAGRAPH_GAP;
+    let height = 0;
+    for (const [index, block] of blocks.entries()) {
+      const between = index > first && index <= last;
+      if (!filled[index]) {
+        if (block.type === 'paragraph' && between) height += line + gap;
+        continue;
+      }
+      if (between) height += gap;
+      height += lines(block, width, block.type === 'bulletList') * line;
+    }
+    return height;
+  }
+
+  /**
    * Height of one item drawn at `width`, margins included. Text is measured; a row counts as one
-   * line of its largest text, and rich text as two lines.
+   * line of its largest text, and rich text as its first two lines, or one when it has one.
    */
   protected itemHeight(item: Item, width: number) {
     let height = this.spacing(item.margins?.top) + this.spacing(item.margins?.bottom);
@@ -273,7 +426,11 @@ export class ResumePDFService extends ContentToPdfService {
         ),
       );
     } else {
-      height += 2 * this.lineHeight(this.fontSize('md'));
+      // At most its first two lines: what an entry keeps with its heading.
+      height += Math.min(
+        2 * this.lineHeight(this.fontSize('md')),
+        this.richTextHeight(item, width),
+      );
     }
     return height;
   }
@@ -343,6 +500,11 @@ export class ResumePDFService extends ContentToPdfService {
         currentPageIndex,
         maxWidth,
         label,
+        // A heading beside its content keeps the usual room: the content is not below it.
+        keep:
+          label && label.direction !== 'horizontal' && !label.column
+            ? this.sectionKeep(group, maxWidth)
+            : undefined,
         y: currentY,
         x: currentX,
       });
@@ -916,10 +1078,10 @@ export class ResumePDFService extends ContentToPdfService {
 
   /**
    * Room an entry's heading needs below its first line: the heading's remaining lines plus two lines
-   * of the entry's content.
+   * of the entry's content, or `following`, the height of that content, when it is less.
    */
-  entryHeadHeight(item: Item, maxWidth: number) {
-    const content = 2 * this.lineHeight(this.fontSize('md'));
+  entryHeadHeight(item: Item, maxWidth: number, following = Infinity) {
+    const content = Math.min(2 * this.lineHeight(this.fontSize('md')), following);
     if (item.type !== 'text') return content;
 
     const { fontSize, leading } = item.item;
@@ -1037,12 +1199,15 @@ export class ResumePDFService extends ContentToPdfService {
     currentPageIndex,
     maxWidth,
     label,
+    keep = 70,
   }: Coords & {
     currentY: number;
     currentX: number;
     currentPageIndex: number;
     maxWidth: number;
     label?: LabelItem;
+    /** Room kept free below the label, so it never ends a page alone. */
+    keep?: number;
   }): Promise<{
     currentY: number;
     currentX: number;
@@ -1054,7 +1219,7 @@ export class ResumePDFService extends ContentToPdfService {
     let labelBottom: Position | undefined;
 
     if (label && (label.column || label.background || label.padding)) {
-      return this.writeLabelBlock({ currentY, currentX, currentPageIndex, maxWidth, label });
+      return this.writeLabelBlock({ currentY, currentX, currentPageIndex, maxWidth, label, keep });
     }
 
     if (label) {
@@ -1075,7 +1240,7 @@ export class ResumePDFService extends ContentToPdfService {
             x: currentX,
             font: label.font || 'semibold',
             pageIndex: currentPageIndex,
-            offset: 70,
+            offset: keep,
           })
         : await this.writeLine({
             ...label,
@@ -1084,7 +1249,7 @@ export class ResumePDFService extends ContentToPdfService {
             x: currentX,
             font: label.font || 'semibold',
             pageIndex: currentPageIndex,
-            offset: 70,
+            offset: keep,
           });
       // The section ends below a wrapped label when it is longer than the content beside it.
       if (column) labelBottom = { y: result.nextY, pageIndex: result.pageIndex };
@@ -1142,12 +1307,14 @@ export class ResumePDFService extends ContentToPdfService {
     currentPageIndex,
     maxWidth,
     label,
+    keep = 70,
   }: {
     currentY: number;
     currentX: number;
     currentPageIndex: number;
     maxWidth: number;
     label: LabelItem;
+    keep?: number;
   }) {
     const { top, bottom } = label.margins || {};
     const pad = this.padding(label.padding);
@@ -1161,7 +1328,7 @@ export class ResumePDFService extends ContentToPdfService {
       x: currentX + pad.x,
       font: label.font || 'semibold',
       pageIndex: currentPageIndex,
-      offset: 70,
+      offset: keep,
     });
 
     // Measured on the page the label ended up on.

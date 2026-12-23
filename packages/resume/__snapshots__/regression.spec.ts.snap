@@ -339,7 +339,7 @@ exports[`ember draws as in 0.5.0 multiPage at xl 1`] = `
 exports[`ember draws as in 0.5.0 progression at lg 1`] = `
 {
   "calls": 91,
-  "hash": "b141761ea868cb687f772016d7dd5a9b13f28d9c",
+  "hash": "2ce6f49dd4037d7e82d1c691cb0d927bc60e41d8",
 }
 `;
 
@@ -423,7 +423,7 @@ exports[`ember draws as in 0.5.0 senior at xl 1`] = `
 exports[`mint draws as in 0.5.0 careerChange at lg 1`] = `
 {
   "calls": 66,
-  "hash": "dff1e532b5369c7fd11a7f25c0ce6e8a3d3c3e6a",
+  "hash": "14803550af82a3ac04a146fb75088b6a2cba4ac6",
 }
 `;
 
@@ -471,8 +471,8 @@ exports[`mint draws as in 0.5.0 entry at sm 1`] = `
 
 exports[`mint draws as in 0.5.0 entry at xl 1`] = `
 {
-  "calls": 98,
-  "hash": "15ed4a27cd220f1ecf727d591d55f35a93b041ce",
+  "calls": 97,
+  "hash": "b65e073e1a1cc54b4b790d9d1f6cbf8a2dc3f7bb",
 }
 `;
 
@@ -542,7 +542,7 @@ exports[`mint draws as in 0.5.0 grouped at lg 1`] = `
 exports[`mint draws as in 0.5.0 grouped at md 1`] = `
 {
   "calls": 86,
-  "hash": "8f84a6bbe08a4809c607622a5953c8afdaebdc86",
+  "hash": "45497d1fae7447e7b2704f4ff789305ba30b26bd",
 }
 `;
 
@@ -647,7 +647,7 @@ exports[`mint draws as in 0.5.0 international at xl 1`] = `
 exports[`mint draws as in 0.5.0 longText at lg 1`] = `
 {
   "calls": 82,
-  "hash": "f70eacf1211243ec73ddbeed76f0bb13a222bcc4",
+  "hash": "6a7b65e89450d26dc7f8c3c1fe0c480438ccad5e",
 }
 `;
 

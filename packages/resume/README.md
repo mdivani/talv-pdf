@@ -526,6 +526,12 @@ A template can also set `family`, the typeface role for text that names none, an
 
 Boxes are drawn behind all text and lines. A group's box is drawn under the boxes inside it. A box split by a page break is drawn on each page around its part of the content, and a small box (a list entry, a row of side-by-side entries) moves to the next page rather than split. Groups and entries with no content draw no box.
 
+### Page breaks
+
+- A section's heading never ends a page. It keeps 70 points free below it, or the whole section when that is shorter, such as one project with one line. It always keeps at least what the section's first entry needs to start.
+- An entry's heading (its first item, or its `headingItems`) moves to the next page with the first two lines of what follows, or with all of it when it is one line.
+- Rich text is measured as drawn for these decisions: each paragraph and bullet wraps in its column, and blocks sit a little apart.
+
 ### Section order
 
 Name the groups you want to make movable with `section`, and list the default order in the template's `defaultSectionOrder`. Then pass `sectionOrder` to `generate()`:
@@ -543,7 +549,9 @@ Groups are written to the PDF in the order they are drawn, which is the order te
 
 ## Changes in 0.7.0
 
-New options: `aside` on `nested`, a column for the sub-entries of a group only; `align` and `rule.opacity` on `aside`. With a `rule`, each group gets a timeline of its own, with its heading outside it ([a timeline inside each group](#a-timeline-inside-each-group)). Templates without it draw exactly as in 0.6.0.
+New options: `aside` on `nested`, a column for the sub-entries of a group only; `align` and `rule.opacity` on `aside`. With a `rule`, each group gets a timeline of its own, with its heading outside it ([a timeline inside each group](#a-timeline-inside-each-group)).
+
+Page breaks ([page breaks](#page-breaks)): a short section, or an entry with one line after its heading, now stays on the page it fits on instead of moving to the next and leaving space behind. A section heading no longer ends a page when its first entry needs more than 70 points, such as a job heading with its first lines or a list with a label of its own. Resumes whose page breaks hit neither case draw exactly as in 0.6.0.
 
 ## Changes in 0.6.0
 

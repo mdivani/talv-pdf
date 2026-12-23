@@ -164,6 +164,31 @@ function orphanHeadings(boxes: Box[], fixture: string, pageCount: number) {
     .map((box) => `page ${box.page + 1} ends with "${box.text}"`);
 }
 
+/**
+ * Section headings left as the last line of a page, with their section on the next. A short section
+ * may now keep less than the usual room below its heading, so this guards that it still never ends
+ * a page alone. Headings beside their content (horizontal or in a column) are not checked.
+ */
+function orphanLabels(boxes: Box[], template: Template, pageCount: number) {
+  const labels = new Set<string>();
+  const visit = (groups: Template['groups']) =>
+    groups.forEach((group) => {
+      const { label } = group;
+      if (label?.text && label.direction !== 'horizontal' && !label.column)
+        labels.add(label.text.trim());
+      visit(group.groups ?? []);
+    });
+  visit(template.groups);
+  return boxes
+    .filter(
+      (box) =>
+        box.page < pageCount - 1 &&
+        labels.has(box.text.trim()) &&
+        !boxes.some((other) => other.page === box.page && other.y0 < box.y0 - 1),
+    )
+    .map((box) => `page ${box.page + 1} ends with the heading "${box.text}"`);
+}
+
 /** Text of every text node in a rich-text document, in order. */
 function richTextRuns(content?: Content): string[] {
   if (!content) return [];
@@ -292,6 +317,10 @@ describe.each([...cases, ...pageBreakCases])(
 
     it('keeps entry headings with their content', () => {
       expect(orphanHeadings(result.boxes, fixture, result.pageCount)).toEqual([]);
+    });
+
+    it('keeps section headings with their content', () => {
+      expect(orphanLabels(result.boxes, template, result.pageCount)).toEqual([]);
     });
 
     it('draws every icon next to its text', () => {
