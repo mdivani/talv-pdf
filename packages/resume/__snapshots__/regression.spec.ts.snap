@@ -336,6 +336,34 @@ exports[`ember draws as in 0.5.0 multiPage at xl 1`] = `
 }
 `;
 
+exports[`ember draws as in 0.5.0 progression at lg 1`] = `
+{
+  "calls": 91,
+  "hash": "b141761ea868cb687f772016d7dd5a9b13f28d9c",
+}
+`;
+
+exports[`ember draws as in 0.5.0 progression at md 1`] = `
+{
+  "calls": 84,
+  "hash": "98ee7a4713b7182ae4172bbe462f4ceec560c7e2",
+}
+`;
+
+exports[`ember draws as in 0.5.0 progression at sm 1`] = `
+{
+  "calls": 81,
+  "hash": "15d4abe0fb8e64de4a1e664736be57350dd78972",
+}
+`;
+
+exports[`ember draws as in 0.5.0 progression at xl 1`] = `
+{
+  "calls": 99,
+  "hash": "9e5767ebee0abcd238b6c33e757d520412da44d0",
+}
+`;
+
 exports[`ember draws as in 0.5.0 richText at lg 1`] = `
 {
   "calls": 85,
@@ -728,6 +756,34 @@ exports[`mint draws as in 0.5.0 multiPage at xl 1`] = `
 }
 `;
 
+exports[`mint draws as in 0.5.0 progression at lg 1`] = `
+{
+  "calls": 75,
+  "hash": "7eeaa75a271d810da1ef1206998990308476431d",
+}
+`;
+
+exports[`mint draws as in 0.5.0 progression at md 1`] = `
+{
+  "calls": 74,
+  "hash": "d44da1e3ec331242a496f8c850de404043a3ffd3",
+}
+`;
+
+exports[`mint draws as in 0.5.0 progression at sm 1`] = `
+{
+  "calls": 74,
+  "hash": "6af1eb1038c53a8acf52784f52ace6f55ad06c08",
+}
+`;
+
+exports[`mint draws as in 0.5.0 progression at xl 1`] = `
+{
+  "calls": 79,
+  "hash": "f929ba224b11cb15666c8b287d3381c9392ac6f3",
+}
+`;
+
 exports[`mint draws as in 0.5.0 richText at lg 1`] = `
 {
   "calls": 76,
@@ -1117,6 +1173,34 @@ exports[`talvio draws as in 0.5.0 multiPage at xl 1`] = `
 {
   "calls": 229,
   "hash": "911fc7c75bbfa90dbf9ca7075b74e4842cc83208",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 progression at lg 1`] = `
+{
+  "calls": 106,
+  "hash": "0e20bfc46d850cadb76407b37be32cca3b698481",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 progression at md 1`] = `
+{
+  "calls": 95,
+  "hash": "ff3761cf3d36fd538301384e5dd965d4495dc7a1",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 progression at sm 1`] = `
+{
+  "calls": 87,
+  "hash": "90b0a28cf3ffe5c31ea4c08e2b431b239fe81b81",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 progression at xl 1`] = `
+{
+  "calls": 110,
+  "hash": "6c87af09e76b51d5c0e7e2efd7d8b51b81a63253",
 }
 `;
 

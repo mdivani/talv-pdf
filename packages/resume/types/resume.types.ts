@@ -219,8 +219,20 @@ export interface Aside {
   width: number;
   /** Space between the columns. Defaults to `md`. */
   gap?: Size;
+  /**
+   * Where the column's item sits beside the first line of the rest. `top` (the default) starts both
+   * at the same height, and a marker goes half a line down. `baseline` puts the column's first line
+   * on the baseline of the first line beside it, and the marker in the middle of that line's
+   * capitals, whatever their sizes. The default for `nested.aside`.
+   */
+  align?: 'top' | 'baseline';
   /** A vertical rule between the columns, with a marker at the start of each entry: a timeline. */
-  rule?: { color?: Color; marker?: Color };
+  rule?: {
+    color?: Color;
+    marker?: Color;
+    /** Opacity of the line, from 0 to 1, such as `0.8`. Opaque by default. Markers stay opaque. */
+    opacity?: number;
+  };
 }
 
 /**
@@ -243,6 +255,16 @@ export interface NestedEntries {
   headingItems?: number;
   /** Indent of the sub-entries under the heading. None by default, and none with an `aside`. */
   indent?: Size;
+  /**
+   * A left column for the sub-entries only, such as each role's dates, with the same options as the
+   * field's `aside`. With a `rule` it makes a timeline inside each group: the group's heading is
+   * drawn at full width, outside it, and each group has its own line from its first sub-entry to
+   * the end of its last. An entry without nested entries is drawn with the field's `items`, with
+   * no column and no line.
+   *
+   * When set, it takes the place of the field's own `aside`, which is then not used at all.
+   */
+  aside?: Aside;
 }
 
 export interface Field<T extends TemplateItem> extends Condition {
@@ -260,7 +282,7 @@ export interface Field<T extends TemplateItem> extends Condition {
   join?: JoinField<LineParamStyles>;
   /** Lay the entries of a list (`source: 'objects'`) out side by side, this many to a row. */
   columns?: number;
-  /** Put one item of each entry in a column on the left. */
+  /** Put one item of each entry in a column on the left. Not used when `nested.aside` is set. */
   aside?: Aside;
   /**
    * How many items at the start of each entry form its heading, such as a company row and a title

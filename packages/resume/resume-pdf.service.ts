@@ -11,6 +11,8 @@ import {
   Color,
   TextItem,
   LineParams,
+  FontType,
+  Aside,
 } from './types';
 import { ContentToPdfService } from './content-to-pdf.service';
 import { Config, DEFAULT_CONFIG, RenderOptions } from './pdf.service';
@@ -65,6 +67,9 @@ function entriesOf(fields: Field<Item>[], index: number) {
   }
   return fields.slice(index, end);
 }
+
+/** True when `item` is the one an aside puts in its column. */
+const isAsideItem = (item: Item, aside: Aside) => item.type === 'text' && item.name === aside.name;
 
 /** True when `a` is further down the document than `b`: on a later page, or lower on the same page. */
 const isFurther = (a: Position, b: Position) =>
@@ -223,14 +228,22 @@ export class ResumePDFService extends ContentToPdfService {
 
     if (group) {
       const [first] = subEntries as Field<Item>[];
-      const inner = width - (field.aside ? 0 : this.spacing(field.nested?.indent));
-      const items = first.items.filter(hasText);
+      const column = field.nested?.aside && first.aside;
+      const inner = width - (field.aside || column ? 0 : this.spacing(field.nested?.indent));
+      let items = first.items.filter(hasText);
+      let itemWidth = inner;
+      if (column) {
+        // The sub-entry's own column takes its dates out of the heading and narrows the rest.
+        itemWidth = this.asideLayout(column, inner).itemWidth;
+        items = items.filter((item) => !isAsideItem(item, column));
+        if (!items.length) return below(after);
+      }
       // The sub-entry's first item goes on this page only with what it keeps in turn.
       return (
         below(after) +
         space +
-        this.itemHeight(items[0], inner) +
-        this.headingKeep(first, items, inner)
+        this.itemHeight(items[0], itemWidth) +
+        this.headingKeep(first, items, itemWidth)
       );
     }
 
@@ -562,6 +575,7 @@ export class ResumePDFService extends ContentToPdfService {
           ? { y: next.y, pageIndex: next.pageIndex }
           : { y: entry.currentY, pageIndex: entry.pageIndex },
         color: rule.color ?? 'neutral',
+        opacity: rule.opacity,
       });
     }
 
@@ -585,11 +599,13 @@ export class ResumePDFService extends ContentToPdfService {
     from,
     to,
     color,
+    opacity,
   }: {
     x: number;
     from: Position;
     to: Position;
     color: Color;
+    opacity?: number;
   }) {
     for (let pageIndex = from.pageIndex; pageIndex <= to.pageIndex; pageIndex++) {
       const top = pageIndex === from.pageIndex ? from.y : this.pageTop;
@@ -600,6 +616,7 @@ export class ResumePDFService extends ContentToPdfService {
         end: { x, y: bottom },
         thickness: 1,
         color: this.color(color),
+        opacity,
       });
     }
   }
@@ -688,17 +705,16 @@ export class ResumePDFService extends ContentToPdfService {
       // With an aside, one item goes in a column on the left and the rest beside it.
       const asideItem =
         aside && filled && !subEntries
-          ? items.find((item) => item.type === 'text' && item.name === aside.name && hasText(item))
+          ? items.find((item) => isAsideItem(item, aside) && hasText(item))
           : undefined;
       let itemX = currentX;
       let itemWidth = currentMaxWidth;
       let asideEnd: Position | undefined;
 
-      const columnGap = this.spacing(aside?.gap ?? 'md');
-      if (aside && filled) {
-        const gutter = aside.rule ? 2 * columnGap : columnGap;
-        itemX = currentX + aside.width + gutter;
-        itemWidth = currentMaxWidth - aside.width - gutter;
+      const column = aside && filled ? this.asideLayout(aside, currentMaxWidth) : undefined;
+      if (column) {
+        itemX = currentX + column.offset;
+        itemWidth = column.itemWidth;
       }
 
       // An entry (one object of a list, such as a job) keeps its heading with the start of its
@@ -718,12 +734,28 @@ export class ResumePDFService extends ContentToPdfService {
         // Both columns start together, so the entry moves to the next page as a whole when its
         // heading and first lines don't fit here.
         const first = items.find((item) => item !== asideItem && hasText(item));
-        const firstLine = this.lineHeight(
-          this.fontSize(first?.type === 'text' ? first.item.fontSize : 'md'),
-        );
-        const need = first
-          ? firstLine + (head < 0 ? this.entryHeadHeight(first, itemWidth) : keep)
-          : firstLine;
+        // On the baseline, the first line beside the column is measured as drawn: a row takes the
+        // size of its largest value.
+        const firstStyle =
+          aside.align === 'baseline' && first ? this.firstLine([first]) : undefined;
+        const metrics = firstStyle && this.lineMetrics(firstStyle);
+        const firstLine =
+          metrics?.lineHeight ??
+          this.lineHeight(this.fontSize(first?.type === 'text' ? first.item.fontSize : 'md'));
+        // On the baseline, the column's first line and the first line beside it share a baseline.
+        // That baseline is below the first item's top margin and its line; a taller line in the
+        // column instead pushes the content (and the marker) down by the difference. The margin
+        // counts twice, as drawn: the loop below and `writeItem` each take it off.
+        const baseline = metrics ? 2 * this.spacing(first?.margins?.top) + firstLine : 0;
+        const asideStyle = metrics && asideItem && this.firstLine([asideItem]);
+        const asideLine = asideStyle ? this.lineMetrics(asideStyle).lineHeight : 0;
+        const drop = asideStyle ? Math.max(baseline - asideLine, 0) : 0;
+        const shift = asideStyle ? Math.max(asideLine - baseline, 0) : 0;
+        const need =
+          shift +
+          (first
+            ? firstLine + (head < 0 ? this.entryHeadHeight(first, itemWidth) : keep)
+            : firstLine);
         if (this.isOverflowing(currentY - need)) {
           currentPageIndex = await this.nextPage(currentPageIndex);
           currentY = this.pageTop;
@@ -731,21 +763,27 @@ export class ResumePDFService extends ContentToPdfService {
 
         if (aside.rule && !subEntries) {
           marker = {
-            x: currentX + aside.width + columnGap,
-            y: currentY - firstLine / 2,
+            x: currentX + aside.width + (column?.gap ?? 0),
+            // On the baseline, level with the middle of the first line's capitals. Text sits on its
+            // baseline, a line height below its top.
+            y: metrics
+              ? currentY - shift - baseline + metrics.capHeight / 2
+              : currentY - firstLine / 2,
             pageIndex: currentPageIndex,
           };
         }
 
         if (asideItem) {
+          // On the baseline, the column's first line shares the baseline beside it.
           const result = await this.writeItem(asideItem, {
-            y: currentY,
+            y: currentY - drop,
             x: currentX,
             pageIndex: currentPageIndex,
             maxWidth: aside.width,
           });
           asideEnd = { y: result.currentY - space, pageIndex: result.pageIndex };
         }
+        currentY -= shift;
       }
 
       for (const [index, item] of rest.entries()) {
@@ -781,14 +819,19 @@ export class ResumePDFService extends ContentToPdfService {
 
     if (subEntries) {
       // With a date column the roles are set apart already, and an indent would bend a timeline.
-      const indent = aside ? 0 : this.spacing(field.nested?.indent);
-      const result = await this.writeEntries(subEntries, {
+      const column = field.nested?.aside;
+      const indent = aside || column ? 0 : this.spacing(field.nested?.indent);
+      const at = {
         x: entriesX + indent,
         y: currentY,
         pageIndex: currentPageIndex,
         maxWidth: entriesWidth - indent,
         space: 0,
-      });
+      };
+      // A column of the sub-entries' own with a rule is a timeline of this group alone.
+      const result = column?.rule
+        ? await this.writeTimeline(subEntries, at)
+        : await this.writeEntries(subEntries, at);
       // The group ends as an entry does: its own gap after the last line, whatever gap the
       // sub-entries have between their lines.
       const last = subEntries[subEntries.length - 1];
@@ -836,9 +879,30 @@ export class ResumePDFService extends ContentToPdfService {
     const item = items.find(hasText);
     if (!item) return undefined;
     if (item.type === 'text') return item.item;
-    if (item.type === 'content') return { fontSize: 'md' as Size, ...item.item };
+    if (item.type === 'content')
+      return { fontSize: 'md' as Size, font: 'regular' as FontType, ...item.item };
     const texts = item.item.texts.filter((txt) => !!txt.text);
     return texts.reduce((a, b) => (this.fontSize(b.fontSize) > this.fontSize(a.fontSize) ? b : a));
+  }
+
+  /** Line height and capital height of a line in `style`, as `firstLine` gives it. */
+  protected lineMetrics(style: NonNullable<ReturnType<typeof this.firstLine>>) {
+    const size = this.fontSize(style.fontSize ?? 'md');
+    const font = this.getFont(style.font ?? 'regular', style.family);
+    return {
+      lineHeight: this.lineHeight(size, style.leading),
+      capHeight: font ? this.capHeight(font, size) : 0,
+    };
+  }
+
+  /**
+   * Where an aside puts the items beside its column, in an entry `width` wide: their offset from the
+   * entry's left edge and their width. `gap` is the space between the column and the rule.
+   */
+  protected asideLayout(aside: Aside, width: number) {
+    const gap = this.spacing(aside.gap ?? 'md');
+    const gutter = aside.rule ? 2 * gap : gap;
+    return { gap, offset: aside.width + gutter, itemWidth: width - aside.width - gutter };
   }
 
   /** Style of the first line a group draws: its label, else its first field or sub-group with content. */

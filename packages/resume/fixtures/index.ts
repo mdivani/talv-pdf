@@ -8,6 +8,7 @@ import { featured } from './featured';
 import { groupedFeatured } from './grouped-featured';
 import { groupedMixed } from './grouped-mixed';
 import { careerChange } from './career-change';
+import { progression } from './progression';
 import { minimal } from './minimal';
 import { longText } from './long-text';
 import { multiPage } from './multi-page';
@@ -24,6 +25,7 @@ export {
   groupedFeatured,
   groupedMixed,
   careerChange,
+  progression,
   minimal,
   longText,
   multiPage,
@@ -42,6 +44,7 @@ export const fixtures: Record<string, ResumeData> = {
   groupedFeatured,
   groupedMixed,
   careerChange,
+  progression,
   minimal,
   longText,
   multiPage,
