@@ -1,5 +1,6 @@
 import type { LabelItem, Template } from '../../packages/resume/types';
 import {
+  credential,
   description,
   entries,
   experienceSections,
@@ -90,6 +91,7 @@ export const graduate: Template = {
   defaultSectionOrder: [
     'summary',
     'education',
+    'certifications',
     'projects',
     'experience',
     'skills',
@@ -120,6 +122,14 @@ export const graduate: Template = {
             { justify: 'split' },
           ),
           text('school', muted),
+          description(),
+        ]),
+      ]),
+      section('certifications', heading('Certifications'), [
+        entries('certifications', [
+          row(['name', 'date'], { name: { font: 'semibold' }, date: muted }, { justify: 'split' }),
+          text('issuer', muted),
+          credential(muted),
           description(),
         ]),
       ]),

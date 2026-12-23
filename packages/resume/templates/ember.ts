@@ -350,6 +350,54 @@ const educationFields: Field<ItemStyle>[] = [
   },
 ];
 
+const certificationsFields: Field<ItemStyle>[] = [
+  {
+    name: 'certifications',
+    source: 'objects',
+    entryGap: 'lg',
+    items: [
+      {
+        type: 'row',
+        keys: ['name', 'date'],
+        item: {
+          texts: {
+            name: { fontSize: 'md', color: 'primary', maxWidth: 200, font: 'semibold' },
+            date: { fontSize: 'md', color: 'primary', maxWidth: 200, font: 'regular' },
+          },
+          justify: 'start',
+          separator: ' | ',
+          containerWidth: 400,
+        },
+      },
+      {
+        type: 'text',
+        name: 'issuer',
+        item: { fontSize: 'md', color: 'neutral', maxWidth: 200, font: 'italic' },
+      },
+      {
+        type: 'row',
+        keys: ['credentialId', 'url'],
+        item: {
+          texts: {
+            credentialId: {
+              fontSize: 'md',
+              color: 'neutral',
+              maxWidth: 200,
+              font: 'regular',
+              prefix: 'Credential ID: ',
+            },
+            url: { fontSize: 'md', color: 'neutral', maxWidth: 200, font: 'regular' },
+          },
+          justify: 'start',
+          separator: ' · ',
+          containerWidth: 400,
+        },
+      },
+      { name: 'description', margins: { top: 'sm' }, type: 'content' },
+    ],
+  },
+];
+
 const recommendationsFields: Field<ItemStyle>[] = [
   {
     name: 'recommendations',
@@ -432,6 +480,7 @@ export const ember: Template = {
     'skills',
     'experience',
     'education',
+    'certifications',
     'projects',
     'recommendations',
   ],
@@ -568,6 +617,21 @@ export const ember: Template = {
       },
       gap: 'md',
       fields: educationFields,
+    },
+    {
+      width: 'full',
+      section: 'certifications',
+      separator: 'primary',
+      label: {
+        text: 'Certifications',
+        fontSize: 13,
+        color: 'secondary',
+        font: 'semibold',
+        direction: 'horizontal',
+        maxWidth: 140,
+      },
+      gap: 'md',
+      fields: certificationsFields,
     },
     {
       width: 'full',

@@ -1,5 +1,33 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`ember draws as in 0.5.0 careerChange at lg 1`] = `
+{
+  "calls": 85,
+  "hash": "ccfe64a6ead02870271cc16c274d7118558a4084",
+}
+`;
+
+exports[`ember draws as in 0.5.0 careerChange at md 1`] = `
+{
+  "calls": 81,
+  "hash": "1a5584a36d9449327d8e5a3ce357b7dd35f7ab0a",
+}
+`;
+
+exports[`ember draws as in 0.5.0 careerChange at sm 1`] = `
+{
+  "calls": 77,
+  "hash": "0862100b5eb1fa91e1847e88beefd4fa7173080f",
+}
+`;
+
+exports[`ember draws as in 0.5.0 careerChange at xl 1`] = `
+{
+  "calls": 86,
+  "hash": "778aad45dabca197702c6c73ecbe1566932675c9",
+}
+`;
+
 exports[`ember draws as in 0.5.0 entry at lg 1`] = `
 {
   "calls": 109,
@@ -336,6 +364,34 @@ exports[`ember draws as in 0.5.0 senior at xl 1`] = `
 }
 `;
 
+exports[`mint draws as in 0.5.0 careerChange at lg 1`] = `
+{
+  "calls": 66,
+  "hash": "dff1e532b5369c7fd11a7f25c0ce6e8a3d3c3e6a",
+}
+`;
+
+exports[`mint draws as in 0.5.0 careerChange at md 1`] = `
+{
+  "calls": 66,
+  "hash": "d0e4c64d6dfd9671608e389e5218450f3a35d4fc",
+}
+`;
+
+exports[`mint draws as in 0.5.0 careerChange at sm 1`] = `
+{
+  "calls": 65,
+  "hash": "52c78bc0c33a6ffaa1f7a2902271e4ad6cd2adab",
+}
+`;
+
+exports[`mint draws as in 0.5.0 careerChange at xl 1`] = `
+{
+  "calls": 71,
+  "hash": "7c94d28167eb5ef6c152dd2d17a90f988bf8e4bb",
+}
+`;
+
 exports[`mint draws as in 0.5.0 entry at lg 1`] = `
 {
   "calls": 94,
@@ -669,6 +725,34 @@ exports[`mint draws as in 0.5.0 senior at xl 1`] = `
 {
   "calls": 115,
   "hash": "d7b1141d62c659f4d7433b06e1d01215f7ce5f87",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 careerChange at lg 1`] = `
+{
+  "calls": 94,
+  "hash": "24b87e9a9d57983cd4bb607310d1fcd4d619d6ab",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 careerChange at md 1`] = `
+{
+  "calls": 91,
+  "hash": "495681aa7932c97372ad38f720aff1944e64ba18",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 careerChange at sm 1`] = `
+{
+  "calls": 85,
+  "hash": "9a01d3a7561d12b3eb1ba11288d4d86f3039cd95",
+}
+`;
+
+exports[`talvio draws as in 0.5.0 careerChange at xl 1`] = `
+{
+  "calls": 103,
+  "hash": "e2c4cdfcf2d1830a844e1adb5697b13e56129cc0",
 }
 `;
 

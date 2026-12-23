@@ -1,6 +1,7 @@
 import type {
   Content,
   FormattedBoardRole,
+  FormattedCertification,
   FormattedEducation,
   FormattedExperience,
   FormattedExperienceRole,
@@ -102,6 +103,26 @@ export const board = (
   dateRange,
   note,
   kind: 'boardRole',
+});
+
+/** A certificate. Without `items` it has no description; with one item, a paragraph. */
+export const cert = (
+  name: string,
+  issuer: string | undefined,
+  date: string | undefined,
+  extra: { credentialId?: string; url?: string; items?: string[] } = {},
+): FormattedCertification => ({
+  name,
+  issuer,
+  date,
+  credentialId: extra.credentialId,
+  url: extra.url,
+  description: !extra.items?.length
+    ? undefined
+    : extra.items.length === 1
+      ? para(extra.items[0])
+      : bullets(extra.items),
+  kind: 'certification',
 });
 
 /** One role of an experience group. Without `items` it has a title and dates only. */

@@ -363,6 +363,77 @@ describe('links', () => {
   });
 });
 
+describe('prefix', () => {
+  const certifications = [
+    {
+      name: 'Google UX Design Certificate',
+      credentialId: 'GUX-48213',
+      url: 'https://www.coursera.org/verify/GUX48213',
+      kind: 'certification' as const,
+    },
+    { name: 'Certified Scrum Master', kind: 'certification' as const },
+  ];
+  const credential = (items: ItemStyle[]): Template => ({
+    groups: [section('certifications', [{ name: 'certifications', source: 'objects', items }])],
+  });
+  const data: ResumeData = { ...fixtures.mid, certifications };
+
+  it('draws the prefix before a value of a text item', async () => {
+    const { texts } = await record(
+      credential([text('name'), text('credentialId', { prefix: 'Credential ID: ' })]),
+      data,
+    );
+    expect(texts.map((t) => t.text)).toEqual([
+      'Google UX Design Certificate',
+      'Credential ID: GUX-48213',
+      'Certified Scrum Master',
+    ]);
+  });
+
+  it('draws nothing for an empty value, prefix included, in a row', async () => {
+    const { texts } = await record(
+      credential([
+        text('name'),
+        {
+          type: 'row',
+          keys: ['credentialId', 'url'],
+          item: {
+            justify: 'start',
+            containerWidth: 0,
+            separator: ' · ',
+            texts: { credentialId: style({ prefix: 'Credential ID: ' }), url: style() },
+          },
+        },
+      ]),
+      data,
+    );
+    const drawn = texts.map((t) => t.text.trim());
+    expect(drawn.join(' ')).toContain('Credential ID: GUX-48213');
+    expect(drawn.join(' ')).toContain('coursera.org/verify/GUX48213');
+    expect(drawn.slice(-1)).toEqual(['Certified Scrum Master']);
+    expect(drawn.filter((t) => t.includes('Credential ID'))).toHaveLength(1);
+  });
+
+  it('keeps the link address without the prefix', async () => {
+    const service = new ResumePDFService();
+    await service.create({ isPreview: false });
+    const bytes = await service.generate({
+      data,
+      template: credential([text('url', { prefix: 'Verify: ' })]),
+    });
+    const doc = await PDFDocument.load(bytes);
+    const uris = doc.getPages().flatMap((page) =>
+      (page.node.lookupMaybe(PDFName.of('Annots'), PDFArray)?.asArray() ?? []).map((ref) => {
+        const action = (doc.context.lookup(ref) as PDFDict).lookup(PDFName.of('A'), PDFDict);
+        return (action.lookup(PDFName.of('URI')) as PDFString).decodeText();
+      }),
+    );
+    expect(uris).toEqual(['https://www.coursera.org/verify/GUX48213']);
+    const { texts } = await record(credential([text('url', { prefix: 'Verify: ' })]), data);
+    expect(texts.map((t) => t.text)).toEqual(['Verify: coursera.org/verify/GUX48213']);
+  });
+});
+
 describe('entry gap', () => {
   const data: ResumeData = {
     name: 'Maya Lindqvist',

@@ -96,10 +96,10 @@ Every template uses your brand color for headings and accents. Each one is a pla
 
 Their sections can be reordered with [`sectionOrder`](#section-order). Each template lists its sections in `defaultSectionOrder`:
 
-| Template        | Sections                                                                                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ember`, `mint` | `summary`, `skills` (with tools and languages), `experience`, `education`, `projects`, `recommendations`.                                             |
-| `talvio`        | Main column: `experience`, `projects`, `recommendations`. Side column: `skills` (skills and languages), `education`. The summary stays in the header. |
+| Template        | Sections                                                                                                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ember`, `mint` | `summary`, `skills` (with tools and languages), `experience`, `education`, `certifications`, `projects`, `recommendations`.                                             |
+| `talvio`        | Main column: `experience`, `projects`, `recommendations`. Side column: `skills` (skills and languages), `education`, `certifications`. The summary stays in the header. |
 
 The `experience` section has three forms that move together: featured entries under "Relevant experience" and the rest under "Additional experience", or every entry under "Experience" when none is featured. All three templates draw [experience groups](#experience-groups-and-featured-experience): the company with its whole period, then each role with its title, its dates and, for agency work, the client.
 
@@ -250,14 +250,17 @@ Templates can also use three colors worked out from those:
 | `featuredExperience`           | set by the engine           | The `featured` entries of `experience`, for templates with a section for them. Don't pass it.                                                                                                                                                                                                |
 | `boardRoles`                   | `FormattedBoardRole[]`      | Board and advisory roles: `role`, `organisation`, `dateRange`, optional `organisationDescription` and `note`.                                                                                                                                                                                |
 | `education`                    | `FormattedEducation[]`      | `degree`, `school`, `dateRange`, optional `dateRangeShort` and `description`.                                                                                                                                                                                                                |
+| `certifications`               | `FormattedCertification[]`  | Certificates and licences: `name`, optional `issuer`, `date` (already formatted, such as `'Issued Mar 2024 · Expires Mar 2027'`), `credentialId`, `url` and `description`. Pass a certificate here or in `education`, not both.                                                              |
 | `projects`                     | `FormattedProject[]`        | `projectName`, `description`, optional `url`.                                                                                                                                                                                                                                                |
 | `recommendations`              | `FormattedRecommendation[]` | `recommendeeName`, `url`, `description`.                                                                                                                                                                                                                                                     |
 
-Each entry in `experience`, `boardRoles`, `education`, `projects` and `recommendations` also needs a `kind` field that matches its section: `'experience'`, `'boardRole'`, `'education'`, `'project'` or `'recommendation'`.
+Each entry in `experience`, `boardRoles`, `education`, `certifications`, `projects` and `recommendations` also needs a `kind` field that matches its section: `'experience'`, `'boardRole'`, `'education'`, `'certification'`, `'project'` or `'recommendation'`.
 
 The built-in templates don't use `skillGroups`, `headlineAchievements`, `boardRoles` or `stack`; they are for templates built on top of the package.
 
 The built-in templates show `locationType` on an experience entry, such as `'Remote'`, next to the company. They show `dateRangeShort` on an education entry, such as `'2017 - 2021'`, under or beside the degree. If `dateRangeShort` is missing, no date is shown for that entry. An education entry's `description` is shown below it when there is one.
+
+The built-in templates show `certifications` in a "Certifications" section after Education: the name, the issuer and the date, then a line with the credential ID (as "Credential ID: …") and the link when there are any, then the description. A resume without certifications has no such section.
 
 ### Experience groups and featured experience
 
@@ -473,6 +476,7 @@ They also take these optional settings:
 - **`bullet`** puts a bullet before the text.
 - **`underline`** underlines the text at the font's own underline position and thickness, half way from the text colour to white, with gaps where letters such as g, p and y reach below it. **`underlineColor`** sets another colour.
 - **`link`** makes the text a clickable link. Values of `email` (`mailto:`), `phone` (`tel:`) and `url`, `primaryProfile` and `formattedUrl` (web addresses) are links already; set `link: false` to turn that off, or `link: true` to make any other value a link by what it looks like. A web address is shown without `https://`, `www.` or a trailing slash, and the link keeps the full address. A long address wraps after a `/`.
+- **`prefix`** is text drawn before the value, such as `'Credential ID: '`. It is drawn only when the value has text, so an empty value still takes no space. On a link, the text includes the prefix and the address does not.
 - **`wordBreaks`** lists extra characters the text may wrap at, such as `['/', '-']` for long URLs.
 - **`leading`** overrides the line height for this text.
 
@@ -506,6 +510,10 @@ await service.generate({ data, template: talvio, sectionOrder: ['education', 'ex
 - Several groups can share a name, and they then move together.
 
 Groups are written to the PDF in the order they are drawn, which is the order text extraction and screen readers read them in. In a two-column template, put the main column first in the config, whichever side of the page it is on.
+
+## Changes in 0.6.0
+
+New data: `certifications` (`FormattedCertification[]`), drawn by all three built-in templates in a `certifications` section after `education`. New option: `prefix` on text. A resume without certifications is drawn exactly as in 0.5.0.
 
 ## Upgrading from 0.4
 

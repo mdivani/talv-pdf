@@ -41,6 +41,11 @@ export interface LineParamStyles {
    * `https://`, `www.` or a trailing slash; the link keeps the full address.
    */
   link?: boolean;
+  /**
+   * Text drawn before the value, such as `'Credential ID: '`. Drawn only when the value has text, so
+   * an empty value still takes no space. A link's text includes it; its address does not.
+   */
+  prefix?: string;
   offset?: number;
 }
 
@@ -360,6 +365,26 @@ export type FormattedBoardRole = {
   kind: 'boardRole';
 };
 
+/**
+ * A certificate or licence. Kept apart from `education` so its section can be ordered on its own,
+ * for example above experience for someone changing career.
+ */
+export type FormattedCertification = {
+  /** The certificate as written, for example `'AWS Certified Solutions Architect – Associate'`. */
+  name: string;
+  /** Who issued it, for example `'Amazon Web Services'`. */
+  issuer?: string;
+  /** Its dates, already formatted, for example `'Issued Mar 2024 · Expires Mar 2027'`. */
+  date?: string;
+  /** The credential ID as written on the certificate. */
+  credentialId?: string;
+  /** A link to the certificate or its verification page. Drawn as a clickable link. */
+  url?: string;
+  /** An optional line or list about it, for example what the programme covered. */
+  description?: Content;
+  kind: 'certification';
+};
+
 export type ResumeData = {
   name: string;
   role: string;
@@ -375,6 +400,11 @@ export type ResumeData = {
   /** Board and advisory roles. Templates that print them show them after `experience`. */
   boardRoles?: Array<FormattedBoardRole>;
   education?: Array<FormattedEducation>;
+  /**
+   * Certificates and licences. Templates print them in a section of their own, after `education` by
+   * default. Callers that pass a certificate here leave it out of `education`.
+   */
+  certifications?: Array<FormattedCertification>;
   recommendations?: Array<FormattedRecommendation>;
   projects?: Array<FormattedProject>;
   links?: Array<FormattedUrl>;

@@ -1,5 +1,6 @@
 import type { LabelItem, Template } from '../../packages/resume/types';
 import {
+  credential,
   description,
   entries,
   experienceSections,
@@ -89,6 +90,7 @@ export const classic: Template = {
     'summary',
     'experience',
     'education',
+    'certifications',
     'skills',
     'projects',
     'recommendations',
@@ -122,6 +124,18 @@ export const classic: Template = {
           [
             row(['school', 'dateRangeShort'], { school: { font: 'bold' } }, { justify: 'between' }),
             text('degree', { font: 'italic' }),
+            description(),
+          ],
+          { headingItems: 2 },
+        ),
+      ]),
+      section('certifications', heading('Certifications'), [
+        entries(
+          'certifications',
+          [
+            row(['name', 'date'], { name: { font: 'bold' } }, { justify: 'between' }),
+            text('issuer', { font: 'italic' }),
+            credential(),
             description(),
           ],
           { headingItems: 2 },
